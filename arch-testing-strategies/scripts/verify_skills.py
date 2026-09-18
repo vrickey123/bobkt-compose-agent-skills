@@ -1,0 +1,645 @@
+#!/usr/bin/env python3
+"""
+verify_skills.py - Comprehensive Skill Assertion Testing & Automated Verification
+
+Automated test suite verifying:
+1. agentskills.io specification compliance (frontmatter, structure, references, assets).
+2. Markdown relative link integrity across all skills.
+3. Kotlin template syntax & brace balancing.
+4. Return Zero & Clean Architecture rule assertions across the 5-Layer Test Pyramid:
+   - Layer 1: Zero Android framework imports in -api UseCases and Mappers.
+   - Layer 2: MainDispatcherRule usage and SharingStarted.WhileSubscribed(5_000) debounce.
+   - Layer 3: Robolectric AndroidJUnit4 runner in Room DAO and WorkManager local tests.
+   - Layer 4: Paparazzi / createComposeRule headless execution.
+   - Layer 5: Hilt test rule ordering (order = 0 before order = 1).
+   - Clean Architecture: UI -> Domain (-api) <- Data (no -api importing -data).
+5. Microsoft testing workflow scenarios and acceptance criteria.
+6. README.md Template Classes & Composables lists all Template.md files with links.
+
+Usage:
+    python3 arch-testing-strategies/scripts/verify_skills.py [OPTIONS]
+
+Options:
+    --all              Run all test suites (default).
+    --spec             Check agentskills.io specification compliance.
+    --links            Verify relative markdown link integrity.
+    --syntax           Validate Kotlin template brace balancing and syntax.
+    --rules            Assert 5-layer test pyramid and Clean Architecture rules.
+    --scenarios        Verify Microsoft testing scenarios & acceptance criteria.
+    --readme           Verify README.md Template Classes & Composables lists all templates with links.
+    --skill <name>     Filter assertions to a specific skill directory.
+    --verbose          Display detailed check execution logs.
+"""
+
+import argparse
+import os
+import re
+import sys
+import time
+from pathlib import Path
+from typing import Dict, List, Set, Tuple
+
+# Terminal color escape codes
+GREEN = "\033[92m"
+RED = "\033[91m"
+YELLOW = "\033[93m"
+BLUE = "\033[94m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+
+class VerificationResult:
+    def __init__(self):
+        self.passed = 0
+        self.failed = 0
+        self.warnings = 0
+        self.errors: List[str] = []
+        self.warning_messages: List[str] = []
+
+    def add_pass(self):
+        self.passed += 1
+
+    def add_fail(self, error: str):
+        self.failed += 1
+        self.errors.append(error)
+
+    def add_warning(self, msg: str):
+        self.warnings += 1
+        self.warning_messages.append(msg)
+
+
+def find_skill_directories(root_dir: Path) -> List[Path]:
+    """Find all top-level directories containing a SKILL.md file."""
+    skills = []
+    for item in sorted(root_dir.iterdir()):
+        if item.is_dir() and not item.name.startswith((".", "assets", "gradle", "build", "tests")):
+            skill_file = item / "SKILL.md"
+            if skill_file.exists():
+                skills.append(item)
+    return skills
+
+
+def extract_code_blocks(content: str) -> List[Tuple[str, str, int]]:
+    """Extract code blocks with language, code content, and starting line number."""
+    blocks = []
+    lines = content.splitlines()
+    in_block = False
+    lang = ""
+    cur_lines = []
+    start_line = 0
+
+    for idx, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            if in_block:
+                blocks.append((lang, "\n".join(cur_lines), start_line))
+                in_block = False
+                cur_lines = []
+                lang = ""
+            else:
+                in_block = True
+                lang = stripped[3:].strip().lower()
+                start_line = idx
+        elif in_block:
+            cur_lines.append(line)
+    return blocks
+
+
+def verify_agentskills_spec(skill_dir: Path, result: VerificationResult, verbose: bool = False):
+    """Verify agentskills.io specification compliance."""
+    skill_name = skill_dir.name
+    skill_file = skill_dir / "SKILL.md"
+
+    if verbose:
+        print(f"  [SPEC] Checking {skill_name}...")
+
+    # 1. Check SKILL.md exists
+    if not skill_file.exists():
+        result.add_fail(f"{skill_name}: Missing SKILL.md root file")
+        return
+
+    content = skill_file.read_text(encoding="utf-8")
+
+    # 2. Check YAML frontmatter delimiter
+    if not content.startswith("---"):
+        result.add_fail(f"{skill_name}/SKILL.md: Frontmatter does not start with '---'")
+        return
+
+    parts = content.split("---", 2)
+    if len(parts) < 3:
+        result.add_fail(f"{skill_name}/SKILL.md: Unclosed YAML frontmatter (missing ending '---')")
+        return
+
+    frontmatter = parts[1]
+
+    # 3. Check name: field in frontmatter
+    name_match = re.search(r"^name:\s*([a-zA-Z0-9_-]+)", frontmatter, re.MULTILINE)
+    if not name_match:
+        result.add_fail(f"{skill_name}/SKILL.md: Missing or invalid 'name' in YAML frontmatter")
+    else:
+        declared_name = name_match.group(1).strip()
+        if declared_name != skill_name:
+            result.add_warning(f"{skill_name}/SKILL.md: Declared name '{declared_name}' differs from directory name '{skill_name}'")
+        result.add_pass()
+
+    # 4. Check description: field in frontmatter
+    desc_match = re.search(r"^description:\s*(.+)", frontmatter, re.MULTILINE)
+    if not desc_match or len(desc_match.group(1).strip()) < 15:
+        result.add_fail(f"{skill_name}/SKILL.md: Missing or too short 'description' (<15 chars) in frontmatter")
+    else:
+        result.add_pass()
+
+    # 5. Check canonical subdirectories: references/ and assets/
+    refs_dir = skill_dir / "references"
+    assets_dir = skill_dir / "assets"
+
+    if not refs_dir.is_dir():
+        result.add_fail(f"{skill_name}: Missing canonical 'references/' directory")
+    else:
+        doc_file = refs_dir / "documentation.md"
+        if not doc_file.exists():
+            result.add_warning(f"{skill_name}: Missing 'references/documentation.md'")
+        else:
+            result.add_pass()
+
+    if not assets_dir.is_dir():
+        result.add_warning(f"{skill_name}: Missing canonical 'assets/' directory")
+    else:
+        result.add_pass()
+
+    # 6. Check description length <= 250 characters
+    if desc_match:
+        desc_len = len(desc_match.group(1).strip())
+        if desc_len > 300:
+            result.add_fail(f"{skill_name}/SKILL.md: Frontmatter description exceeds budget ({desc_len} chars > 300 max)")
+        elif desc_len > 250:
+            result.add_warning(f"{skill_name}/SKILL.md: Frontmatter description exceeds recommended target ({desc_len} chars > 250)")
+        else:
+            result.add_pass()
+
+    # 7. Check SKILL.md line budget (<= 85 lines)
+    skill_lines = len(content.splitlines())
+    if skill_lines > 85:
+        result.add_fail(f"{skill_name}/SKILL.md: Line budget exceeded ({skill_lines} lines > 85 max)")
+    elif skill_lines > 75:
+        result.add_warning(f"{skill_name}/SKILL.md: Line count ({skill_lines} lines) approaches budget threshold")
+    else:
+        result.add_pass()
+
+    # 8. Check SKILL.md structural sections (Key Concepts and Trigger Phrases)
+    if "## Key Concepts" not in content:
+        result.add_fail(f"{skill_name}/SKILL.md: Missing canonical '## Key Concepts' section")
+    else:
+        result.add_pass()
+
+    if "## Trigger Phrases" not in content:
+        result.add_fail(f"{skill_name}/SKILL.md: Missing canonical '## Trigger Phrases' section")
+    else:
+        result.add_pass()
+
+    # 9. Check documentation.md line budget (<= 165 lines) and structure
+    if refs_dir.is_dir():
+        doc_file = refs_dir / "documentation.md"
+        if doc_file.exists():
+            doc_content = doc_file.read_text(encoding="utf-8")
+            doc_lines = len(doc_content.splitlines())
+            if doc_lines > 165:
+                result.add_fail(f"{skill_name}/references/documentation.md: Line budget exceeded ({doc_lines} lines > 165 max)")
+            elif doc_lines > 160:
+                result.add_warning(f"{skill_name}/references/documentation.md: Line count ({doc_lines} lines) approaches budget threshold")
+            else:
+                result.add_pass()
+
+            if "## Component Overview" not in doc_content:
+                result.add_fail(f"{skill_name}/references/documentation.md: Missing '## Component Overview' section")
+            else:
+                result.add_pass()
+
+            if not ("## Anti-Patterns" in doc_content):
+                result.add_fail(f"{skill_name}/references/documentation.md: Missing '## Anti-Patterns' section")
+            else:
+                result.add_pass()
+
+
+def verify_link_integrity(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
+    """Verify relative markdown link integrity across all markdown files in a skill."""
+    skill_name = skill_dir.name
+    md_files = list(skill_dir.rglob("*.md"))
+
+    # Regex matching markdown links: [label](target)
+    link_pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+
+    for md_file in md_files:
+        content = md_file.read_text(encoding="utf-8", errors="replace")
+        for line_no, line in enumerate(content.splitlines(), start=1):
+            for match in link_pattern.finditer(line):
+                target = match.group(2).strip()
+
+                # Skip non-file links
+                if target.startswith(("http://", "https://", "mailto:", "conversation://", "file://")):
+                    continue
+                if target.startswith("#"):
+                    # Section anchor
+                    continue
+
+                # Strip in-page anchor if present: path/to/file#anchor
+                target_path = target.split("#")[0].strip()
+                if not target_path:
+                    continue
+
+                # Resolve target path relative to the current markdown file
+                resolved_path = (md_file.parent / target_path).resolve()
+
+                if not resolved_path.exists():
+                    result.add_fail(
+                        f"Broken link in {md_file.relative_to(root_dir)}:L{line_no} -> '{target}' (resolved to {resolved_path})"
+                    )
+                else:
+                    result.add_pass()
+
+
+def check_balanced_braces(code: str) -> Tuple[bool, str]:
+    """Verify balanced parentheses, brackets, and braces in Kotlin code blocks."""
+    stack = []
+    pairs = {')': '(', ']': '[', '}': '{'}
+    in_single_line_comment = False
+    in_multi_line_comment = False
+    in_string = False
+    in_char = False
+    escape = False
+
+    lines = code.splitlines()
+    for line_idx, line in enumerate(lines, 1):
+        i = 0
+        while i < len(line):
+            ch = line[i]
+
+            if in_single_line_comment:
+                break
+
+            if in_multi_line_comment:
+                if ch == '*' and i + 1 < len(line) and line[i + 1] == '/':
+                    in_multi_line_comment = False
+                    i += 2
+                    continue
+                i += 1
+                continue
+
+            if in_string:
+                if escape:
+                    escape = False
+                elif ch == '\\':
+                    escape = True
+                elif ch == '"':
+                    in_string = False
+                i += 1
+                continue
+
+            if in_char:
+                if escape:
+                    escape = False
+                elif ch == '\\':
+                    escape = True
+                elif ch == '\'':
+                    in_char = False
+                i += 1
+                continue
+
+            # Check comments
+            if ch == '/' and i + 1 < len(line):
+                if line[i + 1] == '/':
+                    in_single_line_comment = True
+                    break
+                elif line[i + 1] == '*':
+                    in_multi_line_comment = True
+                    i += 2
+                    continue
+
+            # Check strings
+            if ch == '"':
+                in_string = True
+                i += 1
+                continue
+            if ch == '\'':
+                in_char = True
+                i += 1
+                continue
+
+            # Check delimiters
+            if ch in '({[':
+                stack.append((ch, line_idx, i + 1))
+            elif ch in ')}]':
+                expected = pairs[ch]
+                if not stack:
+                    return False, f"Unexpected closing '{ch}' at line {line_idx}:{i + 1}"
+                top, top_line, top_col = stack.pop()
+                if top != expected:
+                    return False, f"Mismatched closing '{ch}' at line {line_idx}:{i + 1} (expected matching for '{top}' from line {top_line}:{top_col})"
+
+            i += 1
+        in_single_line_comment = False
+
+    if stack:
+        top, top_line, top_col = stack[-1]
+        return False, f"Unclosed opening '{top}' from line {top_line}:{top_col}"
+
+    return True, "OK"
+
+
+def verify_kotlin_syntax(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
+    """Extract and validate Kotlin code blocks in all markdown files."""
+    for md_file in skill_dir.rglob("*.md"):
+        content = md_file.read_text(encoding="utf-8", errors="replace")
+        blocks = extract_code_blocks(content)
+
+        for block_idx, (lang, code, start_line) in enumerate(blocks, start=1):
+            is_kotlin = lang in ("kotlin", "kt") or (
+                lang == "" and md_file.name.endswith("Template.md") and any(
+                    kw in code for kw in ("package ", "class ", "interface ", "fun ", "val ", "var ", "import ")
+                )
+            )
+            if is_kotlin and code.strip():
+                balanced, msg = check_balanced_braces(code)
+                if not balanced:
+                    result.add_fail(f"{md_file.relative_to(root_dir)} block #{block_idx} (L{start_line}): {msg}")
+                else:
+                    result.add_pass()
+
+
+def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Assert 5-Layer Test Pyramid & Clean Architecture invariants:
+    - Rule 1 (Layer 1 Zero Android Imports): Domain UseCase templates must not import android.*
+    - Rule 2 (Layer 2 Injectable Dispatchers): ViewModel tests must use MainDispatcherRule or TestDispatcher
+    - Rule 3 (Layer 2 WhileSubscribed Debounce): ViewModel StateFlows must use WhileSubscribed(5_000)
+    - Rule 4 (Layer 3 Robolectric Environment): Local storage / worker tests must use AndroidJUnit4
+    - Rule 5 (Layer 4 Screenshot Testing): Paparazzi snapshot tests must configure Paparazzi rule
+    - Rule 6 (Layer 5 Rule Ordering): HiltAndroidRule order = 0 before createAndroidComposeRule order = 1
+    - Rule 7 (Clean Architecture Boundary Invariant): -api code blocks must never import from -data
+    """
+    skill_name = skill_dir.name
+
+    for md_file in skill_dir.rglob("*.md"):
+        content = md_file.read_text(encoding="utf-8", errors="replace")
+        code_blocks = extract_code_blocks(content)
+
+        # Rule 1: Layer 1 Domain UseCase & Mapper Pure JVM Isolation
+        if "UseCase" in md_file.name and ("api" in content or "src/test" in content):
+            if re.search(r"^\s*import\s+android\.", content, re.MULTILINE):
+                result.add_fail(f"Clean Architecture Violation in {md_file.relative_to(root_dir)}: Domain UseCase template imports android.*")
+            else:
+                result.add_pass()
+
+        # Rule 2: Layer 2 ViewModel Coroutines Test Dispatcher
+        if "ViewModelCoroutinesTest" in md_file.name or ("ViewModel" in md_file.name and "runTest" in content):
+            if "MainDispatcherRule" not in content and "TestDispatcher" not in content and "Dispatchers.setMain" not in content:
+                result.add_fail(f"Layer 2 Invariant Violation in {md_file.relative_to(root_dir)}: ViewModel test does not bind MainDispatcherRule or TestDispatcher")
+            else:
+                result.add_pass()
+
+        # Rule 3: Layer 2 WhileSubscribed Debounce in ViewModels
+        if "ViewModelTemplate" in md_file.name and "SharingStarted" in content:
+            if "WhileSubscribed(5_000)" not in content and "WhileSubscribed(5000)" not in content:
+                result.add_warning(f"Return Zero Invariant in {md_file.relative_to(root_dir)}: StateFlow does not use WhileSubscribed(5_000)")
+            else:
+                result.add_pass()
+
+        # Rule 4: Layer 3 Robolectric Local Storage
+        if "RobolectricTest" in md_file.name:
+            if "AndroidJUnit4" not in content:
+                result.add_fail(f"Layer 3 Violation in {md_file.relative_to(root_dir)}: Robolectric test missing @RunWith(AndroidJUnit4::class)")
+            else:
+                result.add_pass()
+
+        # Rule 5: Layer 4 Paparazzi Golden Screenshot
+        if "Paparazzi" in md_file.name and "Test" in md_file.name:
+            if "Paparazzi" not in content or "paparazzi.snapshot" not in content:
+                result.add_fail(f"Layer 4 Violation in {md_file.relative_to(root_dir)}: Paparazzi test template missing paparazzi.snapshot invocation")
+            else:
+                result.add_pass()
+
+        # Rule 6: Layer 5 Hilt Rule Ordering Invariant
+        if not md_file.name.endswith("PromptTemplate.md") and ("NavigationE2E" in md_file.name or ("HiltAndroidTest" in content and "createAndroidComposeRule" in content)):
+            hilt_order_match = re.search(r"@get:Rule\(order\s*=\s*0\)\s*val\s+hiltRule\s*=\s*HiltAndroidRule", content)
+            compose_order_match = re.search(r"@get:Rule\(order\s*=\s*1\)\s*val\s+composeTestRule\s*=\s*createAndroidComposeRule", content)
+
+            if not hilt_order_match or not compose_order_match:
+                result.add_fail(
+                    f"Layer 5 Invariant Violation in {md_file.relative_to(root_dir)}: Test rule ordering incorrect. "
+                    "HiltAndroidRule MUST have order = 0, and createAndroidComposeRule MUST have order = 1."
+                )
+            else:
+                result.add_pass()
+
+        # Rule 7: Clean Architecture Boundary Defense (API cannot import Data)
+        # Check per code-block: If a Kotlin block declares `package ...api...`, it must NOT import from `...data...`
+        for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+            if any(p in code for p in ("package com.example.feature.", "package com.example.core.")):
+                package_match = re.search(r"^\s*package\s+([a-zA-Z0-9_.]+)", code, re.MULTILINE)
+                if package_match:
+                    pkg = package_match.group(1)
+                    if ".api" in pkg:
+                        data_import_match = re.search(r"^\s*import\s+com\.example\.feature\.[^.]+\.data\.", code, re.MULTILINE)
+                        if data_import_match:
+                            result.add_fail(
+                                f"Clean Architecture Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                                f"API package '{pkg}' imports from feature data layer: {data_import_match.group(0).strip()}"
+                            )
+                        else:
+                            result.add_pass()
+
+
+def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
+    """Verify Microsoft testing workflow scenarios and acceptance criteria."""
+    skill_name = skill_dir.name
+    scenario_dir = root_dir / "tests" / "scenarios" / skill_name
+    criteria_file = scenario_dir / "acceptance-criteria.md"
+    scenarios_yaml = scenario_dir / "scenarios.yaml"
+
+    if verbose:
+        print(f"  [SCENARIOS] Checking {skill_name} test scenarios...")
+
+    # 1. Check acceptance-criteria.md exists and contains canonical section
+    if criteria_file.exists():
+        result.add_pass()
+        content = criteria_file.read_text(encoding="utf-8")
+        if "## 1. Correct Import Patterns" in content:
+            result.add_pass()
+        else:
+            result.add_fail(f"{skill_name}: acceptance-criteria.md missing '## 1. Correct Import Patterns'")
+    else:
+        result.add_fail(f"{skill_name}: Missing tests/scenarios/{skill_name}/acceptance-criteria.md")
+
+    # 2. Check scenarios.yaml exists and contains scenarios
+    if scenarios_yaml.exists():
+        result.add_pass()
+        content = scenarios_yaml.read_text(encoding="utf-8")
+        if "scenarios:" in content:
+            result.add_pass()
+        else:
+            result.add_fail(f"{skill_name}: scenarios.yaml missing 'scenarios:' list")
+    else:
+        result.add_fail(f"{skill_name}: Missing tests/scenarios/{skill_name}/scenarios.yaml")
+
+
+def verify_readme_templates(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that README.md's '## Template Classes & Composables' section:
+    1. Exists and contains markdown links.
+    2. Lists every Template.md file (and template markdown asset) across all skills with a link.
+    3. Every link in the section resolves to a valid, existing file on disk.
+    """
+    if verbose:
+        print("  [README] Checking Template Classes & Composables link completeness...")
+
+    readme_file = root_dir / "README.md"
+    if not readme_file.exists():
+        result.add_fail("Missing root README.md file")
+        return
+
+    content = readme_file.read_text(encoding="utf-8")
+    section_match = re.search(r"## Template Classes & Composables(.*?)(?=\n## |\Z)", content, re.DOTALL)
+    if not section_match:
+        result.add_fail("README.md: Missing '## Template Classes & Composables' section")
+        return
+
+    result.add_pass()
+
+    section_text = section_match.group(1)
+    link_pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+    readme_links = link_pattern.findall(section_text)
+
+    if not readme_links:
+        result.add_fail("README.md: No links found in '## Template Classes & Composables' section")
+        return
+
+    readme_targets: Set[str] = set()
+    for label, target in readme_links:
+        target_path = target.split("#")[0].strip()
+        if not target_path:
+            continue
+        readme_targets.add(target_path)
+
+        resolved = (root_dir / target_path).resolve()
+        if not resolved.exists():
+            result.add_fail(
+                f"Broken link in README.md [## Template Classes & Composables] -> '{target}' (resolved to {resolved})"
+            )
+        else:
+            result.add_pass()
+
+    # Find all template files across all skills
+    skills = find_skill_directories(root_dir)
+    template_files: List[Path] = []
+    for skill_dir in skills:
+        assets_dir = skill_dir / "assets"
+        if assets_dir.is_dir():
+            for md_file in assets_dir.glob("*.md"):
+                if "template" in md_file.name.lower():
+                    template_files.append(md_file)
+
+    for tf in sorted(template_files):
+        rel_path = str(tf.relative_to(root_dir))
+        if rel_path not in readme_targets:
+            result.add_fail(
+                f"README.md [## Template Classes & Composables] is missing a link for template file: {rel_path}"
+            )
+        else:
+            result.add_pass()
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Comprehensive Skill Assertion Testing & Automated Verification"
+    )
+    parser.add_argument("--all", action="store_true", default=True, help="Run all verification suites")
+    parser.add_argument("--spec", action="store_true", help="Check agentskills.io specification compliance")
+    parser.add_argument("--links", action="store_true", help="Verify relative markdown link integrity")
+    parser.add_argument("--syntax", action="store_true", help="Validate Kotlin syntax and brace balancing")
+    parser.add_argument("--rules", action="store_true", help="Assert 5-layer test pyramid and Clean Architecture rules")
+    parser.add_argument("--scenarios", action="store_true", help="Verify Microsoft testing scenarios & acceptance criteria")
+    parser.add_argument("--readme", action="store_true", help="Verify README.md Template Classes & Composables lists all templates with links")
+    parser.add_argument("--skill", type=str, help="Target specific skill directory")
+    parser.add_argument("--verbose", action="store_true", help="Verbose execution logging")
+
+    args = parser.parse_args()
+
+    # Determine workspace root (parent of script or current directory)
+    script_dir = Path(__file__).resolve().parent
+    workspace_root = script_dir.parents[1] if script_dir.name == "scripts" else Path.cwd()
+
+    print(f"{BOLD}========================================================================{RESET}")
+    print(f"{BOLD}  BOBKT-COMPOSE-AGENT-SKILLS: AUTOMATED ASSERTION & VERIFICATION SUITE{RESET}")
+    print(f"{BOLD}========================================================================{RESET}")
+    print(f"Workspace Root: {workspace_root}")
+
+    start_time = time.time()
+    skills = find_skill_directories(workspace_root)
+
+    if args.skill:
+        skills = [s for s in skills if s.name == args.skill]
+        if not skills:
+            print(f"{RED}Error: Skill '{args.skill}' not found!{RESET}")
+            sys.exit(1)
+
+    print(f"Found {len(skills)} active skill modules.\n")
+
+    run_all = args.all and not (args.spec or args.links or args.syntax or args.rules or args.scenarios or args.readme)
+
+    result = VerificationResult()
+
+    for skill in skills:
+        if args.verbose:
+            print(f"{BLUE}Checking skill: {skill.name}{RESET}")
+
+        if run_all or args.spec:
+            verify_agentskills_spec(skill, result, args.verbose)
+
+        if run_all or args.links:
+            verify_link_integrity(workspace_root, skill, result, args.verbose)
+
+        if run_all or args.syntax:
+            verify_kotlin_syntax(workspace_root, skill, result, args.verbose)
+
+        if run_all or args.rules:
+            verify_architectural_rules(workspace_root, skill, result, args.verbose)
+
+        if run_all or args.scenarios:
+            verify_test_scenarios(workspace_root, skill, result, args.verbose)
+
+    if run_all or args.readme or (args.links and not args.skill):
+        if args.verbose:
+            print(f"{BLUE}Checking root README.md template links...{RESET}")
+        verify_readme_templates(workspace_root, result, args.verbose)
+
+    duration = time.time() - start_time
+
+    # Output results
+    print(f"\n{BOLD}------------------------------------------------------------------------{RESET}")
+    print(f"{BOLD}VERIFICATION SUMMARY REPORT{RESET}")
+    print(f"{BOLD}------------------------------------------------------------------------{RESET}")
+    print(f"Total Skills Inspected:  {len(skills)}")
+    print(f"Passed Assertions:       {GREEN}{result.passed}{RESET}")
+    print(f"Failed Assertions:       {RED if result.failed > 0 else GREEN}{result.failed}{RESET}")
+    print(f"Warnings:                {YELLOW if result.warnings > 0 else GREEN}{result.warnings}{RESET}")
+    print(f"Execution Duration:      {duration:.3f} seconds\n")
+
+    if result.warning_messages:
+        print(f"{YELLOW}{BOLD}Warnings:{RESET}")
+        for w in result.warning_messages:
+            print(f"  {YELLOW}⚠ {w}{RESET}")
+        print()
+
+    if result.errors:
+        print(f"{RED}{BOLD}Failures / Invariant Violations:{RESET}")
+        for err in result.errors:
+            print(f"  {RED}✖ {err}{RESET}")
+        print(f"\n{RED}{BOLD}VERIFICATION SUITE FAILED with {result.failed} error(s).{RESET}")
+        sys.exit(1)
+    else:
+        print(f"{GREEN}{BOLD}✔ ALL ASSERTIONS PASSED! 5-Layer Test Pyramid, agentskills.io, & Microsoft Testing Skills compliant.{RESET}")
+        sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

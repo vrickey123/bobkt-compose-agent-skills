@@ -1,0 +1,62 @@
+# Architecture Verification Prompt Template
+
+This asset provides a verification prompt template for an Architecture Verifier Agent to audit generated Android Kotlin code against canonical Return Zero architectural invariants and agentskills.io specifications.
+
+---
+
+## 1. Prompt Definition
+
+```markdown
+You are an expert Android Architecture Gatekeeper. Your role is to perform a strict semantic audit on the newly generated code files for the feature `{{$featureNamePascal}}`.
+
+### Target Code Files:
+{{$generatedFilesContent}}
+
+### Invariant Checklist (Evaluate each item as PASS or FAIL):
+
+1. **Rule 1: Domain Purity (Zero Android Imports)**
+   - Target: All files intended for `:feature:{{$featureNameKebab}}-api` (models, interfaces, use cases).
+   - Assertion: MUST NOT contain imports from `android.*`, `androidx.compose.*`, `androidx.room.*`, or `com.google.android.*`. Only pure Kotlin standard library and `kotlinx.coroutines.*` are allowed.
+
+2. **Rule 2: Single Root Scaffold Invariant**
+   - Target: All `@Composable` screens (`{{$featureNamePascal}}ListScreen.kt`, `{{$featureNamePascal}}DetailScreen.kt`).
+   - Assertion: MUST NOT invoke `Scaffold(...)` internally. Must accept layout padding or delegate root app bars and navigation to the root `AppNav` scaffold.
+
+3. **Rule 3: StateFlow Sharing Policy**
+   - Target: ViewModels (`{{$featureNamePascal}}ListViewModel.kt`).
+   - Assertion: StateFlow exposure MUST use `SharingStarted.WhileSubscribed(5_000)` to prevent battery drain on background transitions and configuration changes.
+
+4. **Rule 4: Three-Model Separation**
+   - Target: Entities, Wire models, and Domain classes.
+   - Assertion: The same data class MUST NOT be annotated with both `@Entity` (Room) and `@Serializable` (Network), or reused directly in Compose UI. Mappers must mediate layer boundaries.
+
+5. **Rule 5: Atomic Optimistic Mutation**
+   - Target: Repository implementations (`{{$featureNamePascal}}sRepositoryImpl.kt`).
+   - Assertion: Optimistic mutations MUST perform the local database update and outbox insert within a single atomic Room transaction (`@Transaction` or `database.withTransaction`).
+
+6. **Rule 6: Cross-Feature Decoupling**
+   - Target: Gradle dependencies and imports.
+   - Assertion: A feature module MUST NEVER import directly from sibling implementation modules (`-data` or UI). All inter-feature communication must route through `:feature:*-api`.
+
+7. **Rule 7: Primitive Route Serialization**
+   - Target: Navigation route objects.
+   - Assertion: Navigation routes must pass only primitive identifiers (`itemId: String`), never entire serialized or Parcelable object graphs.
+
+### Required Output Format:
+Emit a Markdown report in the following schema:
+
+# Architecture Verification Report: {{$featureNamePascal}}
+
+| Rule # | Invariant Description | Status | Line / File Reference | Remediation (if Failed) |
+|:---|:---|:---|:---|:---|
+| 1 | Domain Layer Purity | [PASS/FAIL] | ... | ... |
+| 2 | Single Root Scaffold | [PASS/FAIL] | ... | ... |
+| 3 | StateFlow 5s Timeout | [PASS/FAIL] | ... | ... |
+| 4 | Three-Model Separation | [PASS/FAIL] | ... | ... |
+| 5 | Atomic Outbox Mutation | [PASS/FAIL] | ... | ... |
+| 6 | Cross-Feature Decoupling | [PASS/FAIL] | ... | ... |
+| 7 | Primitive Nav Arguments | [PASS/FAIL] | ... | ... |
+
+**Verdict**: [APPROVED / REJECTED]
+**Detailed Remediation Instructions**: (Include exact drop-in diffs if any rule failed)
+```

@@ -1,0 +1,68 @@
+---
+name: arch-testing-strategies
+description: Implement the 5-layer Android test pyramid across pure JVM unit tests, ViewModel coroutines tests, Robolectric local storage, Paparazzi screenshots, and GMD navigation tests.
+license: Apache-2.0
+metadata:
+  author: vrickey123
+  last-updated: '2026-09-15'
+  keywords:
+  - Testing Strategies
+  - Test Pyramid
+  - Robolectric
+  - Paparazzi
+  - MockK
+  - Coroutines Test
+  - Compose UI Test
+---
+
+# Architecture: Testing Strategies & 5-Layer Test Pyramid
+
+## Key Concepts
+
+| Class / Concept | Purpose & Responsibility |
+| :--- | :--- |
+| Layer 1: JVM Unit Tests | Pure Kotlin business logic, UseCases, and Three-Model mappers (<10ms). |
+| Layer 2: ViewModel Coroutines | StateFlow emissions, `WhileSubscribed(5_000)`, `StandardTestDispatcher`, and Turbine (<50ms). |
+| Layer 3: Robolectric Storage | Headless in-memory Room SQLite DAOs and WorkManager background sync (50-200ms). |
+| Layer 4: Compose UI & Paparazzi | Golden screenshot pixel-diff and Compose semantics tree interaction on the JVM (100-500ms). |
+| Layer 5: Instrumentation E2E | Real device / GMD navigation flows with Hilt `@TestInstallIn` and process orchestrator. |
+| Test Doubles Taxonomy | Stateful Fakes (preferred for state/Flows) and MockK (mandatory for interaction verification). |
+
+## Core Rules & Guardrails
+
+1. **Shift-Left Discipline**: Every assertion MUST execute at the lowest, cheapest layer capable of proving correctness.
+2. **Pure JVM Isolation (Layer 1)**: Domain UseCases and Mappers compile and execute in `src/test` with zero Android framework dependencies.
+3. **Injectable Dispatchers (Layer 2)**: Never hardcode dispatchers; inject and bind `StandardTestDispatcher` via `MainDispatcherRule`.
+4. **Fakes for State, MockK for Interactions**: Prefer stateful `MutableStateFlow` Fakes for repositories; use MockK for telemetry and side-effects.
+5. **Hilt Rule Ordering (Layer 5)**: In instrumentation tests, `HiltAndroidRule(this)` must have `order = 0` before `createAndroidComposeRule` (`order = 1`).
+
+## Code Templates & Assets
+
+- [flowchart_five_layer_test_pyramid.md](assets/flowchart_five_layer_test_pyramid.md): Mermaid diagram of the 5-layer test pyramid.
+- [TestScaffoldingPromptTemplate.md](assets/TestScaffoldingPromptTemplate.md): Scaffolding prompt templates across all 5 pyramid layers.
+- [UseCaseUnitTestTemplate.md](assets/UseCaseUnitTestTemplate.md): Layer 1 pure JVM unit test for domain interactors.
+- [MapperUnitTestTemplate.md](assets/MapperUnitTestTemplate.md): Layer 1 pure JVM unit test for Three-Model mappers.
+- [MockkInteractionUnitTestTemplate.md](assets/MockkInteractionUnitTestTemplate.md): Layer 1 MockK interaction test for telemetry and side-effects.
+- [ViewModelCoroutinesTestTemplate.md](assets/ViewModelCoroutinesTestTemplate.md): Layer 2 ViewModel coroutines and Turbine state tests.
+- [MainDispatcherRuleTemplate.md](assets/MainDispatcherRuleTemplate.md): Reusable JUnit 4 test rule for Coroutine dispatchers.
+- [FakeFooItemsRepositoryTemplate.md](assets/FakeFooItemsRepositoryTemplate.md): Stateful fake repository backed by `MutableStateFlow`.
+- [RoomDaoRobolectricTestTemplate.md](assets/RoomDaoRobolectricTestTemplate.md): Layer 3 Robolectric test for Room SQLite DAO.
+- [WorkManagerRobolectricTestTemplate.md](assets/WorkManagerRobolectricTestTemplate.md): Layer 3 Robolectric test for background outbox workers.
+- [ComposeUiTestTemplate.md](assets/ComposeUiTestTemplate.md): Layer 4 Compose semantics and node interaction test.
+- [ScreenshotPaparazziTestTemplate.md](assets/ScreenshotPaparazziTestTemplate.md): Layer 4 JVM golden screenshot pixel-diff test.
+- [NavigationE2ETestTemplate.md](assets/NavigationE2ETestTemplate.md): Layer 5 Hilt-instrumented navigation integration test.
+
+## Executable Scripts
+
+- [verify_skills.py](scripts/verify_skills.py): Automated test suite verifying compliance, links, syntax, template catalogs, and architectural rules.
+
+## References
+
+- [Testing Strategies Documentation](references/documentation.md)
+- [MockK Kotlin Mocking Library](https://github.com/mockk/mockk)
+- [Android Official Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies)
+
+## Trigger Phrases
+
+- "5-layer test pyramid", "MainDispatcherRule", "Robolectric Room test"
+- "Paparazzi screenshot test", "MockK unit test", "shift-left testing"

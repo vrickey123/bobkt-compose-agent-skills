@@ -1,0 +1,116 @@
+# Multi-Module Project Structure (Architecture)
+
+The multi-module project structure enforces the six-layer mobile system design across Android `app` and `library` modules. 
+
+In addition to enforcing a separation of concerns; benefits include faster build times and large team organizational scale (see [Return Zero Modularization](https://returnzero.dev/study/mobile/design/android-app-template#dd6)).
+
+| System Layer                         | Client Layer | Module                 | Examples                                                                                        |
+|--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
+| Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
+| Client Presentation & Business Logic | UI           | `:feature:foo`         | `FooListScreen`, `FooListViewModel`                                                             |
+| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `FooItemRepositoryImpl`, `NetworkItem`-`FooItem` DTO mappers, Hilt                              |
+| Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
+| Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
+| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `FooDetailRepositoryImpl` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
+| Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
+| Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
+| Core/Common Platform Infrastructure  | Database     | `:core:database`       | `DAO`s (Room database), `FooItemEntity`, `FooDetailEntity`                                      |
+| Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
+| Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
+| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
+
+## Component Overview
+
+| Attribute | Specification |
+|:---|:---|
+| **Layer & Scope** | Architecture / Modularization (`:app`, `:feature:*:api`, `:feature:*:data`, `:feature:*`, `:core:*`) |
+| **Primary API** | Feature Triads (`:api`, `:data`, UI) + Leaf `:core:*` modules with ABI isolation |
+| **Key Collaborators** | `:feature:foo-list-api`, `:feature:foo-detail-api`, `:core:network`, `:core:database`, `:core:ui`, `:core:utils` |
+
+## Public API & Dependency Boundaries
+
+| Module Classification | Permitted Dependencies | Forbidden Dependencies | Exposed Interface / ABI Scope | Description |
+|:---|:---|:---|:---|:---|
+| **`:feature:*-api`** | Leaf models, pure Kotlin standard library (`:core:utils` domain-safe only) | Any UI, Room, Retrofit, Android framework, or sibling `-data`/UI modules | Domain models, Repository interfaces, Use cases | Pure Kotlin contract interface for inter-feature consumption and compiler caching. |
+| **`:feature:*-data`** | Own `:feature:*-api`, `:core:network`, `:core:database`, `:core:utils` | Sibling feature UI or `-data` modules, upper-layer UI modules | Repository implementations, Room DAOs, Retrofit services, Hilt bindings | Internal data storage, caching logic, wire mappers, and dependency injection wiring. |
+| **`:feature:*` (UI)** | Own `:feature:*-api`, own `:feature:*-data` (via runtime/implementation), `:core:ui`, `:core:designsystem` | Direct calls to internal APIs of other features | Jetpack Compose screens, ViewModels, UI State, Navigation destinations | User interface presentation, state hoisting, and user interaction handling. |
+| **`:core:*`** | Other independent `:core:*` modules (`:core:database` may depend on `:core:utils`) | Any `:feature:*` or `:app` module | Shared utilities, network clients, database schemas, design tokens, UI widgets | Reusable horizontal infrastructure and design system components. |
+| **`:app`** | All `:feature:*`, `:feature:*-data`, and `:core:*` modules | None (top of the dependency DAG) | Application entrypoint (`Application`, `MainActivity`, NavHost assembly) | Root assembly module configuring Hilt dependency graphs and application lifecycle. |
+
+## Feature Triad Architecture
+
+Following clean architecture modularization principles, each user feature is organized into a triad of feature modules:
+- **`:feature:foo`** (UI): ViewModels, Compose screens, state hoisting.
+- **`:feature:foo-data`** (Data): Repository implementations, Room/Retrofit mappers, and Hilt DI wiring.
+- **`:feature:foo-api`** (Contract): Domain models (`FooItem`), repository interfaces (`FooItemsRepository`), and pure Kotlin use cases.
+
+Cross-feature communication routes strictly through the target's `-api` module. Direct dependencies between feature implementation modules (`:feature:foo-detail` $\rightarrow$ `:feature:foo-list`) are strictly forbidden.
+
+### List vs Detail Model Consumption Patterns
+
+1. **Pattern 1: Shared `FooItem` Model (Return Zero Default)**:
+   - Detail screen reuses `FooItem` from `:feature:foo-list-api`.
+   - Default for standard list/detail flows (e.g. `Scaffold a new 'Article' feature with bobkt templates`).
+2. **Pattern 2: Dedicated `Detail` Model (vrickey123 Explicit Opt-In)**:
+   - Rich polymorphic content via `FooDetail` and `DetailInsetItem` sealed hierarchies.
+   - Activated only when prompt explicitly specifies `"dedicated 'detail' model"`.
+
+## Comparison of Approaches & Tradeoffs
+
+| Architecture Pattern | Literature Citations | Model Location & Scope | Compilation / Invalidation | Tradeoffs |
+|:---|:---|:---|:---|:---|
+| **Return Zero (Canonical Triad)** | Return Zero DD6, Robert C. Martin (*Clean Architecture*, 2017) | Feature API module (`:feature:foo-api`) | **Isolated**: Modifying an entity only rebuilds the owning feature and direct consumers. | Strict domain purity and maximized build cache; higher module count. |
+| **Core/Common Model** | Google (*Guide to Modularization*), Martin Fowler (*EIP*, 2003) | Centralized leaf module (`:core:model`) | **Broad**: Modifying any entity invalidates all feature and data modules. | Simple setup and zero cross-feature API overhead; recompilation cascade risk. |
+| **Monolithic Layered Domain** | Buschmann et al. (*POSA 1*, 1996), Mark Richards (*SAP*, 2015) | Single application-wide `:domain` module | **Global**: Any entity change triggers a complete application recompile. | Familiar 3-tier structure; severe CI/CD compilation bottleneck at scale. |
+
+## Architectural Rules & Guardrails
+
+1. **Triad Feature Isolation**: Every feature MUST be structured into UI (`:feature:foo`), Data (`:feature:foo-data`), and API (`:feature:foo-api`).
+2. **Strict ABI Isolation**: Direct cross-feature dependencies between UI or data modules are strictly forbidden. All cross-feature communications MUST route through `:feature:*-api`.
+3. **Downward-Only Dependency Flow**: Modules may only depend downwards. Core modules MUST NEVER depend on feature modules.
+4. **Pure Kotlin API Modules**: `:feature:*-api` modules MUST NOT import Android framework dependencies, Jetpack Compose, Room, or Retrofit.
+5. **Inverted Repository Binding**: Repository interfaces defined in `:feature:*-api` MUST be implemented in `:feature:*-data` and bound via Hilt `@Binds` in `SingletonComponent`.
+6. **Primitive Navigation Routing**: Navigation arguments across feature boundaries MUST be primitive identifiers (`itemId: String`) serialized via type-safe Kotlinx Serialization routes.
+7. **Zero Circular Dependencies**: The Gradle module dependency graph MUST form a strict Directed Acyclic Graph (DAG).
+
+## Anti-Patterns & Pitfalls
+
+| Anti-Pattern | Why It Fails | Canonical Remediation |
+|:---|:---|:---|
+| **Direct Feature-to-Feature Coupling** (`:feature:foo-detail` -> `:feature:foo-list`) | Introduces tight coupling between presentation modules and risks circular dependency cycles. | Extract shared models and contracts to `:feature:foo-list-api` and depend solely on the API contract. |
+| **Monolithic `:domain` Module** | Causes a massive recompilation cascade across all modules whenever any entity or use case changes. | Distribute domain models and contracts into fine-grained `:feature:*-api` modules per bounded context. |
+| **Android Framework Leakage in API Modules** | Pollutes domain purity, impedes fast JVM unit testing, and breaks modular isolation. | Keep `:feature:*-api` pure Kotlin (`jvm`) or strictly free of `android.*` packages. |
+| **Core Module Dumping Ground** (`:core:common`) | Unstructured grab-bag modules accumulate high coupling and cause excessive recompilation. | Break core into focused functional leaf modules (`:core:network`, `:core:database`, `:core:ui`, `:core:utils`). |
+| **Passing Complex Entities in Navigation** | Passing Parcelable / serialized object graphs causes `TransactionTooLargeException` and state staleness. | Pass only primitive IDs (`itemId: String`) and observe the authoritative entity from the repository via ViewModel. |
+
+## Implementation Patterns & Templates
+
+- [MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md](../assets/MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md) - Pattern 1 template with shared `FooItem` in `:feature:foo-list-api`.
+- [MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md](../assets/MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md) - Pattern 2 template with rich `FooDetail` and heterogeneous polymorphic insets.
+- [flowchart_clean_architecture_layers.md](../assets/flowchart_clean_architecture_layers.md) - Clean Architecture layers and dependency inversion flowchart.
+
+## References
+
+- [data-repository](../../data-repository/references/documentation.md) - Repository architecture, L1/L2 caching, and outbox mutator patterns.
+- [domain-usecase](../../domain-usecase/references/documentation.md) - Domain use case design and pure Kotlin orchestration rules.
+- [ui-screen](../../ui-screen/references/documentation.md) - Jetpack Compose screen implementation and state hoisting.
+- [app-navigation](../../app-navigation/references/documentation.md) - Type-safe routing across multi-module boundaries.
+
+## Documentation & Citations
+
+- [Return Zero Android App Template DD6: Multi-Module Architecture](https://returnzero.dev/study/mobile/design/android-app-template#dd6)
+- [Google Guide to Android App Modularization](https://developer.android.com/topic/modularization/patterns#core-modules)
+- [Google Now in Android Clean Architecture Discussion #1273](https://github.com/android/nowinandroid/discussions/1273)
+- [Google Now in Android Clean Architecture Experiment PR #1277](https://github.com/android/nowinandroid/pull/1277/changes)
+
+## Dependencies
+
+```toml
+# gradle/libs.versions.toml
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+```

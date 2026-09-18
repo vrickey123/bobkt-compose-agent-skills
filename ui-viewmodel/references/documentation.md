@@ -1,0 +1,150 @@
+# ViewModel (UI)
+
+A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel) serves as the state holder for Jetpack Compose screens and emits immutable `StateFlow<UiState>` models when the backing data changes. Since the `ViewModel` lifecycle is separate from the `Activity`, `UiState` is preserved across Android lifecycle events such as configuration changes (screen rotations).
+
+---
+
+## Component Overview
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Layer & Scope** | State Management (`:feature:foo-list`, `:feature:foo-detail`) |
+| **Primary API** | `FooListViewModel`, `FooDetailViewModel`, `FooDetailPattern2ViewModel` |
+| **Key Collaborators** | `FooItemsRepository`, `FooDetailRepository`, `NetworkObserver`, `SavedStateHandle` |
+
+---
+
+## Public API
+
+| Function / Property | Parameters | Return Type | Concurrency / Dispatcher | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uiState` (`FooListViewModel`) | None | `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes current list LCE state; configured with `SharingStarted.WhileSubscribed(5_000)` to preserve state across rotation. |
+| `isOffline` (`FooListViewModel`) | None | `StateFlow<Boolean>` | Hot `StateFlow` (`viewModelScope`) | Exposes active connectivity state for non-blocking offline banner (Return Zero DD4). |
+| `onRefresh()` (`FooListViewModel`) | None | `Unit` | `viewModelScope.launch` | Triggers head-page refresh from `FooItemsRepository`; toggles transient `isRefreshing` state. |
+| `onLikeClicked()` (`FooListViewModel`) | `itemId: String` | `Unit` | `viewModelScope.launch` | Dispatches optimistic mutation (<16ms) via `PerformFooActionUseCase`. |
+| `uiState` (`FooDetailViewModel`) | None | `StateFlow<FooDetailUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes detail presentation model stream (`FooItemDetail`) combining item and comments (Pattern 1). |
+| `uiState` (`FooDetailPattern2ViewModel`) | None | `StateFlow<FooDetailPattern2UiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes full-content detail model stream (`FooDetail`) with polymorphic insets (Pattern 2). |
+| `onLikeClicked()` (`FooDetailViewModel`) | None | `Unit` | `viewModelScope.launch` | Dispatches optimistic like action for the current item ID bound via `SavedStateHandle`. |
+
+---
+
+## Data Models & Schema
+
+### `FooListUiState` (`UI State`)
+*LCE hierarchy modeling list loading, success, and error states.*
+
+| State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `FooListUiState.Loading.isRefreshing` | `Boolean` | Required | `false` | True when pull-to-refresh swipe indicator is active. |
+| `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Cached domain items emitted from Room via `FooItemsRepository.observeItems()`. |
+| `FooListUiState.Error.message` | `String` | Required | — | Error description to surface in retry container. |
+
+### `FooDetailUiState` (`UI State`)
+*LCE hierarchy modeling detail item state (Pattern 1).*
+
+| State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `FooDetailUiState.Loading` | `data object` | N/A | — | State while fetching cached item or comments. |
+| `FooDetailUiState.Success.fooItemDetail` | `FooItemDetail` | Required | — | Composite presentation model (`FooItem` + `List<Comment>`). |
+| `FooDetailUiState.Error.message` | `String` | Required | — | Error description to surface in retry container. |
+
+### `FooDetailPattern2UiState` (`UI State - Pattern 2`)
+*LCE hierarchy modeling full-content detail views with polymorphic insets.*
+
+| State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `FooDetailPattern2UiState.Loading` | `data object` | N/A | — | Initial state while fetching authoritative detail payload from Room/network. |
+| `FooDetailPattern2UiState.Success.detail` | `FooDetail` | Required | — | Authoritative full-content entity containing rich insets. |
+| `FooDetailPattern2UiState.Error.message` | `String` | Required | — | Error description surfaced in retry container. |
+
+---
+
+## Code Example
+
+```kotlin
+@HiltViewModel
+class FooListViewModel @Inject constructor(
+    private val fooItemsRepository: FooItemsRepository,
+    private val performFooActionUseCase: PerformFooActionUseCase,
+    networkObserver: NetworkObserver
+) : ViewModel() {
+
+    private val isRefreshing = MutableStateFlow(false)
+
+    val uiState: StateFlow<FooListUiState> = combine(
+        fooItemsRepository.observeItems(),
+        isRefreshing
+    ) { items, refreshing ->
+        if (refreshing) FooListUiState.Loading(isRefreshing = true)
+        else FooListUiState.Success(items = items)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = FooListUiState.Loading(isRefreshing = false)
+    )
+
+    fun onLikeClicked(itemId: String) {
+        viewModelScope.launch {
+            performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)
+        }
+    }
+}
+```
+
+---
+
+## Architectural Rules & Guardrails
+
+### 1. State Preservation via `WhileSubscribed(5_000)`
+Always convert cold repository flows to hot `StateFlow` via `.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = ...)`. The 5,000ms stop timeout prevents upstream teardown during Android configuration changes (such as device rotation) while halting expensive upstream polling if the app is backgrounded.
+
+### 2. Private Mutable, Public Immutable State
+Never expose `MutableStateFlow` to the UI tier. Always keep mutable state private (`private val _uiState = MutableStateFlow(...)`) and expose it as an immutable public `val uiState: StateFlow<UiState> = _uiState.asStateFlow()`.
+
+### 3. Main-Safety & Dispatcher Decoupling
+ViewModels execute on the main thread by default (`viewModelScope` uses `Dispatchers.Main.immediate`). Heavy computations or IO operations must be delegated to repository or use case layers that switch dispatchers via `withContext(Dispatchers.IO)`.
+
+### 4. Zero Android View / Context References
+A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`, `Context`, `View`, or `Composable`. Storing view references causes memory leaks across configuration changes.
+
+---
+
+## Anti-Patterns & Pitfalls
+
+| Anti-Pattern | Why It Fails | Canonical Remediation |
+| :--- | :--- | :--- |
+| **Holding Context or View references** | Causes critical memory leaks during configuration changes / rotation. | Pass application context via Hilt `@ApplicationContext` or inject dedicated wrappers. |
+| **Exposing MutableStateFlow** | Allows UI composables to mutate state directly, violating Unidirectional Data Flow (UDF). | Expose only read-only `StateFlow<UiState>` via `.asStateFlow()` or `.stateIn()`. |
+| **Using `SharingStarted.Eagerly`** | Keeps upstream database and network streams continuously active even when the screen is in the background. | Use `SharingStarted.WhileSubscribed(5_000)`. |
+| **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it or let it propagate. |
+
+---
+
+## Implementation Patterns & Templates
+- [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
+- [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)
+- [FooDetailViewModelTemplate_Pattern2.md](../assets/FooDetailViewModelTemplate_Pattern2.md)
+- [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
+
+---
+
+## References
+- [documentation.md](../../arch-mobile-client-unidirectional-data-flow/references/documentation.md)
+- [documentation.md](../../ui-screen/references/documentation.md)
+- [documentation.md](../../app-navigation/references/documentation.md)
+
+---
+
+## Documentation Web Links
+- https://returnzero.dev/study/mobile/concepts/architecture
+- https://returnzero.dev/study/mobile/concepts/state-management
+- https://developer.android.com/topic/libraries/architecture/viewmodel
+- https://developer.android.com/kotlin/flow/stateflow-and-sharedflow
+
+---
+
+## Dependencies
+- `androidx.lifecycle:lifecycle-viewmodel-ktx`
+- `androidx.lifecycle:lifecycle-viewmodel-compose`
+- `androidx.hilt:hilt-navigation-compose`
+- `com.google.dagger:hilt-android`

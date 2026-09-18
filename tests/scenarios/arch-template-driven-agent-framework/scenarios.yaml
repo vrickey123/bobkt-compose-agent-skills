@@ -1,0 +1,27 @@
+config:
+  model: gpt-4
+  max_tokens: 2000
+  temperature: 0.3
+
+scenarios:
+  - name: template_structure_single_source_of_truth
+    prompt: |
+      Define a template markdown structure with assets/*Template.md storage,
+      concise SKILL.md under 65 lines, and token-conserving references.
+    expected_patterns:
+      - "assets/.*Template\\.md"
+      - "SKILL\\.md"
+      - "documentation\\.md"
+      - "Single Source of Truth"
+    forbidden_patterns:
+      - "inline giant boilerplate"
+    tags:
+      - templates
+      - agents
+      - standards
+    mock_response: |
+      # Template Architecture: Single Source of Truth
+
+      - Assets: `assets/FooDetailTemplate.md`
+      - Skill Guide: `SKILL.md` (35-65 lines budget)
+      - Reference Manual: `references/documentation.md` (90-160 lines budget)

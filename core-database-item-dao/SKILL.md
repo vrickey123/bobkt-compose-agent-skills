@@ -1,0 +1,47 @@
+---
+name: core-database-item-dao
+description: Room L2 on-disk SQLite item caching, reactive cold Flow queries, batch upserts, and PagingSource integration in :core:database.
+license: Apache-2.0
+metadata:
+  author: vrickey123
+  last-updated: '2026-09-15'
+  keywords:
+  - Room Database
+  - Room DAO
+  - SQLite
+  - ItemEntity
+  - PagingSource
+---
+
+# Local Storage: Room Item DAO & Remote Keys
+
+## Key Concepts
+
+| Class / Concept | Purpose & Responsibility |
+| :--- | :--- |
+| `ItemEntity` | L2 SQLite database table (`items`) caching feed items across process restarts. |
+| `FooItemEntityDao` | Room DAO interface exposing cold reactive `Flow<List<ItemEntity>>` and `@Upsert`. |
+| `ItemRemoteKeyEntity` | Table tracking next/previous opaque pagination cursors for Paging 3. |
+| `DetailEntity` | Pattern 2 dedicated SQLite table caching full editorial content and serialized insets. |
+
+## Core Rules & Guardrails
+1. **Explicit Table & Indices**: Declare `@Entity(tableName = "items")` with indexed sort columns (`@Index("createdAt")`).
+2. **Cold Reactive Flows**: Return `Flow<List<ItemEntity>>` from DAOs; Room emits automatically upon table change.
+3. **Batch `@UpsertAll`**: Ingest remote pages via batch upserts within a single transaction to prevent disk contention.
+4. **Pattern 1 Default**: Default to `ItemEntity` / `FooItemEntityDao`; use `DetailEntity` / `FooDetailEntityDao` only when requested.
+
+## Code Templates & Assets
+- [FooItemEntityTemplate.md](assets/FooItemEntityTemplate.md): Room entity schema for feed items.
+- [FooItemEntityDaoTemplate.md](assets/FooItemEntityDaoTemplate.md): Reactive queries, batch upsert, and PagingSource DAO.
+- [DetailEntityTemplate.md](assets/DetailEntityTemplate.md): Pattern 2 dedicated detail cache entity.
+- [FooDetailEntityDaoTemplate.md](assets/FooDetailEntityDaoTemplate.md): Pattern 2 dedicated detail DAO.
+- [ItemRemoteKeyEntity.md](assets/ItemRemoteKeyEntity.md): Paging 3 cursor storage entity.
+- [ItemRemoteKeyDao.md](assets/ItemRemoteKeyDao.md): Cursor query and clear DAO operations.
+
+## References
+- [Item DAO Documentation](references/documentation.md)
+- [Room Persistence Library Guide](https://developer.android.com/training/data-storage/room)
+
+## Trigger Phrases
+- "FooItemEntityDao", "FooDetailEntityDao", "ItemEntity", "Room L2 cache"
+- "ItemEntityDao", "DetailEntityDao", "ItemRemoteKeyEntity", "SQLite batch upsert"

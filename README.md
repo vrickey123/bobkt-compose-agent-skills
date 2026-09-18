@@ -1,1 +1,317 @@
 # bobkt-compose-agent-skills
+
+**"Bobcat" Kotlin Compose Agent Skills** is an **_experimental_**, 
+template-driven AI agent skill repository for Android and Kotlin Multiplatform 
+applications.
+
+The name "bobkt" is a play on ["Uncle Bob" (Robert C. Martin)](https://www.google.com/search?q=uncle+bob+programming),
+the software engineer credited with popularizing clean architecture, and [Kotlin's](https://kotlinlang.org/)
+abbreviation of "kt". 
+
+![bobkt-compose-agent-skills-logo.jpg](assets/bobkt-compose-agent-skills-logo.jpg)
+<p style="text-align: center"><em>A bobcat resting on a Compose UI wireframe — Gemini</em></p>
+
+## Quick Start: Template-Driven Feature Scaffolding
+Create a new feature by substituting `Foo` abstractions with your domain (e.g.
+`Article`, `Podcast`, `Weather`).
+
+```
+ Scaffold a new 'Article' feature with bobkt templates.
+```
+
+See for **[PROMPT.md](PROMPT.md)**: detailed scaffolding instructions, agent
+prompts, and architectural options.
+
+---
+
+## Goal
+Agent skills that can scaffold `foo-list` and `foo-detail` project using code
+templates within a closed system architecture to minimize token spend.
+
+1. **Creation: Template-driven** Kotlin Compose code generation following design 
+   pattern
+2. **Verification: Bridge AI and traditional automated testing paradigms** with
+   static template analysis using Ralph loop and 5-layer test pyramid using 
+   Kotlin code generated tests
+3. **Token Sipping**: **prevent unbounded AI calls** by driving LLM models and 
+   agentic workflows **within closed, clean system architecture**
+
+### agentskills.io Specification
+Each skill folder is a self-contained capability adhering to
+the [agentskills.io](https://agentskills.io/home) specification:
+
+```
+my-skill/
+├── SKILL.md          # Required: metadata + agent instructions
+├── scripts/          # Optional: executable utilities
+├── references/       # Optional: canonical technical documentation
+├── assets/           # Optional: production code templates (*Template.md) & diagrams
+└── ...
+```
+
+### Token Sipping Protocol
+To maximize LLM precision, prevent context rot, and minimize token consumption,
+coding agents query information in strict ascending hierarchy:
+
+```
+Level 0: Skill Metadata (SKILL.md)
+  ➔ Level 1: Approved Code Template (assets/*Template.md)
+    ➔ Level 2: Mermaid Sequence Diagram (assets/*.md)
+      ➔ Level 3: Component Specification (references/documentation.md)
+        ➔ Level 4: External Literature & Web Docs (On-demand fallback)
+```
+
+## System Architecture
+The project follows the [Return Zero Android App Template](https://returnzero.dev/study/mobile/design/android-app-template),
+a 6-layer offline-first architecture where UI observes unidirectional reactive
+cache flows.
+
+At a high-level, it consists of six layers: UI, Domain, Data, Local Storage,
+Network, Backend.
+
+- **Top three layers (UI, Domain, Data)** are the presentation & business logic,
+  which are owned by the mobile client.
+- **Bottom three layers (Local Storage, Network, Backend)** are core/common
+  platform infrastructure.
+- **Key characteristics** include multi-level caching, optimistic writes, and a
+  persistent offline-first outbox borrowed from email client architecture to
+  prevent user-generated content loss and mobile-server mismatches when a POST
+  request fails.
+
+![ReturnZero_App-Template_L3_High-Level-Design.png](arch-mobile-system-design/assets/ReturnZero_App-Template_L3_High-Level-Design.png)
+
+> TODO: SOURCE: ALL RIGHTS BELONG TO RETURN ZERO, PLEASE SUBSCRIBE
+ 
+### Multi-Module Structure
+The multi-module project structure enforces the six-layer mobile system design
+across Android `app` and `library` modules.
+
+The module structure follows a by-the-book clean architecture that separates ui,
+data, and domain with`foo`, `foo-data`, and `foo-api` where `foo-data` depends
+on `foo-api`. See https://github.com/android/nowinandroid/discussions/1273.
+
+| System Layer                         | Client Layer | Module                 | Examples                                                                                        |
+|--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
+| Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
+| Client Presentation & Business Logic | UI           | `:feature:foo`         | `FooListScreen`, `FooListViewModel`                                                             |
+| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `FooItemRepositoryImpl`, `NetworkItem`-`FooItem` DTO mappers, Hilt                              |
+| Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
+| Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
+| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `FooDetailRepositoryImpl` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
+| Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
+| Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
+| Core/Common Platform Infrastructure  | Database     | `:core:database`       | `DAO`s (Room database), `FooItemEntity`, `FooDetailEntity`                                      |
+| Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
+| Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
+| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
+
+### Test Strategy
+#### Verification
+- **Static template analysis** verifies code generation matches component
+  pattern
+- **Builds verify layers** at compile-time with DI Graph
+- **5-layer test pyramid** Kotlin tests run locally or on CI remote device
+  clouds to verify expected results, screenshots, and critical user journey.
+
+#### AI Paradigm: Static Template Analysis & Improvement with Ralph Loop
+The AI paradigm for verification follow's Microsoft's Ralph Loop for iterative
+improvement. The [tests/scenarios](tests/scenarios) directory for the Agent to 
+check its quality is analogous to a traditional paradigm's test directory of 
+unit tests. Upon reaching one of the stop conditions such as 85% quality score
+or a maximum of 5 loops, the AI Agent will exit the loop.
+
+See [tests/README.md](tests/README.md) for this project and 
+[Microsoft Skills: Testing with Ralph Loop](https://github.com/microsoft/skills/blob/f7d8a83e55ab7bf125cb1134e892302c2344592e/tests/README.md#ralph-loop)
+for the concept.
+
+```
+Ralph Loop (Iterative Improvement)
+The Ralph Loop provides automated convergence for coding agents:
+
+Generate ➔ Evaluate ➔ Analyze Violations ➔ Re-generate (with Feedback)
+   ▲                                               │
+   └───────────────────────────────────────────────┘
+            (Loop until threshold met)            
+```
+
+#### Traditional Paradigm: Kotlin Code Generation for Automated Testing with 5-Layer Test Pyramid
+The traditional paradigm for verification follows the Android 5-layer test 
+pyramid. In short, the agent skill will generate Kotlin code for unit, 
+integration, and UI tests that can run locally or on CI. 
+
+> 💰 Key Point: This spends tokens once for the code generation and not on every 
+> verification.
+
+See the official 
+[Android Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies) 
+for the concept. See [Testing Strategies Skill](arch-testing-strategies/SKILL.md)
+and [Testing Documentation](arch-testing-strategies/references/documentation.md) 
+for this project.
+
+![android-5-layer-test-pyramid.png](assets/android-5-layer-test-pyramid.png)
+
+See [`TestScaffoldingPromptTemplate.md`](arch-testing-strategies/assets/TestScaffoldingPromptTemplate.md)
+for testing prompt recipes:
+
+| Category    | Subject            | Runtime | Test Runner        | Directory     | Prompt                                                                            |
+|-------------|--------------------|---------|--------------------|---------------|-----------------------------------------------------------------------------------|
+| Application | `AppNav`           | Android | composeTestRule    | `androidTest` | Scaffold an AppNav E2E instrumentation test with bobkt templates.                 |
+| Feature     | `FooScreen`        | Android | composeTestRule    | `androidTest` | Scaffold an ArticleScreen Compose UI test with bobkt templates.                   |
+| Feature     | `FooSyncWorker`    | JVM     | Robolectric        | `test`        | Scaffold an ArticleSyncWorker Robolectric test with bobkt templates.              |
+| Component   | `FooListItemCard`  | JVM     | JUnit4 (Paparazzi) | `test`        | Scaffold an ArticleListItemCard Paparazzi screenshot test with bobkt templates.   |
+| Component   | `FooItemEntityDao` | JVM     | Robolectric        | `test`        | Scaffold an ArticleItemEntityDao Robolectric test with bobkt templates.           |
+| Component   | `FooViewModel`     | JVM     | JUnit4             | `test`        | Scaffold an ArticleListViewModel coroutines test with bobkt templates.            |
+| Unit        | `FooMapper`        | JVM     | JUnit4             | `test`        | Scaffold an ArticleMapper unit test with bobkt templates.                         |
+| Unit        | `FooUseCase`       | JVM     | JUnit4             | `test`        | Scaffold an ArticleUseCase unit test with bobkt templates.                        |
+
+## Project Status & Roadmap
+Templates for Kotlin MultiPlatform compatibility are coming next.
+
+| Layer    | androidx    | Kotlin MultiPlatform |
+|----------|-------------|----------------------|
+| Local DB | Room ✅     | SQLDelight ⏳        |
+| Network  | Retrofit ✅ | Ktor ⏳              |
+| DI       | Hilt ✅     | Koin / Dagger ⏳     |
+
+See: [Relationship between Compose Multiplatform and Jetpack Compose](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-and-jetpack-compose.html#technical-details).
+
+## Attributions & Literature
+- **[Return Zero](https://returnzero.dev/study/mobile/design/android-app-template)**: 
+  Android App Template
+- **[Google Now in Android](https://github.com/android/nowinandroid/discussions/1273)**:
+  Clean Architecture vs Google Core/Common Model Pattern
+- **[Android Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies)**: 
+  Official 5-layer test pyramid and testing guides.
+- **[Microsoft DevBlogs](https://devblogs.microsoft.com/all-things-azure/context-driven-development-agent-skills-for-microsoft-foundry-and-azure/)**:
+  Context-Driven Development & Agent Skills
+- **Anthropic / Open Source [agentskills.io](https://agentskills.io/home)**:
+  Standard specification for AI coding assistant skills.
+
+---
+
+## Template Classes & Composables
+
+The `Foo` placeholder name is used for reusable code templates read by the AI
+agent.
+
+- `:feature:*-api`
+  - `:feature:foo-list-api`
+    - [`FooItemTemplate.md`](data-model/assets/FooItemTemplate.md)
+    - [`FooCountersTemplate.md`](data-model/assets/FooCountersTemplate.md)
+    - [`FooActionsTemplate.md`](data-model/assets/FooActionsTemplate.md)
+    - [`FooActionKindTemplate.md`](data-model/assets/FooActionKindTemplate.md)
+    - [`CommentTemplate.md`](data-model/assets/CommentTemplate.md)
+    - [`ActionStateTemplate.md`](data-model/assets/ActionStateTemplate.md)
+    - [`OutboxActionTemplate.md`](data-model/assets/OutboxActionTemplate.md)
+    - [`FooItemsRepositoryTemplate.md`](data-repository/assets/FooItemsRepositoryTemplate.md)
+    - [`PerformFooActionUseCaseTemplate.md`](domain-usecase/assets/PerformFooActionUseCaseTemplate.md)
+    - [`GetFooItemDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md) (Pattern 1)
+  - `:feature:foo-detail-api`
+    - [`FooItemDetailTemplate.md`](data-model/assets/FooItemDetailTemplate.md) (Pattern 1)
+    - [`FooDetailTemplate.md`](data-model/assets/FooDetailTemplate.md) (Pattern 2)
+    - [`DetailInsetItemTemplate.md`](data-model/assets/DetailInsetItemTemplate.md) (Pattern 2)
+    - [`FooDetailRepositoryTemplate.md`](data-repository/assets/FooDetailRepositoryTemplate.md) (Pattern 2)
+    - [`GetFooDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooDetailUseCaseTemplate.md) (Pattern 2)
+- `:feature:*-data`
+  - `:feature:foo-list-data`
+    - [`FooItemEntityTemplate.md`](core-database-item-dao/assets/FooItemEntityTemplate.md)
+    - [`ItemRemoteKeyEntity.md`](core-database-item-dao/assets/ItemRemoteKeyEntity.md)
+    - [`FooItemEntityDaoTemplate.md`](core-database-item-dao/assets/FooItemEntityDaoTemplate.md)
+    - [`ItemRemoteKeyDao.md`](core-database-item-dao/assets/ItemRemoteKeyDao.md)
+    - [`OutboxActionDaoTemplate.md`](core-database-outbox-dao/assets/OutboxActionDaoTemplate.md)
+    - [`FooItemsRepositoryTemplate.md`](data-repository/assets/FooItemsRepositoryTemplate.md)
+    - [`FooItemMapperTemplate.md`](data-repository/assets/FooItemMapperTemplate.md)
+    - [`FooItemRemoteMediatorTemplate.md`](data-repository/assets/FooItemRemoteMediatorTemplate.md)
+    - [`FooItemsRepositoryHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooItemsRepositoryHiltModuleTemplate.md)
+  - `:feature:foo-detail-data`
+    - [`DetailEntityTemplate.md`](core-database-item-dao/assets/DetailEntityTemplate.md) (Pattern 2)
+    - [`FooDetailEntityDaoTemplate.md`](core-database-item-dao/assets/FooDetailEntityDaoTemplate.md) (Pattern 2)
+    - [`FooDetailRepositoryTemplate.md`](data-repository/assets/FooDetailRepositoryTemplate.md) (Pattern 2)
+    - [`FooDetailMapperTemplate.md`](data-repository/assets/FooDetailMapperTemplate.md) (Pattern 2)
+    - [`FooDetailHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md) (Pattern 2)
+- `:feature:*`
+  - `:feature:foo-list`
+    - [`FooListViewModelTemplate.md`](ui-viewmodel/assets/FooListViewModelTemplate.md)
+    - [`FooUiStateTemplate.md`](arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md)
+    - [`FooListScreenTemplate.md`](ui-screen/assets/FooListScreenTemplate.md)
+    - [`FooListContentTemplate.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListContentTemplate.md)
+    - [`FooListTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListTemplate_MVVM.md)
+    - [`FooListItemTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListItemTemplate_MVVM.md)
+    - [`FooListScreenTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListScreenTemplate_MVVM.md)
+    - [`FooListViewModelTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
+    - [`FooScreenPreviewsTemplate.md`](ui-screen/assets/FooScreenPreviewsTemplate.md)
+    - [`HiltViewModelTemplate_FeatureViewModel.md`](arch-hilt-dependency-injection/assets/HiltViewModelTemplate_FeatureViewModel.md)
+  - `:feature:foo-detail`
+    - [`FooDetailViewModelTemplate.md`](ui-viewmodel/assets/FooDetailViewModelTemplate.md) (Pattern 1)
+    - [`FooDetailViewModelTemplate_Pattern2.md`](ui-viewmodel/assets/FooDetailViewModelTemplate_Pattern2.md) (Pattern 2)
+    - [`FooDetailScreenTemplate.md`](ui-screen/assets/FooDetailScreenTemplate.md) (Pattern 1)
+    - [`FooDetailScreenTemplate_Pattern2.md`](ui-screen/assets/FooDetailScreenTemplate_Pattern2.md) (Pattern 2)
+- `:core:*`
+  - `:core:ui`
+    - [`OfflineBannerTemplate.md`](core-ui/assets/OfflineBannerTemplate.md)
+    - [`EmptyStateTemplate.md`](core-ui/assets/EmptyStateTemplate.md)
+    - [`ErrorStateTemplate.md`](core-ui/assets/ErrorStateTemplate.md)
+    - [`EngagementRowTemplate.md`](core-ui/assets/EngagementRowTemplate.md)
+  - `:core:image`
+    - [`AsyncImageTemplate.md`](ui-coil-asyncimage/assets/AsyncImageTemplate.md)
+    - [`ImageRequestTemplate.md`](ui-coil-asyncimage/assets/ImageRequestTemplate.md)
+    - [`CoilImageLoaderTemplate.md`](data-coil-image-loader/assets/CoilImageLoaderTemplate.md)
+  - `:core:network`
+    - [`RemoteDataSourceTemplate.md`](core-network/assets/RemoteDataSourceTemplate.md)
+    - [`NetworkDetailTemplate.md`](core-network/assets/NetworkDetailTemplate.md) (Pattern 2)
+    - [`NetworkObserverTemplate.md`](core-network/assets/NetworkObserverTemplate.md)
+    - [`RetryInterceptorTemplate.md`](core-network/assets/RetryInterceptorTemplate.md)
+    - [`AuthTokenInterceptorTemplate.md`](core-network/assets/AuthTokenInterceptorTemplate.md)
+    - [`runNetworkCatchingTemplate.md`](core-network/assets/runNetworkCatchingTemplate.md)
+    - [`NetworkHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
+  - `:core:database`
+    - [`DatabaseHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/DatabaseHiltModuleTemplate.md)
+  - `:core:outbox`
+    - [`OutboxDispatcherTemplate.md`](core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md)
+    - [`SyncWorkerTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerTemplate.md)
+    - [`PushSyncHandlerTemplate.md`](core-outbox-dispatcher/assets/PushSyncHandlerTemplate.md)
+  - `:core:utils`
+    - [`DomainErrorTemplate.md`](core-utils/assets/DomainErrorTemplate.md)
+    - [`catchDomainErrorTemplate.md`](core-utils/assets/catchDomainErrorTemplate.md)
+    - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)
+- `src/test` & `src/androidTest` (5-Layer Test Pyramid)
+  - Layer 1 (JVM Unit)
+    - [`UseCaseUnitTestTemplate.md`](arch-testing-strategies/assets/UseCaseUnitTestTemplate.md)
+    - [`MapperUnitTestTemplate.md`](arch-testing-strategies/assets/MapperUnitTestTemplate.md)
+    - [`MockkInteractionUnitTestTemplate.md`](arch-testing-strategies/assets/MockkInteractionUnitTestTemplate.md)
+  - Layer 2 (ViewModel Coroutines)
+    - [`ViewModelCoroutinesTestTemplate.md`](arch-testing-strategies/assets/ViewModelCoroutinesTestTemplate.md)
+    - [`MainDispatcherRuleTemplate.md`](arch-testing-strategies/assets/MainDispatcherRuleTemplate.md)
+    - [`FakeFooItemsRepositoryTemplate.md`](arch-testing-strategies/assets/FakeFooItemsRepositoryTemplate.md)
+  - Layer 3 (Robolectric Storage)
+    - [`RoomDaoRobolectricTestTemplate.md`](arch-testing-strategies/assets/RoomDaoRobolectricTestTemplate.md)
+    - [`WorkManagerRobolectricTestTemplate.md`](arch-testing-strategies/assets/WorkManagerRobolectricTestTemplate.md)
+  - Layer 4 (Compose UI & Screenshot)
+    - [`ComposeUiTestTemplate.md`](arch-testing-strategies/assets/ComposeUiTestTemplate.md)
+    - [`ScreenshotPaparazziTestTemplate.md`](arch-testing-strategies/assets/ScreenshotPaparazziTestTemplate.md)
+  - Layer 5 (E2E Instrumentation)
+    - [`NavigationE2ETestTemplate.md`](arch-testing-strategies/assets/NavigationE2ETestTemplate.md)
+  - Test Scaffolding Prompts
+    - [`TestScaffoldingPromptTemplate.md`](arch-testing-strategies/assets/TestScaffoldingPromptTemplate.md)
+- `:app`
+  - Navigation Host & Root Assembly
+    - [`NavHostNestedNavGraphTemplate.md`](app-navigation/assets/NavHostNestedNavGraphTemplate.md)
+    - [`DetailViewModelSavedStateTemplate.md`](app-navigation/assets/DetailViewModelSavedStateTemplate.md)
+    - [`detailDeepLinkTemplate.md`](app-navigation/assets/detailDeepLinkTemplate.md)
+    - [`bottomNavLaunchSingleTopRestoreStateTemplate.md`](app-navigation/assets/bottomNavLaunchSingleTopRestoreStateTemplate.md)
+    - [`AppNavComposableTemplate_Navigation3.md`](app-navigation/assets/AppNavComposableTemplate_Navigation3.md)
+    - [`Nav3ModularHiltInstallerTemplate.md`](app-navigation/assets/Nav3ModularHiltInstallerTemplate.md)
+    - [`Nav3DeepLinkTemplate.md`](app-navigation/assets/Nav3DeepLinkTemplate.md)
+    - [`AppNavComposableTemplate_Navigation2.md`](app-navigation/assets/AppNavComposableTemplate_Navigation2.md)
+    - [`AppNavComposableTemplate_Scaffold.md`](app-navigation/assets/AppNavComposableTemplate_Scaffold.md)
+    - [`AndroidEntryPointTemplate_MainActivity.md`](arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md)
+- `arch-template-driven-agent-framework`
+  - Agent Prompts & Configs
+    - [`FeatureScaffoldingPromptTemplate.md`](arch-template-driven-agent-framework/assets/FeatureScaffoldingPromptTemplate.md)
+    - [`ArchitectureVerificationPromptTemplate.md`](arch-template-driven-agent-framework/assets/ArchitectureVerificationPromptTemplate.md)
+    - [`SemanticKernelSkillConfigTemplate.md`](arch-template-driven-agent-framework/assets/SemanticKernelSkillConfigTemplate.md)
+- `arch-multi-module-project-structure`
+  - Multi-Module Project Structure Trees
+    - [`MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md) (Pattern 1)
+    - [`MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md) (Pattern 2)
+

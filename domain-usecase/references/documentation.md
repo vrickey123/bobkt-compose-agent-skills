@@ -1,0 +1,112 @@
+# UseCase (Domain)
+
+A `UseCase` is a lightweight, pure Kotlin class, that contains the "business logic", API calls, and data transformations consumed by a `ViewModel`. By abstracting these to `UseCases`, away from `ViewModels` remain focused purely on state reduction and UI events. Additionally, we get an added benefit that `UseCase`s can be verified with rapid, zero-framework JVM unit tests (see [Return Zero Domain Boundary](https://returnzero.dev/study/mobile/design/android-app-template#dd1)).
+
+---
+
+## Component Overview
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Layer & Scope** | Domain Layer (`:feature:foo-list-api`, `:feature:foo-detail-api`) |
+| **Primary API** | `GetFooItemDetailUseCase`, `GetFooDetailUseCase`, `PerformFooActionUseCase` |
+| **Key Collaborators** | `FooItemsRepository`, `FooDetailRepository` |
+
+---
+
+## Public API
+
+| UseCase / Operator | Parameters | Return Type | Concurrency / Dispatcher | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `GetFooItemDetailUseCase.invoke()` | `fooId: String` | `Flow<FooItemDetail>` | Cold `Flow` | Combines item observer and comment observer into composite presentation model (Pattern 1). |
+| `GetFooDetailUseCase.invoke()` | `itemId: String` | `Flow<FooDetail?>` | Cold `Flow` | Observes real-time full-content detail domain model with polymorphic insets (Pattern 2). |
+| `PerformFooActionUseCase.invoke()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Unit` | `suspend` | Validates domain invariants and delegates optimistic execution to `FooItemsRepository`. |
+
+---
+
+## Data Models & Schema
+
+### Domain Models Consumed / Produced
+
+| Model Name | Role | Package | Key Fields | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `FooItemDetail` | Presentation Model | `com.example.feature.foo_detail.api.model` | `item: FooItem`, `comments: List<Comment>` | Composite detail container returned by `GetFooItemDetailUseCase` (Pattern 1). |
+| `FooDetail` | Dedicated Domain Model | `com.example.feature.foo_detail.api.model` | `id`, `title`, `content`, `counters`, `actions` | Full-content detail entity returned by `GetFooDetailUseCase` (Pattern 2). |
+| `DetailInsetItem` | Inset Hierarchy | `com.example.feature.foo_detail.api.model` | `Paragraph`, `Image`, `Video`, `Header`, `Quote` | Polymorphic editorial blocks forming `FooDetail.content`. |
+| `FooActionKind` | Domain Enum | `com.example.feature.foo_list.api.model` | `LIKE`, `UNLIKE`, `COMMENT`, `SHARE`, `BOOKMARK` | Action kind discriminator passed to `PerformFooActionUseCase`. |
+| `FooItem` | Domain Entity | `com.example.feature.foo_list.api.model` | `id`, `title`, `imageUrl`, `counters`, `actions` | Core business model. |
+
+---
+
+## Code Example
+
+```kotlin
+class GetFooItemDetailUseCase @Inject constructor(
+    private val fooItemsRepository: FooItemsRepository,
+) {
+    operator fun invoke(fooId: String): Flow<FooItemDetail> =
+        combine(
+            fooItemsRepository.observeItem(fooId),
+            fooItemsRepository.observeComments(fooId),
+        ) { item, comments -> FooItemDetail(item = item, comments = comments) }
+}
+```
+
+---
+
+## Architectural Rules & Guardrails
+
+### 1. Domain Layer Purity (Zero Android Platform Imports)
+The Domain tier must contain **zero Android platform imports** (`android.*`, `androidx.*`). UseCases, value objects, and domain models must remain 100% pure Kotlin. This guarantees that all business logic can be unit-tested in plain JVM tests in `<10ms` without Robolectric or emulator overhead.
+
+### 2. Dedicated UseCases for Divergent Reads
+Every distinct way to query or transform read data (e.g. `GetFooItemsUseCase`, `GetFooItemDetailUseCase`, `SearchFooItemsUseCase`) requires its own dedicated UseCase class.
+
+### 3. Unified Mutation Action Pipeline (`PerformFooActionUseCase`)
+Mutations share the same atomic outbox execution pipeline:
+1. Open local database transaction
+2. Apply local optimistic update
+3. Queue outbox row in SQLite
+4. Wake the background dispatcher (`kick()`)
+
+Rather than creating dozens of near-identical classes (`LikeUseCase`, `UnlikeUseCase`, `BookmarkUseCase`), use a single `PerformFooActionUseCase` with a `when(kind)` branch.
+
+### 4. No Passthrough / Proxy Classes
+If a `UseCase` is merely a 1-line pass-through delegating directly to a repository without adding validation, combination, or business transformation, delete it. ViewModels can consume the `Repository` directly for simple operations.
+
+---
+
+## Anti-Patterns & Pitfalls
+
+| Anti-Pattern | Why It Fails | Canonical Remediation |
+| :--- | :--- | :--- |
+| **Android Imports in Domain** | Breaks plain JVM unit testing; couples business rules to Android OS runtime. | Strip all `android.*` and `androidx.*` packages; keep Domain 100% pure Kotlin. |
+| **Separate UseCase Per Mutation** | Class explosion (`LikeItemUseCase`, `UnlikeItemUseCase`, `BookmarkItemUseCase`); duplicates pipeline. | Unify mutation actions under `PerformFooActionUseCase` with `FooActionKind` enum. |
+| **UseCase as 1-Line Passthrough** | Boilerplate noise with zero architectural value. | Delete passthrough UseCases; allow ViewModel to observe Repository directly. |
+| **Direct SQLite / Room Access in UseCase** | Bypasses repository cache orchestration and leaks persistence details. | Delegate all mutations and queries through `FooItemsRepository`. |
+
+---
+
+## Implementation Patterns & Templates
+- [PerformFooActionUseCaseTemplate.md](../assets/PerformFooActionUseCaseTemplate.md)
+- [GetFooItemDetailUseCaseTemplate.md](../assets/GetFooItemDetailUseCaseTemplate.md)
+- [GetFooDetailUseCaseTemplate.md](../assets/GetFooDetailUseCaseTemplate.md)
+
+---
+
+## Related References & Skills
+- [data-repository/references/documentation.md](../../data-repository/references/documentation.md)
+- [data-model/references/documentation.md](../../data-model/references/documentation.md)
+- [ui-viewmodel/references/documentation.md](../../ui-viewmodel/references/documentation.md)
+
+---
+
+## Documentation Web Links
+- https://returnzero.dev/study/mobile/design/android-app-template#dd1
+- https://developer.android.com/topic/architecture/domain-layer
+
+---
+
+## Dependencies
+- `javax.inject:javax.inject`
+- `org.jetbrains.kotlinx:kotlinx-coroutines-core`
