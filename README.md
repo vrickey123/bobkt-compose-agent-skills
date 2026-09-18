@@ -79,9 +79,8 @@ Network, Backend.
   request fails.
 
 ![ReturnZero_App-Template_L3_High-Level-Design.png](arch-mobile-system-design/assets/ReturnZero_App-Template_L3_High-Level-Design.png)
+_Source: [Return Zero App Template - High Level Design](https://returnzero.dev/study/mobile/design/android-app-template#design). Highly recommended. Please consider a subscription._
 
-> TODO: SOURCE: ALL RIGHTS BELONG TO RETURN ZERO, PLEASE SUBSCRIBE
- 
 ### Multi-Module Structure
 The multi-module project structure enforces the six-layer mobile system design
 across Android `app` and `library` modules.
