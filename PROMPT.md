@@ -47,6 +47,22 @@ Run the automated Python generator to scaffold the feature triad directly:
     --dedicated-detail
   ```
 
+* **Greenfield Scaffolding (Force Core Scaffolding)**:
+  ```bash
+  python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
+    --name Article \
+    --package com.example.feature.article \
+    --output ./output \
+    --scaffold-core
+  ```
+
+* **Core Platform Bootstrap Only**:
+  ```bash
+  python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
+    --output ./output \
+    --core-only
+  ```
+
 ---
 
 ## 3. Detail Architecture: Shared Item (Default) vs. Dedicated Detail

@@ -30,13 +30,13 @@ def parse_args():
     parser.add_argument(
         "--name",
         "-n",
-        required=True,
+        default=None,
         help="PascalCase feature entity name (e.g. Article, Podcast, Bookmark)",
     )
     parser.add_argument(
         "--package",
         "-p",
-        required=True,
+        default=None,
         help="Root package for the feature (e.g. com.example.feature.article)",
     )
     parser.add_argument(
@@ -51,7 +51,29 @@ def parse_args():
         default=False,
         help="Opt-in to Pattern 2: Dedicated 'detail' model architecture (FooDetail, DetailInsetItem, FooDetailRepository, etc.). Defaults to False (Pattern 1: Shared Item Model).",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--scaffold-core",
+        action="store_true",
+        default=False,
+        help="Explicitly scaffold foundational :core/* modules into the project root.",
+    )
+    parser.add_argument(
+        "--skip-core",
+        action="store_true",
+        default=False,
+        help="Skip scaffolding :core/* modules (for established projects with pre-existing core).",
+    )
+    parser.add_argument(
+        "--core-only",
+        action="store_true",
+        default=False,
+        help="Scaffold only the foundational :core/* modules without feature triad modules.",
+    )
+    args = parser.parse_args()
+    if not args.core_only:
+        if not args.name or not args.package:
+            parser.error("--name and --package are required unless --core-only is specified.")
+    return args
 
 
 def to_kebab(pascal_str: str) -> str:
@@ -388,50 +410,637 @@ def write_file(path: Path, content: str):
     path.write_text(content, encoding="utf-8")
 
 
+def scaffold_core(repo_root: Path, output_dir: Path):
+    """Scaffold foundational :core/* modules into the project root."""
+    core_base = output_dir / "core"
+
+    # 1. :core:utils
+    utils_dir = core_base / "utils"
+    utils_gradle = """plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+dependencies {
+    implementation(libs.kotlinx.coroutines.core)
+}
+"""
+    write_file(utils_dir / "build.gradle.kts", utils_gradle)
+    print("  [OK] Generated core/utils/build.gradle.kts")
+
+    err_tmpl = repo_root / "core-utils/assets/DomainErrorTemplate.md"
+    err_code = (
+        extract_code_block(err_tmpl.read_text(encoding="utf-8"))
+        if err_tmpl.exists()
+        else """sealed interface DomainError {
+    data object NotFound : DomainError
+    data object Forbidden : DomainError
+    data object BadInput : DomainError
+    data class Unknown(val code: Int) : DomainError
+}
+
+class DomainException(val error: DomainError) : Exception()
+"""
+    )
+    if "package com.example.core.utils" not in err_code:
+        err_code = f"package com.example.core.utils\n\n{err_code.strip()}\n"
+    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/DomainError.kt", err_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/DomainError.kt")
+
+    catch_tmpl = repo_root / "core-utils/assets/catchDomainErrorTemplate.md"
+    catch_code = (
+        extract_code_block(catch_tmpl.read_text(encoding="utf-8"))
+        if catch_tmpl.exists()
+        else """inline fun <T> kotlinx.coroutines.flow.Flow<T>.catchDomainError(
+    crossinline action: suspend (DomainError) -> Unit
+): kotlinx.coroutines.flow.Flow<T> = kotlinx.coroutines.flow.catch { exception ->
+    val mappedError = when (exception) {
+        is DomainException -> exception.error
+        else -> DomainError.Unknown(500)
+    }
+    action(mappedError)
+}
+"""
+    )
+    if "package com.example.core.utils" not in catch_code:
+        catch_code = f"""package com.example.core.utils
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+
+{catch_code.strip()}
+"""
+    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/catchDomainError.kt", catch_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/catchDomainError.kt")
+
+    # 2. :core:model
+    model_dir = core_base / "model"
+    model_gradle = """plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+dependencies {
+    implementation(projects.core.utils)
+    implementation(libs.kotlinx.coroutines.core)
+}
+"""
+    write_file(model_dir / "build.gradle.kts", model_gradle)
+    print("  [OK] Generated core/model/build.gradle.kts")
+
+    domain_model_code = """package com.example.core.model
+
+/**
+ * Common domain contract interface for core domain entities.
+ */
+interface DomainModel
+"""
+    write_file(model_dir / "src/main/kotlin/com/example/core/model/DomainModel.kt", domain_model_code)
+    print("  [OK] Generated core/model/src/main/kotlin/com/example/core/model/DomainModel.kt")
+
+    # 3. :core:designsystem
+    ds_dir = core_base / "designsystem"
+    ds_gradle = """plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.compose)
+}
+
+android {
+    namespace = "com.example.core.designsystem"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+}
+"""
+    write_file(ds_dir / "build.gradle.kts", ds_gradle)
+    print("  [OK] Generated core/designsystem/build.gradle.kts")
+
+    theme_code = """package com.example.core.designsystem.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+
+private val DarkColorScheme = darkColorScheme()
+private val LightColorScheme = lightColorScheme()
+
+@Composable
+fun AppTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    MaterialTheme(
+        colorScheme = colorScheme,
+        content = content
+    )
+}
+"""
+    write_file(ds_dir / "src/main/kotlin/com/example/core/designsystem/theme/Theme.kt", theme_code)
+    print("  [OK] Generated core/designsystem/src/main/kotlin/com/example/core/designsystem/theme/Theme.kt")
+
+    # 4. :core:ui
+    ui_dir = core_base / "ui"
+    ui_gradle = """plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.compose)
+}
+
+android {
+    namespace = "com.example.core.ui"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(projects.core.designsystem)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+}
+"""
+    write_file(ui_dir / "build.gradle.kts", ui_gradle)
+    print("  [OK] Generated core/ui/build.gradle.kts")
+
+    core_ui_templates = [
+        (repo_root / "core-ui/assets/EngagementRowTemplate.md", "EngagementRow.kt"),
+        (repo_root / "core-ui/assets/OfflineBannerTemplate.md", "OfflineBanner.kt"),
+        (repo_root / "core-ui/assets/EmptyStateTemplate.md", "EmptyState.kt"),
+        (repo_root / "core-ui/assets/ErrorStateTemplate.md", "ErrorState.kt"),
+    ]
+    for tmpl, filename in core_ui_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            if "package com.example.core.ui.component" not in code:
+                code = f"package com.example.core.ui.component\n\n{code.strip()}\n"
+            dest = ui_dir / f"src/main/kotlin/com/example/core/ui/component/{filename}"
+            write_file(dest, code)
+            print(f"  [OK] Generated core/ui/src/main/kotlin/com/example/core/ui/component/{filename}")
+
+    # 5. :core:network
+    net_dir = core_base / "network"
+    net_gradle = """plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.hilt)
+}
+
+android {
+    namespace = "com.example.core.network"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+dependencies {
+    implementation(projects.core.model)
+    implementation(projects.core.utils)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.okhttp)
+    implementation(libs.retrofit)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}
+"""
+    write_file(net_dir / "build.gradle.kts", net_gradle)
+    print("  [OK] Generated core/network/build.gradle.kts")
+
+    remote_code = """package com.example.core.network.datasource
+
+import com.example.core.network.model.NetworkDetail
+import com.example.core.network.model.NetworkItem
+import com.example.core.network.model.NetworkItemsPage
+import com.example.core.network.model.NetworkOutboxActionRequest
+import com.example.core.network.model.NetworkOutboxActionResponse
+
+/**
+ * Public interface for cross-feature network calls.
+ */
+interface RemoteDataSource {
+    suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
+    suspend fun getItemDetail(itemId: String): NetworkItem
+    suspend fun getDetail(itemId: String): NetworkDetail
+    suspend fun performAction(
+        itemId: String,
+        actionId: String,
+        action: NetworkOutboxActionRequest
+    ): NetworkOutboxActionResponse
+}
+"""
+    write_file(net_dir / "src/main/kotlin/com/example/core/network/datasource/RemoteDataSource.kt", remote_code)
+    print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/datasource/RemoteDataSource.kt")
+
+    net_models_code = """package com.example.core.network.model
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class NetworkItem(
+    val id: String,
+    val title: String = "",
+    val content: String = ""
+)
+
+@Serializable
+data class NetworkItemsPage(
+    val items: List<NetworkItem> = emptyList(),
+    val nextCursor: String? = null
+)
+
+@Serializable
+data class NetworkDetail(
+    val id: String,
+    val title: String = "",
+    val body: String = ""
+)
+
+@Serializable
+data class NetworkOutboxActionRequest(
+    val actionId: String,
+    val kind: String,
+    val payload: String? = null
+)
+
+@Serializable
+data class NetworkOutboxActionResponse(
+    val success: Boolean = true
+)
+"""
+    write_file(net_dir / "src/main/kotlin/com/example/core/network/model/NetworkModels.kt", net_models_code)
+    print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/model/NetworkModels.kt")
+
+    observer_tmpl = repo_root / "core-network/assets/NetworkObserverTemplate.md"
+    if observer_tmpl.exists():
+        obs_code = extract_code_block(observer_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.observer" not in obs_code:
+            obs_code = f"package com.example.core.network.observer\n\n{obs_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/observer/NetworkObserver.kt", obs_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/observer/NetworkObserver.kt")
+
+    run_net_tmpl = repo_root / "core-network/assets/runNetworkCatchingTemplate.md"
+    if run_net_tmpl.exists():
+        rnc_code = extract_code_block(run_net_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.util" not in rnc_code:
+            rnc_code = f"""package com.example.core.network.util
+
+import com.example.core.utils.DomainError
+import com.example.core.utils.DomainException
+
+{rnc_code.strip()}
+"""
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt", rnc_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt")
+
+    net_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md"
+    if net_hilt_tmpl.exists():
+        nhm_code = extract_code_block(net_hilt_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.di" not in nhm_code:
+            nhm_code = f"""package com.example.core.network.di
+
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import javax.inject.Singleton
+
+{nhm_code.strip()}
+"""
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/di/NetworkHiltModule.kt", nhm_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/di/NetworkHiltModule.kt")
+
+    # 6. :core:database
+    db_dir = core_base / "database"
+    db_gradle = """plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+}
+
+android {
+    namespace = "com.example.core.database"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+dependencies {
+    implementation(projects.core.model)
+    implementation(projects.core.utils)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}
+"""
+    write_file(db_dir / "build.gradle.kts", db_gradle)
+    print("  [OK] Generated core/database/build.gradle.kts")
+
+    outbox_entity_code = """package com.example.core.database.entity
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "outbox_actions",
+    indices = [Index(value = ["itemId"])]
+)
+data class OutboxActionEntity(
+    @PrimaryKey val id: String,
+    val itemId: String,
+    val kind: String,
+    val payload: String? = null,
+    val state: String = "PENDING",
+    val createdAt: Long = System.currentTimeMillis()
+)
+"""
+    write_file(db_dir / "src/main/kotlin/com/example/core/database/entity/OutboxActionEntity.kt", outbox_entity_code)
+    print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/entity/OutboxActionEntity.kt")
+
+    dao_tmpl = repo_root / "core-database-outbox-dao/assets/OutboxActionDaoTemplate.md"
+    if dao_tmpl.exists():
+        dao_code = extract_code_block(dao_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.database.dao" not in dao_code:
+            dao_code = f"""package com.example.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.core.database.entity.OutboxActionEntity
+
+{dao_code.strip()}
+"""
+        write_file(db_dir / "src/main/kotlin/com/example/core/database/dao/OutboxActionDao.kt", dao_code)
+        print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/dao/OutboxActionDao.kt")
+
+    app_db_code = """package com.example.core.database
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.example.core.database.dao.OutboxActionDao
+import com.example.core.database.entity.OutboxActionEntity
+
+@Database(
+    entities = [OutboxActionEntity::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun outboxActionDao(): OutboxActionDao
+}
+"""
+    write_file(db_dir / "src/main/kotlin/com/example/core/database/AppDatabase.kt", app_db_code)
+    print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/AppDatabase.kt")
+
+    db_hilt_code = """package com.example.core.database.di
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.example.core.database.AppDatabase
+import com.example.core.database.dao.OutboxActionDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseHiltModule {
+
+    @Provides
+    @Singleton
+    fun provideAppDatabase(
+        @ApplicationContext context: Context
+    ): AppDatabase {
+        return Room.databaseBuilder(
+            context,
+            AppDatabase::class.java,
+            "app.db"
+        ).fallbackToDestructiveMigration().build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRoomDatabase(database: AppDatabase): RoomDatabase = database
+
+    @Provides
+    fun provideOutboxActionDao(database: AppDatabase): OutboxActionDao = database.outboxActionDao()
+}
+"""
+    write_file(db_dir / "src/main/kotlin/com/example/core/database/di/DatabaseHiltModule.kt", db_hilt_code)
+    print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/di/DatabaseHiltModule.kt")
+
+    # 7. :core:outbox-dispatcher
+    outbox_dir = core_base / "outbox-dispatcher"
+    outbox_gradle = """plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.hilt)
+}
+
+android {
+    namespace = "com.example.core.outbox"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+dependencies {
+    implementation(projects.core.database)
+    implementation(projects.core.network)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.hilt.android)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
+}
+"""
+    write_file(outbox_dir / "build.gradle.kts", outbox_gradle)
+    print("  [OK] Generated core/outbox-dispatcher/build.gradle.kts")
+
+    dispatcher_tmpl = repo_root / "core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md"
+    if dispatcher_tmpl.exists():
+        disp_code = extract_code_block(dispatcher_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.outbox" not in disp_code:
+            disp_code = f"package com.example.core.outbox\n\n{disp_code.strip()}\n"
+        write_file(outbox_dir / "src/main/kotlin/com/example/core/outbox/OutboxDispatcher.kt", disp_code)
+        print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/OutboxDispatcher.kt")
+
+    worker_code = """package com.example.core.outbox
+
+import android.content.Context
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.example.core.database.dao.OutboxActionDao
+import com.example.core.network.datasource.RemoteDataSource
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import java.io.IOException
+
+@HiltWorker
+class SyncWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val outboxActionDao: OutboxActionDao,
+    private val api: RemoteDataSource
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val ops = outboxActionDao.all()
+        if (ops.isEmpty()) return Result.success()
+
+        val acked = try {
+            ops.map { it.id }
+        } catch (e: IOException) {
+            return Result.retry()
+        }
+
+        outboxActionDao.deleteByOpIds(acked)
+        return if (outboxActionDao.count() == 0) Result.success() else Result.retry()
+    }
+}
+"""
+    write_file(outbox_dir / "src/main/kotlin/com/example/core/outbox/SyncWorker.kt", worker_code)
+    print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/SyncWorker.kt")
+
+
 def main():
     args = parse_args()
-    pascal = args.name
-    kebab = to_kebab(pascal)
-    snake = to_snake(pascal)
-    package = args.package
+    core_only = args.core_only
+    pascal = args.name or "Core"
+    kebab = to_kebab(pascal) if args.name else "core"
+    snake = to_snake(pascal) if args.name else "core"
+    package = args.package or "com.example.core"
     pkg_path = package.replace(".", "/")
     output_dir = Path(args.output).resolve()
     pascal_plural = f"{pascal}s" if not pascal.endswith("s") else pascal
     dedicated_detail = args.dedicated_detail
     pattern_label = (
-        "Pattern 2: Dedicated 'detail' model (vrickey123 spec)"
-        if dedicated_detail
-        else "Pattern 1: Shared Item model (Return Zero spec)"
+        "Core Infrastructure Platform Bootstrap"
+        if core_only
+        else (
+            "Pattern 2: Dedicated 'detail' model (vrickey123 spec)"
+            if dedicated_detail
+            else "Pattern 1: Shared Item model (Return Zero spec)"
+        )
     )
 
     # Determine project root
     script_dir = Path(__file__).resolve().parent
     repo_root = script_dir.parent.parent
 
+    title_label = "Core Infrastructure Platform Bootstrap" if core_only else f"Six-Stage Bottom-Up Feature Scaffolder: {pascal}"
     print("\n" + "=" * 70)
-    print(f"=== Six-Stage Bottom-Up Feature Scaffolder: {pascal} ===")
-    print(f"Package: {package}")
+    print(f"=== {title_label} ===")
+    if not core_only:
+        print(f"Package: {package}")
     print(f"Pattern: {pattern_label}")
     print(f"Output:  {output_dir}")
     print("=" * 70 + "\n")
 
     # =========================================================================
-    # Stage 1: Core Modules Verification
+    # Stage 1: Core Modules Verification & Greenfield Scaffolding
     # =========================================================================
-    print("[STAGE 1] Verifying Core Infrastructure Dependencies (:core:*)...")
-    core_modules = [
-        "core-network",
-        "core-database-item-dao",
-        "core-database-outbox-dao",
-        "core-outbox-dispatcher",
-        "core-ui",
-        "core-utils",
-    ]
-    for core in core_modules:
-        core_path = repo_root / core
-        status = "FOUND" if core_path.exists() else "EXTERNAL"
-        print(f"  - Core Module `{core}`: {status}")
-    print("  [OK] Stage 1 Core verification completed.\n")
+    core_dir = output_dir / "core"
+    has_existing_core = (
+        (core_dir / "ui").exists()
+        or (core_dir / "network").exists()
+        or (core_dir / "database").exists()
+        or (output_dir / "core-ui").exists()
+    )
+
+    should_scaffold_core = (
+        args.scaffold_core
+        or core_only
+        or (not args.skip_core and not has_existing_core)
+    )
+
+    if should_scaffold_core:
+        print("[STAGE 1] Scaffolding Core Infrastructure Modules (:core:*)...")
+        scaffold_core(repo_root, output_dir)
+        print("  [OK] Stage 1 Core scaffolding completed.\n")
+    else:
+        print("[STAGE 1] Verifying Existing Core Infrastructure Dependencies (:core:*)...")
+        core_modules = [
+            "core-network",
+            "core-database-item-dao",
+            "core-database-outbox-dao",
+            "core-outbox-dispatcher",
+            "core-ui",
+            "core-utils",
+        ]
+        for core in core_modules:
+            core_path = repo_root / core
+            status = "FOUND" if core_path.exists() else "EXTERNAL"
+            print(f"  - Core Module `{core}`: {status}")
+        print("  [OK] Stage 1 Core verification completed (pre-existing modules detected).\n")
+
+    if core_only:
+        # Generate standalone sync snippet and verification plan for core
+        sync_dir = output_dir / "gradle-sync"
+        settings_snippet = """// Add to settings.gradle.kts:
+include(":core:model")
+include(":core:utils")
+include(":core:network")
+include(":core:database")
+include(":core:outbox-dispatcher")
+include(":core:ui")
+include(":core:designsystem")
+"""
+        write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
+
+        verification_plan = """# Bottom-Up Compilation & Verification Plan for Core Modules
+
+Execute compilation in bottom-up order to guarantee all dependencies resolve cleanly:
+
+1. Compile Core Foundation Modules:
+   ./gradlew :core:utils:compileKotlin
+   ./gradlew :core:model:compileKotlin
+   ./gradlew :core:network:compileDebugKotlin
+   ./gradlew :core:database:compileDebugKotlin
+   ./gradlew :core:outbox-dispatcher:compileDebugKotlin
+   ./gradlew :core:ui:compileDebugKotlin
+"""
+        write_file(sync_dir / "verification_plan.md", verification_plan)
+        print("=" * 70)
+        print("Core platform scaffolding completed successfully.")
+        print("=" * 70 + "\n")
+        return
 
     # =========================================================================
     # Stage 2: Feature-API Module (:feature:*-api) - Pure Domain Contracts
@@ -808,14 +1417,53 @@ dependencies {{
     print("[STAGE 6] Generating Project Gradle Sync Snippets & Verification Plan...")
     sync_dir = output_dir / "gradle-sync"
 
-    settings_snippet = f"""// Add to settings.gradle.kts:
+    if should_scaffold_core:
+        settings_snippet = f"""// Add to settings.gradle.kts:
+// Core Foundation Modules
+include(":core:model")
+include(":core:utils")
+include(":core:network")
+include(":core:database")
+include(":core:outbox-dispatcher")
+include(":core:ui")
+include(":core:designsystem")
+
+// Feature Modules
 include(":feature:{kebab}-api")
 include(":feature:{kebab}-data")
 include(":feature:{kebab}")
 """
-    write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
+        verification_plan = f"""# Bottom-Up Compilation & Verification Plan for {pascal}
 
-    verification_plan = f"""# Bottom-Up Compilation & Verification Plan for {pascal}
+Execute compilation in bottom-up order to guarantee all dependencies resolve cleanly:
+
+1. Compile Core Foundation Modules:
+   ./gradlew :core:utils:compileKotlin
+   ./gradlew :core:model:compileKotlin
+   ./gradlew :core:network:compileDebugKotlin
+   ./gradlew :core:database:compileDebugKotlin
+   ./gradlew :core:outbox-dispatcher:compileDebugKotlin
+   ./gradlew :core:ui:compileDebugKotlin
+
+2. Compile Feature-API (Pure Kotlin Domain):
+   ./gradlew :feature:{kebab}-api:compileKotlin
+
+3. Compile Feature-Data (Room Persistence, Mappers, Repositories):
+   ./gradlew :feature:{kebab}-data:compileDebugKotlin
+
+4. Compile Feature UI (ViewModels, Compose Screens, Routes):
+   ./gradlew :feature:{kebab}:compileDebugKotlin
+
+5. Assemble Application Binary:
+   ./gradlew :app:assembleDebug
+"""
+    else:
+        settings_snippet = f"""// Add to settings.gradle.kts:
+include(":feature:{kebab}-api")
+include(":feature:{kebab}-data")
+include(":feature:{kebab}")
+"""
+        verification_plan = f"""# Bottom-Up Compilation & Verification Plan for {pascal}
 
 Execute compilation in bottom-up order to guarantee all dependencies resolve cleanly:
 
@@ -831,6 +1479,7 @@ Execute compilation in bottom-up order to guarantee all dependencies resolve cle
 4. Assemble Application Binary:
    ./gradlew :app:assembleDebug
 """
+    write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
     write_file(sync_dir / "verification_plan.md", verification_plan)
 
     print(f"  [OK] Generated gradle-sync/settings_gradle_snippet.txt")
