@@ -1,4 +1,6 @@
 ```kotlin
+package com.example.core.outbox
+
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints

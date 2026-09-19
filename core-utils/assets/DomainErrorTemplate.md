@@ -1,4 +1,6 @@
 ```kotlin
+package com.example.core.utils
+
 /**
  * Sealed type representing permanent network failures mapped from HTTP 400..499 errors[cite: 5].
  * The UI matches on these sealed types to render appropriate state, rather than 

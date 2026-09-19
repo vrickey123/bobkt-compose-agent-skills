@@ -1,4 +1,10 @@
 ```kotlin
+package com.example.core.network.util
+
+import com.example.core.utils.DomainError
+import com.example.core.utils.DomainException
+import retrofit2.HttpException
+
 /**
  * Extension function for the Repository layer to map network responses.
  */

@@ -1,4 +1,11 @@
 ```kotlin
+package com.example.feature.foo_list.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+
 @Composable
 fun FooListContent(
     state: FooListUiState,

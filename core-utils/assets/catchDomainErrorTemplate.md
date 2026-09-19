@@ -1,4 +1,9 @@
 ```kotlin
+package com.example.core.utils
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+
 /**
  * Intercepts Flow exceptions and maps them to a safe [DomainError].
  * 

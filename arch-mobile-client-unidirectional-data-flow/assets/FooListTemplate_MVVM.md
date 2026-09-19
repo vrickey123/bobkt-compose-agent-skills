@@ -1,4 +1,11 @@
 ```kotlin
+package com.example.feature.foo_list.ui
+
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import com.example.feature.foo_list.api.model.FooItem
+
 @Composable
 fun FooList(
     items: List<FooItem>,

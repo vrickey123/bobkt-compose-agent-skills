@@ -1,5 +1,11 @@
 ```kotlin
-import com.example.app.core.model.Item
+package com.example.core.network.datasource
+
+import com.example.core.network.model.NetworkDetail
+import com.example.core.network.model.NetworkItem
+import com.example.core.network.model.NetworkItemsPage
+import com.example.core.network.model.NetworkOutboxActionRequest
+import com.example.core.network.model.NetworkOutboxActionResponse
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Call
