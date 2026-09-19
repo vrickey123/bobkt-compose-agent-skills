@@ -63,6 +63,12 @@ Run the automated Python generator to scaffold the feature triad directly:
     --core-only
   ```
 
+> [!NOTE]
+> **Automated Final Steps**: Upon completing scaffolding, the CLI script automatically:
+> 1. Stages all changes with `git add .` so files are immediately visible in Android Studio Version Control.
+> 2. Executes `./gradlew tasks` to sync the newly registered Gradle modules.
+> 3. Reminds the engineer: *"Click the Sync Project with Gradle Files elephant icon"* in Android Studio to refresh IDE project indexing.
+
 ---
 
 ## 3. Detail Architecture: Shared Item (Default) vs. Dedicated Detail

@@ -19,6 +19,7 @@ Usage:
 import argparse
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -1337,7 +1338,7 @@ def generate_gradle_sync_artifacts(
         "2. Ensure root `build.gradle.kts` declares all subproject plugins with `apply false`.",
         "3. Ensure `gradle/libs.versions.toml` defines all required plugins and dependencies.",
         "4. Ensure `gradle.properties` includes `kotlin.jvm.target.validation.mode=warning` and `android.disallowKotlinSourceSets=false`.",
-        "5. In Android Studio: Click **File > Sync Project with Gradle Files** (or run `./gradlew --refresh-dependencies`).",
+        '5. In Android Studio: Click the **"Sync Project with Gradle Files" elephant icon** (or run `./gradlew tasks`).',
         "",
     ]
     if is_agp_9_plus:
@@ -1379,8 +1380,96 @@ def generate_gradle_sync_artifacts(
         verif_lines.append(f"{step_num}. Assemble Application Binary:")
         verif_lines.append("   ./gradlew :app:assembleDebug\n")
 
+    verif_lines.extend([
+        "### Final Post-Scaffolding Steps:",
+        "1. Stage changes with `git add .` so modifications are visible in Android Studio Version Control.",
+        "2. Run `./gradlew tasks` to sync Gradle modules and warm daemon caches.",
+        '3. Click the **"Sync Project with Gradle Files" elephant icon** in the top toolbar of Android Studio.',
+        "",
+    ])
+
     write_file(sync_dir / "verification_plan.md", "\n".join(verif_lines))
     print("  [OK] Generated gradle-sync/verification_plan.md")
+
+
+def execute_final_sync_steps(output_dir: Path, repo_root: Path):
+    """
+    Executes the final post-scaffolding steps:
+    1. Stages the changes with `git add .` so that the human can see them in Android Studio.
+    2. Runs `./gradlew tasks` to sync the modules.
+    3. Displays a reminder message to "Click the Sync Project with Gradle Files elephant icon".
+    """
+    print("=" * 70)
+    print("[FINAL STEPS] Project Staging & Gradle Sync")
+    print("=" * 70)
+
+    # 1. Stage the changes with git add .
+    git_cwd = output_dir if output_dir.exists() else repo_root
+    try:
+        git_res = subprocess.run(
+            ["git", "add", "."],
+            cwd=str(git_cwd),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if git_res.returncode == 0:
+            print("  [OK] 1. Staged changes with `git add .` (visible in Android Studio Version Control).")
+        else:
+            stderr_msg = git_res.stderr.strip()
+            print(f"  [NOTE] 1. `git add .` status: {stderr_msg or 'Exit code ' + str(git_res.returncode)}")
+    except Exception as e:
+        print(f"  [NOTE] 1. Could not run `git add .`: {e}")
+
+    # 2. Run ./gradlew tasks to sync the modules
+    gradlew_bin = None
+    curr = output_dir.resolve()
+    while curr != curr.parent:
+        candidate = curr / ("gradlew.bat" if os.name == "nt" else "gradlew")
+        if candidate.exists():
+            gradlew_bin = candidate
+            break
+        curr = curr.parent
+
+    if not gradlew_bin:
+        root_candidate = repo_root / ("gradlew.bat" if os.name == "nt" else "gradlew")
+        if root_candidate.exists():
+            gradlew_bin = root_candidate
+
+    if gradlew_bin:
+        try:
+            if os.name != "nt" and not os.access(gradlew_bin, os.X_OK):
+                try:
+                    gradlew_bin.chmod(gradlew_bin.stat().st_mode | 0o111)
+                except Exception:
+                    pass
+            print(f"  Executing `./{gradlew_bin.name} tasks` in {gradlew_bin.parent} to sync modules...")
+            gradle_res = subprocess.run(
+                [str(gradlew_bin), "tasks"],
+                cwd=str(gradlew_bin.parent),
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            if gradle_res.returncode == 0:
+                print("  [OK] 2. Ran `./gradlew tasks` - modules synced successfully.")
+            else:
+                stderr_msg = gradle_res.stderr.strip()
+                print(f"  [NOTE] 2. `./gradlew tasks` completed with exit code {gradle_res.returncode}" + (f": {stderr_msg}" if stderr_msg else ""))
+        except subprocess.TimeoutExpired:
+            print("  [NOTE] 2. `./gradlew tasks` timed out after 180s.")
+        except Exception as e:
+            print(f"  [NOTE] 2. Could not run `./gradlew tasks`: {e}")
+    else:
+        print("  [NOTE] 2. `gradlew` wrapper not found; skipped `./gradlew tasks`.")
+
+    # 3. Give the human a reminder message
+    print("\n" + "=" * 70)
+    print("👉 REMINDER FOR ANDROID STUDIO:")
+    print('   Click the "Sync Project with Gradle Files" elephant icon')
+    print("   in the top toolbar to complete project synchronization.")
+    print("=" * 70 + "\n")
 
 
 def main():
@@ -1482,6 +1571,7 @@ def main():
         print("=" * 70)
         print("Core platform scaffolding completed successfully.")
         print("=" * 70 + "\n")
+        execute_final_sync_steps(output_dir, repo_root)
         return
 
     # =========================================================================
@@ -1946,6 +2036,8 @@ fun AppNavHost(controller: NavHostController) {{
     print("=" * 70)
     print(f"Feature '{pascal}' scaffolding completed successfully across all 6 stages.")
     print("=" * 70 + "\n")
+
+    execute_final_sync_steps(output_dir, repo_root)
 
 
 if __name__ == "__main__":
