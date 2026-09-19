@@ -74,6 +74,11 @@ def parse_args():
         default=None,
         help="Target Android Gradle Plugin version (e.g. 8.7.3, 9.4.1). Defaults to auto-detect from gradle/libs.versions.toml, or 8.7.3 if not found.",
     )
+    parser.add_argument(
+        "--kotlin",
+        default=None,
+        help="Target Kotlin language version (e.g. 2.0.21, 2.3). Defaults to 2.3 for AGP 9+, or 2.0.21 for AGP 8.",
+    )
     args = parser.parse_args()
     if not args.core_only:
         if not args.name or not args.package:
@@ -473,6 +478,25 @@ def detect_agp_version(output_dir: Path, cli_agp: str | None = None) -> tuple[st
     return "8.7.3", False
 
 
+def detect_kotlin_version(output_dir: Path, cli_kotlin: str | None = None, is_agp_9_plus: bool = False) -> str:
+    """
+    Detect Kotlin version from CLI flag or existing gradle/libs.versions.toml.
+    Based on official Android requirements table (developer.android.com/build/kotlin-support),
+    Kotlin 2.3 is supported on AGP 9.x+ (9.0.28+), while AGP 8.x defaults to 2.0.21.
+    """
+    if cli_kotlin:
+        return cli_kotlin.strip()
+
+    target_toml = output_dir / "gradle/libs.versions.toml"
+    if target_toml.exists():
+        content = target_toml.read_text(encoding="utf-8")
+        match = re.search(r"""(?:kotlin|kotlinVersion)\s*=\s*["']([^"']+)["']""", content, re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+
+    return "2.3" if is_agp_9_plus else "2.0.21"
+
+
 def get_android_library_plugins(
     is_agp_9_plus: bool,
     use_compose: bool = False,
@@ -804,18 +828,40 @@ import com.example.core.utils.DomainException
         write_file(net_dir / "src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt", rnc_code)
         print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt")
 
+    auth_interceptor_tmpl = repo_root / "core-network/assets/AuthTokenInterceptorTemplate.md"
+    if auth_interceptor_tmpl.exists():
+        auth_code = extract_code_block(auth_interceptor_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.interceptor" not in auth_code:
+            auth_code = f"package com.example.core.network.interceptor\n\n{auth_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/AuthTokenInterceptor.kt", auth_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/AuthTokenInterceptor.kt")
+
+    retry_interceptor_tmpl = repo_root / "core-network/assets/RetryInterceptorTemplate.md"
+    if retry_interceptor_tmpl.exists():
+        retry_code = extract_code_block(retry_interceptor_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.interceptor" not in retry_code:
+            retry_code = f"package com.example.core.network.interceptor\n\n{retry_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/RetryInterceptor.kt", retry_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/RetryInterceptor.kt")
+
     net_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md"
     if net_hilt_tmpl.exists():
         nhm_code = extract_code_block(net_hilt_tmpl.read_text(encoding="utf-8"))
         if "package com.example.core.network.di" not in nhm_code:
             nhm_code = f"""package com.example.core.network.di
 
+import android.content.Context
+import com.example.core.network.interceptor.AuthTokenInterceptor
+import com.example.core.network.interceptor.RetryInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import okhttp3.Cache
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import java.io.File
 import javax.inject.Singleton
 
 {nhm_code.strip()}
@@ -1031,12 +1077,27 @@ class SyncWorker @AssistedInject constructor(
     print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/SyncWorker.kt")
 
 
-def get_version_catalog_content(agp_version: str = "8.7.3", is_agp_9_plus: bool = False) -> str:
-    hilt_ver = "2.59.2" if is_agp_9_plus else "2.51.1"
+def get_version_catalog_content(
+    agp_version: str = "8.7.3",
+    is_agp_9_plus: bool = False,
+    kotlin_version: str | None = None,
+) -> str:
+    if is_agp_9_plus:
+        hilt_ver = "2.59.2"
+        kotlin_ver = kotlin_version or "2.3"
+    else:
+        hilt_ver = "2.51.1"
+        kotlin_ver = kotlin_version or "2.0.21"
+
+    if "2.3" in kotlin_ver:
+        ksp_ver = "2.3.0-1.0.31"
+    else:
+        ksp_ver = "2.0.21-1.0.28"
+
     return f"""[versions]
 agp = "{agp_version}"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.28"
+kotlin = "{kotlin_ver}"
+ksp = "{ksp_ver}"
 hilt = "{hilt_ver}"
 coroutines = "1.9.0"
 datetime = "0.6.1"
@@ -1127,7 +1188,7 @@ def get_root_build_gradle_content(is_agp_9_plus: bool = False) -> str:
     return "// Top-level build file where you can add configuration options common to all sub-projects/modules.\nplugins {\n" + "\n".join(plugins) + "\n}\n"
 
 
-VERSION_CATALOG_CONTENT = get_version_catalog_content("8.7.3", False)
+VERSION_CATALOG_CONTENT = get_version_catalog_content("8.7.3", False, "2.0.21")
 ROOT_BUILD_GRADLE_CONTENT = get_root_build_gradle_content(False)
 
 
@@ -1140,11 +1201,16 @@ def generate_gradle_sync_artifacts(
     core_only: bool = False,
     agp_version: str = "8.7.3",
     is_agp_9_plus: bool = False,
+    kotlin_version: str = "2.0.21",
 ):
     sync_dir = output_dir / "gradle-sync"
 
     # 1. Version Catalog (gradle/libs.versions.toml)
-    catalog_content = get_version_catalog_content(agp_version=agp_version, is_agp_9_plus=is_agp_9_plus)
+    catalog_content = get_version_catalog_content(
+        agp_version=agp_version,
+        is_agp_9_plus=is_agp_9_plus,
+        kotlin_version=kotlin_version,
+    )
     write_file(sync_dir / "libs.versions.toml", catalog_content)
     write_file(sync_dir / "libs_versions_toml_snippet.txt", catalog_content)
     print("  [OK] Generated gradle-sync/libs.versions.toml")
@@ -1229,7 +1295,40 @@ def generate_gradle_sync_artifacts(
             write_file(target_settings, existing_content)
             print("  [OK] Updated settings.gradle.kts with TYPESAFE_PROJECT_ACCESSORS and module includes")
 
-    # 4. verification_plan.md with prerequisite steps
+    # 4. gradle.properties compatibility configuration
+    props_lines = [
+        "# Kotlin & AGP compatibility configuration",
+        "# Suppress JVM target compatibility validation errors when Gradle daemon runs on Java 25+",
+        "kotlin.jvm.target.validation.mode=warning",
+        "# Allow KSP and annotation processors to configure Kotlin sourceSets in AGP 9.x+",
+        "android.disallowKotlinSourceSets=false",
+    ]
+    props_snippet = "\n".join(props_lines) + "\n"
+    write_file(sync_dir / "gradle_properties_snippet.txt", props_snippet)
+    print("  [OK] Generated gradle-sync/gradle_properties_snippet.txt")
+
+    target_props = output_dir / "gradle.properties"
+    if not target_props.exists() and (should_scaffold_core or core_only):
+        write_file(target_props, props_snippet)
+        print("  [OK] Generated root gradle.properties")
+    elif target_props.exists():
+        existing_props = target_props.read_text(encoding="utf-8")
+        modified = False
+        # Remove deprecated/fatal android.enableLegacyVariantApi in AGP 9
+        if "android.enableLegacyVariantApi" in existing_props:
+            existing_props = re.sub(r"^.*android\.enableLegacyVariantApi.*$\n?", "", existing_props, flags=re.MULTILINE)
+            modified = True
+        if "kotlin.jvm.target.validation.mode" not in existing_props:
+            existing_props = existing_props.rstrip() + "\nkotlin.jvm.target.validation.mode=warning\n"
+            modified = True
+        if "android.disallowKotlinSourceSets" not in existing_props:
+            existing_props = existing_props.rstrip() + "\nandroid.disallowKotlinSourceSets=false\n"
+            modified = True
+        if modified:
+            write_file(target_props, existing_props)
+            print("  [OK] Updated gradle.properties with compatibility flags")
+
+    # 5. verification_plan.md with prerequisite steps
     verif_lines = [
         f"# Bottom-Up Compilation & Verification Plan for {pascal}",
         "",
@@ -1237,7 +1336,8 @@ def generate_gradle_sync_artifacts(
         '1. Ensure `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` is at the top of `settings.gradle.kts`.',
         "2. Ensure root `build.gradle.kts` declares all subproject plugins with `apply false`.",
         "3. Ensure `gradle/libs.versions.toml` defines all required plugins and dependencies.",
-        "4. In Android Studio: Click **File > Sync Project with Gradle Files** (or run `./gradlew --refresh-dependencies`).",
+        "4. Ensure `gradle.properties` includes `kotlin.jvm.target.validation.mode=warning` and `android.disallowKotlinSourceSets=false`.",
+        "5. In Android Studio: Click **File > Sync Project with Gradle Files** (or run `./gradlew --refresh-dependencies`).",
         "",
     ]
     if is_agp_9_plus:
@@ -1245,7 +1345,9 @@ def generate_gradle_sync_artifacts(
             "### AGP 9.x+ Compatibility Notes:",
             "- **Built-in Kotlin Support**: In AGP 9.x+, Android modules (`com.android.library` / `com.android.application`) have native Kotlin support. Do NOT apply `alias(libs.plugins.kotlin.android)` in Android library submodules to prevent extension name collisions. Pure Kotlin JVM modules (`:core:utils`, `:core:model`, `:feature:*-api`) continue applying `alias(libs.plugins.kotlin.jvm)`.",
             "- **Hilt KSP-First Compilation**: Library submodules process Hilt annotations via `ksp(libs.hilt.compiler)` and `implementation(libs.hilt.android)` without applying `alias(libs.plugins.hilt)`.",
-            "- **Legacy Variant API**: If any third-party Gradle plugin requires the removed `com.android.build.gradle.BaseExtension`, configure `android.enableLegacyVariantApi=true` in `gradle.properties`.",
+            "- **Kotlin & Java Compatibility**: Per official Android requirements (developer.android.com/build/kotlin-support), AGP 9.x+ requires Kotlin 2.3+. When running Gradle daemons on Java 25+, `kotlin.jvm.target.validation.mode=warning` is configured in `gradle.properties` to suppress bytecode target mismatch warnings.",
+            "- **KSP SourceSets**: Under AGP 9.x+, `android.disallowKotlinSourceSets=false` is configured in `gradle.properties` to allow KSP to configure sourceSets.",
+            "- **Legacy Variant API Removed**: AGP 9 completely removed `android.enableLegacyVariantApi`. Do NOT set this flag as it causes an `EvalIssueException`.",
             "",
         ])
     step_num = 1
@@ -1289,6 +1391,7 @@ def main():
     pascal_plural = f"{pascal}s" if not pascal.endswith("s") else pascal
     dedicated_detail = args.dedicated_detail
     agp_version, is_agp_9_plus = detect_agp_version(output_dir, args.agp)
+    kotlin_version = detect_kotlin_version(output_dir, args.kotlin, is_agp_9_plus)
     pattern_label = (
         "Core Infrastructure Platform Bootstrap"
         if core_only
@@ -1310,6 +1413,7 @@ def main():
         print(f"Package: {package}")
     print(f"Pattern: {pattern_label}")
     print(f"AGP:     {agp_version} (AGP 9+ mode: {is_agp_9_plus})")
+    print(f"Kotlin:  {kotlin_version}")
     print(f"Output:  {output_dir}")
     print("=" * 70 + "\n")
 
@@ -1369,6 +1473,7 @@ def main():
             core_only=True,
             agp_version=agp_version,
             is_agp_9_plus=is_agp_9_plus,
+            kotlin_version=kotlin_version,
         )
         print("=" * 70)
         print("Core platform scaffolding completed successfully.")
@@ -1784,6 +1889,7 @@ dependencies {{
         core_only=False,
         agp_version=agp_version,
         is_agp_9_plus=is_agp_9_plus,
+        kotlin_version=kotlin_version,
     )
     print("  [OK] Stage 6 Gradle Sync & verification configuration completed.\n")
 

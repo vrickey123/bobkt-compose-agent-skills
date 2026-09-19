@@ -250,9 +250,19 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ```
 
-### 4. AGP 8 vs. AGP 9.x+ Plugin Architecture Guidelines
+### 4. AGP 8 vs. AGP 9.x+ Plugin Architecture & Compatibility Guidelines
 
-When targeting Android Gradle Plugin 9.x+ (e.g. AGP 9.0+, Gradle 9.6+), several architectural changes in the build toolchain must be observed:
+When targeting Android Gradle Plugin 9.x+ (e.g. AGP 9.0+, Gradle 9.6+), several architectural changes across the build toolchain and Kotlin ecosystem must be observed:
+
+#### Official Android Kotlin Support Compatibility
+According to Google's official [Android Kotlin Support Matrix](https://developer.android.com/build/kotlin-support):
+- Kotlin 2.0 is only supported up to AGP 8.3 (AGP 8.7.x supports Kotlin 2.0.21).
+- **AGP 9.x+ (specifically 9.0.28+) requires Kotlin 2.3+**.
+- Attempting to compile AGP 9.x+ projects with Kotlin 2.0 results in compiler and plugin version mismatches.
+- Version alignment for AGP 9.x+:
+  - `kotlin = "2.3"`
+  - `ksp = "2.3.0-1.0.31"`
+  - `hilt = "2.59.2"`
 
 #### Built-in Kotlin Android Support (No `kotlin.android` in Android Modules)
 - **AGP 9.x+**: Native Kotlin support is built directly into `com.android.application` and `com.android.library`. Applying `alias(libs.plugins.kotlin.android)` causes a Gradle configuration collision:
@@ -265,16 +275,39 @@ When targeting Android Gradle Plugin 9.x+ (e.g. AGP 9.0+, Gradle 9.6+), several 
 
 #### Dagger Hilt & Variant API (`BaseExtension` Removal)
 - **AGP 9.x+**: AGP 9 removed the legacy `com.android.build.gradle.BaseExtension` in favor of the new Android Gradle Plugin Variant API. Dagger Hilt Gradle Plugin versions prior to 2.59.2 fail with `Android BaseExtension not found`.
+- **Legacy Variant API Removed**: AGP 9 completely removed the `android.enableLegacyVariantApi` flag. Setting `android.enableLegacyVariantApi=true` causes an immediate build failure:
+  ```
+  EvalIssueException: The option 'android.enableLegacyVariantApi' is no longer supported and has been removed.
+  ```
   **Remedy**:
-  1. Use Dagger Hilt `2.59.2+` in `gradle/libs.versions.toml`.
-  2. In library submodules (`:core:*`, `:feature:*-data`, `:feature:*`), process Hilt dependencies via KSP (`implementation(libs.hilt.android)` + `ksp(libs.hilt.compiler)`). Library submodules do not require `alias(libs.plugins.hilt)` to be applied.
-  3. If legacy third-party Gradle plugins still depend on `BaseExtension`, set `android.enableLegacyVariantApi=true` in `gradle.properties`.
+  1. Do NOT set `android.enableLegacyVariantApi` in `gradle.properties`.
+  2. Use Dagger Hilt `2.59.2+` in `gradle/libs.versions.toml`.
+  3. In library submodules (`:core:*`, `:feature:*-data`, `:feature:*`), process Hilt dependencies via KSP (`implementation(libs.hilt.android)` + `ksp(libs.hilt.compiler)`). Library submodules do not require `alias(libs.plugins.hilt)` to be applied.
+
+#### Gradle Properties Compatibility Configuration (`gradle.properties`)
+Modern environments (such as Gradle daemons on Java 25+ or AGP 9.x+) require two compatibility flags in `gradle.properties`:
+1. **Java 25+ Daemon Target Compatibility**:
+   ```properties
+   kotlin.jvm.target.validation.mode=warning
+   ```
+   When the Gradle daemon executes under modern JDKs (such as JDK 25 toolchains), Kotlin compilation may warn or fail when the Java bytecode target does not yet support JDK 25 (`compileJava (25)` vs `compileKotlin (24)`). Setting this flag to `warning` prevents fatal compilation halts.
+2. **KSP SourceSets Access**:
+   ```properties
+   android.disallowKotlinSourceSets=false
+   ```
+   AGP 9 natively disallows plugins from mutating `kotlin.sourceSets` by default. Because KSP registers generated source directories into Kotlin source sets, this property must be set to `false` to permit KSP code generation.
 
 #### Summary Matrix
 
-| Plugin / Module Scope | AGP 8.x | AGP 9.x+ |
+| Configuration / Scope | AGP 8.x (Default) | AGP 9.x+ |
 | :--- | :--- | :--- |
-| Android Libraries (`:core:ui`, `:feature:*`, etc.) | `android.library` + `kotlin.android` | `android.library` only (omits `kotlin.android`) |
-| Pure Kotlin Modules (`:core:model`, `:feature:*-api`) | `kotlin.jvm` | `kotlin.jvm` |
-| Hilt in Submodules | `ksp` (+ optional `hilt`) | `ksp(libs.hilt.compiler)` only (omits `hilt` plugin) |
-| Root `build.gradle.kts` | `kotlin.android apply false` declared | `kotlin.android apply false` optional / omitted |
+| **Kotlin Version** | `2.0.21` | `2.3` (per official Google support table) |
+| **KSP Version** | `2.0.21-1.0.28` | `2.3.0-1.0.31` |
+| **Dagger Hilt Version** | `2.51.1` | `2.59.2+` |
+| **Android Library Modules** (`:core:ui`, `:feature:*`) | `android.library` + `kotlin.android` | `android.library` only (omits `kotlin.android`) |
+| **Pure Kotlin Modules** (`:core:model`, `:feature:*-api`) | `kotlin.jvm` | `kotlin.jvm` |
+| **Hilt in Library Submodules** | `ksp` (+ optional `hilt`) | `ksp(libs.hilt.compiler)` only (omits `hilt` plugin) |
+| **Root `build.gradle.kts`** | `kotlin.android apply false` declared | `kotlin.android apply false` omitted |
+| **`android.enableLegacyVariantApi`** | Optional | **REMOVED** (Causes `EvalIssueException` if set) |
+| **`kotlin.jvm.target.validation.mode`** | Optional | `warning` (Prevents Java 25 target failure) |
+| **`android.disallowKotlinSourceSets`** | Optional / Ignored | `false` (Required for KSP code generation) |
