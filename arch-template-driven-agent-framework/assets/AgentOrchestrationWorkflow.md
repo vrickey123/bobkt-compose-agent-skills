@@ -145,7 +145,8 @@ sequenceDiagram
     %% Stage 6: Project Gradle Sync
     rect rgb(240, 255, 255)
     Note over Scaff,Build: Stage 6: Project Gradle Sync & Verification
-    Scaff->>Build: Update settings.gradle.kts (include(":feature:bookmark-api", ":feature:bookmark-data", ":feature:bookmark"))
+    Scaff->>Build: Configure root Gradle (enable TYPESAFE_PROJECT_ACCESSORS in settings.gradle.kts, plugins apply false in root build.gradle.kts, libs.versions.toml)
+    Scaff->>Build: Register modules in settings.gradle.kts
     Scaff->>Build: Execute Gradle Sync & DAG Compile Check
     Build-->>Verif: Compilation successful (0 errors)
     end

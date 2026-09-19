@@ -939,6 +939,223 @@ class SyncWorker @AssistedInject constructor(
     print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/SyncWorker.kt")
 
 
+VERSION_CATALOG_CONTENT = """[versions]
+agp = "8.7.3"
+kotlin = "2.0.21"
+ksp = "2.0.21-1.0.28"
+hilt = "2.51.1"
+coroutines = "1.9.0"
+room = "2.6.1"
+retrofit = "2.11.0"
+okhttp = "4.12.0"
+work = "2.10.0"
+hiltWork = "1.2.0"
+coreKtx = "1.15.0"
+lifecycle = "2.8.7"
+composeBom = "2024.11.00"
+junit = "4.13.2"
+junitVersion = "1.2.1"
+espressoCore = "3.6.1"
+appcompat = "1.7.0"
+material = "1.12.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+
+# Kotlin & Coroutines
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
+
+# Compose
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+
+# Network
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+
+# Database & Storage
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+# WorkManager & Outbox
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }
+androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }
+
+# Hilt DI
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+"""
+
+ROOT_BUILD_GRADLE_CONTENT = """// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.compose) apply false
+    alias(libs.plugins.hilt) apply false
+    alias(libs.plugins.ksp) apply false
+}
+"""
+
+
+def generate_gradle_sync_artifacts(
+    output_dir: Path,
+    modules: list,
+    pascal: str,
+    kebab: str,
+    should_scaffold_core: bool,
+    core_only: bool = False,
+):
+    sync_dir = output_dir / "gradle-sync"
+
+    # 1. Version Catalog (gradle/libs.versions.toml)
+    write_file(sync_dir / "libs.versions.toml", VERSION_CATALOG_CONTENT)
+    write_file(sync_dir / "libs_versions_toml_snippet.txt", VERSION_CATALOG_CONTENT)
+    print("  [OK] Generated gradle-sync/libs.versions.toml")
+
+    target_toml = output_dir / "gradle/libs.versions.toml"
+    if not target_toml.exists():
+        write_file(target_toml, VERSION_CATALOG_CONTENT)
+        print("  [OK] Generated gradle/libs.versions.toml")
+
+    # 2. Root build.gradle.kts with plugin classpath declarations
+    write_file(sync_dir / "root_build_gradle_snippet.txt", ROOT_BUILD_GRADLE_CONTENT)
+    print("  [OK] Generated gradle-sync/root_build_gradle_snippet.txt")
+
+    target_root_build = output_dir / "build.gradle.kts"
+    if not target_root_build.exists() and (should_scaffold_core or core_only):
+        write_file(target_root_build, ROOT_BUILD_GRADLE_CONTENT)
+        print("  [OK] Generated root build.gradle.kts")
+
+    # 3. settings.gradle.kts with TYPESAFE_PROJECT_ACCESSORS
+    settings_lines = [
+        "// At the top of settings.gradle.kts:",
+        'enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")',
+        "",
+        "pluginManagement {",
+        "    repositories {",
+        "        google {",
+        "            content {",
+        '                includeGroupByRegex("com\\\\.android.*")',
+        '                includeGroupByRegex("com\\\\.google.*")',
+        '                includeGroupByRegex("androidx.*")',
+        "            }",
+        "        }",
+        "        mavenCentral()",
+        "        gradlePluginPortal()",
+        "    }",
+        "}",
+        "dependencyResolutionManagement {",
+        "    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)",
+        "    repositories {",
+        "        google()",
+        "        mavenCentral()",
+        "    }",
+        "}",
+        "",
+        'rootProject.name = "App"',
+        'include(":app")',
+        "",
+    ]
+    if should_scaffold_core or core_only:
+        settings_lines.append("// Core Platform Modules")
+        settings_lines.extend([f'include("{m}")' for m in modules if m.startswith(":core:")])
+        settings_lines.append("")
+
+    if not core_only:
+        settings_lines.append("// Feature Modules")
+        settings_lines.extend([f'include("{m}")' for m in modules if m.startswith(":feature:")])
+        settings_lines.append("")
+
+    settings_snippet = "\n".join(settings_lines)
+    write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
+    print("  [OK] Generated gradle-sync/settings_gradle_snippet.txt")
+
+    target_settings = output_dir / "settings.gradle.kts"
+    if not target_settings.exists() and (should_scaffold_core or core_only):
+        write_file(target_settings, settings_snippet)
+        print("  [OK] Generated root settings.gradle.kts")
+    elif target_settings.exists():
+        existing_content = target_settings.read_text(encoding="utf-8")
+        modified = False
+        if 'enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")' not in existing_content:
+            existing_content = 'enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")\n\n' + existing_content
+            modified = True
+        missing_includes = []
+        for m in modules:
+            if f'"{m}"' not in existing_content and f"'{m}'" not in existing_content:
+                missing_includes.append(f'include("{m}")')
+        if missing_includes:
+            existing_content = existing_content.rstrip() + "\n\n" + "\n".join(missing_includes) + "\n"
+            modified = True
+        if modified:
+            write_file(target_settings, existing_content)
+            print("  [OK] Updated settings.gradle.kts with TYPESAFE_PROJECT_ACCESSORS and module includes")
+
+    # 4. verification_plan.md with prerequisite steps
+    verif_lines = [
+        f"# Bottom-Up Compilation & Verification Plan for {pascal}",
+        "",
+        "### Prerequisites (Clears Kotlin DSL & Accessor Red Lines):",
+        '1. Ensure `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` is at the top of `settings.gradle.kts`.',
+        "2. Ensure root `build.gradle.kts` declares all subproject plugins with `apply false`.",
+        "3. Ensure `gradle/libs.versions.toml` defines all required plugins and dependencies.",
+        "4. In Android Studio: Click **File > Sync Project with Gradle Files** (or run `./gradlew --refresh-dependencies`).",
+        "",
+        "### Sequential Bottom-Up Compilation:",
+        "Execute compilation in bottom-up DAG order to guarantee all dependencies resolve cleanly:",
+        "",
+    ]
+    step_num = 1
+    if should_scaffold_core or core_only:
+        verif_lines.append(f"{step_num}. Compile Core Foundation Modules:")
+        verif_lines.append("   ./gradlew :core:utils:compileKotlin")
+        verif_lines.append("   ./gradlew :core:model:compileKotlin")
+        verif_lines.append("   ./gradlew :core:network:compileDebugKotlin")
+        verif_lines.append("   ./gradlew :core:database:compileDebugKotlin")
+        verif_lines.append("   ./gradlew :core:outbox-dispatcher:compileDebugKotlin")
+        verif_lines.append("   ./gradlew :core:ui:compileDebugKotlin")
+        verif_lines.append("")
+        step_num += 1
+
+    if not core_only:
+        verif_lines.append(f"{step_num}. Compile Feature-API (Pure Kotlin Domain):")
+        verif_lines.append(f"   ./gradlew :feature:{kebab}-api:compileKotlin\n")
+        step_num += 1
+        verif_lines.append(f"{step_num}. Compile Feature-Data (Room Persistence, Mappers, Repositories):")
+        verif_lines.append(f"   ./gradlew :feature:{kebab}-data:compileDebugKotlin\n")
+        step_num += 1
+        verif_lines.append(f"{step_num}. Compile Feature UI (ViewModels, Compose Screens, Routes):")
+        verif_lines.append(f"   ./gradlew :feature:{kebab}:compileDebugKotlin\n")
+        step_num += 1
+        verif_lines.append(f"{step_num}. Assemble Application Binary:")
+        verif_lines.append("   ./gradlew :app:assembleDebug\n")
+
+    write_file(sync_dir / "verification_plan.md", "\n".join(verif_lines))
+    print("  [OK] Generated gradle-sync/verification_plan.md")
+
+
 def main():
     args = parse_args()
     core_only = args.core_only
@@ -1011,32 +1228,23 @@ def main():
         print("  [OK] Stage 1 Core verification completed (pre-existing modules detected).\n")
 
     if core_only:
-        # Generate standalone sync snippet and verification plan for core
-        sync_dir = output_dir / "gradle-sync"
-        settings_snippet = """// Add to settings.gradle.kts:
-include(":core:model")
-include(":core:utils")
-include(":core:network")
-include(":core:database")
-include(":core:outbox-dispatcher")
-include(":core:ui")
-include(":core:designsystem")
-"""
-        write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
-
-        verification_plan = """# Bottom-Up Compilation & Verification Plan for Core Modules
-
-Execute compilation in bottom-up order to guarantee all dependencies resolve cleanly:
-
-1. Compile Core Foundation Modules:
-   ./gradlew :core:utils:compileKotlin
-   ./gradlew :core:model:compileKotlin
-   ./gradlew :core:network:compileDebugKotlin
-   ./gradlew :core:database:compileDebugKotlin
-   ./gradlew :core:outbox-dispatcher:compileDebugKotlin
-   ./gradlew :core:ui:compileDebugKotlin
-"""
-        write_file(sync_dir / "verification_plan.md", verification_plan)
+        core_modules = [
+            ":core:model",
+            ":core:utils",
+            ":core:network",
+            ":core:database",
+            ":core:outbox-dispatcher",
+            ":core:ui",
+            ":core:designsystem",
+        ]
+        generate_gradle_sync_artifacts(
+            output_dir=output_dir,
+            modules=core_modules,
+            pascal="Core",
+            kebab="core",
+            should_scaffold_core=True,
+            core_only=True,
+        )
         print("=" * 70)
         print("Core platform scaffolding completed successfully.")
         print("=" * 70 + "\n")
@@ -1415,75 +1623,31 @@ dependencies {{
     # Stage 6: Project Gradle Sync & Verification
     # =========================================================================
     print("[STAGE 6] Generating Project Gradle Sync Snippets & Verification Plan...")
-    sync_dir = output_dir / "gradle-sync"
-
+    all_modules = []
     if should_scaffold_core:
-        settings_snippet = f"""// Add to settings.gradle.kts:
-// Core Foundation Modules
-include(":core:model")
-include(":core:utils")
-include(":core:network")
-include(":core:database")
-include(":core:outbox-dispatcher")
-include(":core:ui")
-include(":core:designsystem")
+        all_modules.extend([
+            ":core:model",
+            ":core:utils",
+            ":core:network",
+            ":core:database",
+            ":core:outbox-dispatcher",
+            ":core:ui",
+            ":core:designsystem",
+        ])
+    all_modules.extend([
+        f":feature:{kebab}-api",
+        f":feature:{kebab}-data",
+        f":feature:{kebab}",
+    ])
 
-// Feature Modules
-include(":feature:{kebab}-api")
-include(":feature:{kebab}-data")
-include(":feature:{kebab}")
-"""
-        verification_plan = f"""# Bottom-Up Compilation & Verification Plan for {pascal}
-
-Execute compilation in bottom-up order to guarantee all dependencies resolve cleanly:
-
-1. Compile Core Foundation Modules:
-   ./gradlew :core:utils:compileKotlin
-   ./gradlew :core:model:compileKotlin
-   ./gradlew :core:network:compileDebugKotlin
-   ./gradlew :core:database:compileDebugKotlin
-   ./gradlew :core:outbox-dispatcher:compileDebugKotlin
-   ./gradlew :core:ui:compileDebugKotlin
-
-2. Compile Feature-API (Pure Kotlin Domain):
-   ./gradlew :feature:{kebab}-api:compileKotlin
-
-3. Compile Feature-Data (Room Persistence, Mappers, Repositories):
-   ./gradlew :feature:{kebab}-data:compileDebugKotlin
-
-4. Compile Feature UI (ViewModels, Compose Screens, Routes):
-   ./gradlew :feature:{kebab}:compileDebugKotlin
-
-5. Assemble Application Binary:
-   ./gradlew :app:assembleDebug
-"""
-    else:
-        settings_snippet = f"""// Add to settings.gradle.kts:
-include(":feature:{kebab}-api")
-include(":feature:{kebab}-data")
-include(":feature:{kebab}")
-"""
-        verification_plan = f"""# Bottom-Up Compilation & Verification Plan for {pascal}
-
-Execute compilation in bottom-up order to guarantee all dependencies resolve cleanly:
-
-1. Compile Feature-API (Pure Kotlin Domain):
-   ./gradlew :feature:{kebab}-api:compileKotlin
-
-2. Compile Feature-Data (Room Persistence, Mappers, Repositories):
-   ./gradlew :feature:{kebab}-data:compileDebugKotlin
-
-3. Compile Feature UI (ViewModels, Compose Screens, Routes):
-   ./gradlew :feature:{kebab}:compileDebugKotlin
-
-4. Assemble Application Binary:
-   ./gradlew :app:assembleDebug
-"""
-    write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
-    write_file(sync_dir / "verification_plan.md", verification_plan)
-
-    print(f"  [OK] Generated gradle-sync/settings_gradle_snippet.txt")
-    print(f"  [OK] Generated gradle-sync/verification_plan.md")
+    generate_gradle_sync_artifacts(
+        output_dir=output_dir,
+        modules=all_modules,
+        pascal=pascal,
+        kebab=kebab,
+        should_scaffold_core=should_scaffold_core,
+        core_only=False,
+    )
     print("  [OK] Stage 6 Gradle Sync & verification configuration completed.\n")
 
     print("=" * 70)

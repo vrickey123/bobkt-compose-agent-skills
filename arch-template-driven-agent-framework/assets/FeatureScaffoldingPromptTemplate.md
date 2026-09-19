@@ -30,7 +30,8 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 5. **Stage 5: App Module Integration (`:app`)**:
    - Navigation graph registration in `AppNavHost.kt` and root Hilt assembly.
 6. **Stage 6: Project Gradle Sync & Verification**:
-   - `settings.gradle.kts` module inclusion and compilation verification commands.
+   - Configure root build files (`enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` in `settings.gradle.kts`, plugin classpath declarations with `apply false` in root `build.gradle.kts`, and `gradle/libs.versions.toml`).
+   - Register all modules in `settings.gradle.kts` and verify with sequential bottom-up compilation.
 
 ### Architectural Invariants (Must Strictly Adhere):
 1. **Module Triad Structure**: Pure domain in `-api`, persistence/networking in `-data`, presentation in `:feature:{{$featureNameKebab}}`.
@@ -80,10 +81,13 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 |:---|:---|
 | `app/src/main/kotlin/.../navigation/{{$featureNamePascal}}NavGraph.kt` | Navigation 3 / Jetpack Compose route registration in `AppNavHost` |
 
-#### Stage 6: Project Gradle Sync
+#### Stage 6: Project Gradle Sync & Build Configuration
 | Target File | Description |
 |:---|:---|
-| `settings.gradle.kts` | Include `:feature:{{$featureNameKebab}}-api`, `:feature:{{$featureNameKebab}}-data`, `:feature:{{$featureNameKebab}}` |
+| `settings.gradle.kts` | Enable `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` and include `:feature:{{$featureNameKebab}}-api`, `:feature:{{$featureNameKebab}}-data`, `:feature:{{$featureNameKebab}}` (and `:core:*` modules in greenfield) |
+| `build.gradle.kts` (root) | Root plugin classpath declarations with `apply false` for subprojects (eliminates unresolved plugin DSL errors) |
+| `gradle/libs.versions.toml` | Version Catalog defining all library versions, dependencies, and plugins matching generated code |
+| `gradle-sync/verification_plan.md` | Verification checklist and bottom-up compilation execution sequence |
 
 ### Inputs / Variables:
 - `featureNamePascal`: "{{$featureNamePascal}}" (e.g. `Article`)
