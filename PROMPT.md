@@ -13,7 +13,7 @@ Prompt your coding agent to activate [`arch-template-driven-agent-framework`](ar
   *Scaffolds standard list/detail flow where `:feature:foo-detail` consumes `FooItem` metadata from `:feature:foo-list-api`.*
 
 * **Pattern 2: Dedicated Detail Model (Explicit Opt-In)**:
-  > *"Scaffold a new 'Article' feature with a dedicated 'detail' model with bobkt templates."*
+  > *"Scaffold a new `Article' Detail feature using a dedicated detail model with bobkt templates."*
   *Strictly gated; scaffolds dedicated `FooDetail` domain models, heterogeneous rich content insets (`DetailInsetItem`), separate `FooDetailRepository`, Room `FooDetailEntityDao`, and polymorphic LazyColumn detail screens.*
 
 > [!IMPORTANT]

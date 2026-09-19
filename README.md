@@ -19,6 +19,10 @@ Create a new feature by substituting `Foo` abstractions with your domain (e.g.
  Scaffold a new 'Article' feature with bobkt templates.
 ```
 
+```
+"Scaffold a new `Article' Detail feature using a dedicated detail model with bobkt templates."
+```
+
 See for **[PROMPT.md](PROMPT.md)**: detailed scaffolding instructions, agent
 prompts, and architectural options.
 
