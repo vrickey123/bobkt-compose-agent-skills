@@ -292,8 +292,23 @@ def substitute_template(
         res,
     )
     res = re.sub(
+        r"import com\.example\.core\.database\.entity\.FooDetailEntity",
+        f"import {package}.data.local.{pascal}DetailEntity",
+        res,
+    )
+    res = re.sub(
         r"import com\.example\.core\.database\.entity\.DetailEntity",
         f"import {package}.data.local.{pascal}DetailEntity",
+        res,
+    )
+    res = re.sub(
+        r"import com\.example\.core\.database\.entity\.FooItemEntity",
+        f"import {package}.data.local.{pascal}ItemEntity",
+        res,
+    )
+    res = re.sub(
+        r"import com\.example\.core\.database\.entity\.ItemEntity",
+        f"import {package}.data.local.{pascal}ItemEntity",
         res,
     )
     res = re.sub(
@@ -337,70 +352,85 @@ def substitute_template(
         res,
     )
 
-    # Identifiers and types (longer / more specific first)
-    res = res.replace("FooDetailPattern2ViewModel", f"{pascal}DetailViewModel")
-    res = res.replace("FooDetailPattern2UiState", f"{pascal}DetailUiState")
-    res = res.replace("FooDetailPattern2Route", f"{pascal}DetailRoute")
-    res = res.replace("FooDetailPattern2Screen", f"{pascal}DetailScreen")
-    res = res.replace("FooDetailViewModel", f"{pascal}DetailViewModel")
-    res = res.replace("FooDetailUiState", f"{pascal}DetailUiState")
-    res = res.replace("FooDetailRoute", f"{pascal}DetailRoute")
-    res = res.replace("FooDetailScreen", f"{pascal}DetailScreen")
-    res = res.replace("FooItemsRepositoryImpl", f"{pascal_plural}RepositoryImpl")
-    res = res.replace("FooItemsRepositoryHiltModule", f"{pascal_plural}RepositoryHiltModule")
-    res = res.replace("bindFooItemsRepository", f"bind{pascal_plural}Repository")
-    res = res.replace("FooItemsRepository", f"{pascal_plural}Repository")
-    res = res.replace("FooDetailRepositoryImpl", f"{pascal}DetailRepositoryImpl")
-    res = res.replace("FooDetailRepositoryHiltModule", f"{pascal}DetailRepositoryHiltModule")
-    res = res.replace("FooDetailHiltModule", f"{pascal}DetailHiltModule")
-    res = res.replace("bindFooDetailRepository", f"bind{pascal}DetailRepository")
-    res = res.replace("FooDetailRepository", f"{pascal}DetailRepository")
-    res = res.replace("GetFooItemDetailUseCase", f"Get{pascal}DetailUseCase")
-    res = res.replace("GetFooDetailUseCase", f"Get{pascal}DetailUseCase")
-    res = res.replace("GetFooItemsUseCase", f"Get{pascal_plural}UseCase")
-    res = res.replace("PerformFooActionUseCase", f"Perform{pascal}ActionUseCase")
-    res = res.replace("FooDetailMapper", f"{pascal}DetailMapper")
-    res = res.replace("FooItemMapper", f"{pascal}ItemMapper")
-    res = res.replace("FooListScreen", f"{pascal}ListScreen")
-    res = res.replace("FooListRoute", f"{pascal}ListRoute")
-    res = res.replace("FooListViewModel", f"{pascal}ListViewModel")
-    res = res.replace("FooListUiState", f"{pascal}ListUiState")
-    res = res.replace("FooListItemCard", f"{pascal}ListItemCard")
-    res = res.replace("FooItemDetail", f"{pascal}Detail")
-    res = res.replace("FooDetail", f"{pascal}Detail")
-    res = res.replace("FooItemEntity", f"{pascal}ItemEntity")
-    res = res.replace("FooDetailEntityDao", f"{pascal}DetailEntityDao")
-    res = res.replace("DetailEntityDao", f"{pascal}DetailEntityDao")
-    res = res.replace("DetailDao", f"{pascal}DetailDao")
-    res = res.replace("FooItemEntityDao", f"{pascal}ItemEntityDao")
-    res = res.replace("ItemEntityDao", f"{pascal}ItemEntityDao")
-    res = res.replace("NetworkDetailInset", f"Network{pascal}DetailInset")
-    res = res.replace("NetworkDetail", f"Network{pascal}Detail")
-    res = res.replace("FooCounters", f"{pascal}Counters")
-    res = res.replace("FooActions", f"{pascal}Actions")
-    res = res.replace("FooActionKind", f"{pascal}ActionKind")
-    res = res.replace("FooItem", f"{pascal}Item")
-    res = res.replace("NetworkItem", f"Network{pascal}Item")
-    res = res.replace("NetworkItemsPage", f"Network{pascal_plural}Page")
+    # Identifiers and types replaced with strict word boundaries (\b) to prevent double substitution
+    word_replacements = [
+        # Pattern 2 ViewModel & Screen variants
+        ("FooDetailPattern2ViewModel", f"{pascal}DetailViewModel"),
+        ("FooDetailPattern2UiState", f"{pascal}DetailUiState"),
+        ("FooDetailPattern2Route", f"{pascal}DetailRoute"),
+        ("FooDetailPattern2Screen", f"{pascal}DetailScreen"),
+        ("FooDetailViewModel", f"{pascal}DetailViewModel"),
+        ("FooDetailUiState", f"{pascal}DetailUiState"),
+        ("FooDetailRoute", f"{pascal}DetailRoute"),
+        ("FooDetailScreen", f"{pascal}DetailScreen"),
+        ("FooItemsRepositoryImpl", f"{pascal_plural}RepositoryImpl"),
+        ("FooItemsRepositoryHiltModule", f"{pascal_plural}RepositoryHiltModule"),
+        ("bindFooItemsRepository", f"bind{pascal_plural}Repository"),
+        ("FooItemsRepository", f"{pascal_plural}Repository"),
+        ("FooDetailRepositoryImpl", f"{pascal}DetailRepositoryImpl"),
+        ("FooDetailRepositoryHiltModule", f"{pascal}DetailRepositoryHiltModule"),
+        ("FooDetailHiltModule", f"{pascal}DetailHiltModule"),
+        ("bindFooDetailRepository", f"bind{pascal}DetailRepository"),
+        ("FooDetailRepository", f"{pascal}DetailRepository"),
+        ("GetFooItemDetailUseCase", f"Get{pascal}DetailUseCase"),
+        ("GetFooDetailUseCase", f"Get{pascal}DetailUseCase"),
+        ("GetFooItemsUseCase", f"Get{pascal_plural}UseCase"),
+        ("PerformFooActionUseCase", f"Perform{pascal}ActionUseCase"),
+        ("FooDetailMapper", f"{pascal}DetailMapper"),
+        ("FooItemMapper", f"{pascal}ItemMapper"),
+        ("FooListScreen", f"{pascal}ListScreen"),
+        ("FooListRoute", f"{pascal}ListRoute"),
+        ("FooListViewModel", f"{pascal}ListViewModel"),
+        ("FooListUiState", f"{pascal}ListUiState"),
+        ("FooListItemCard", f"{pascal}ListItemCard"),
+        ("FooItemDetail", f"{pascal}Detail"),
+        ("FooDetailEntityDao", f"{pascal}DetailEntityDao"),
+        ("DetailEntityDao", f"{pascal}DetailEntityDao"),
+        ("DetailDao", f"{pascal}DetailDao"),
+        ("FooDetailEntity", f"{pascal}DetailEntity"),
+        ("DetailEntity", f"{pascal}DetailEntity"),
+        ("FooItemEntityDao", f"{pascal}ItemEntityDao"),
+        ("ItemEntityDao", f"{pascal}ItemEntityDao"),
+        ("FooItemEntity", f"{pascal}ItemEntity"),
+        ("ItemEntity", f"{pascal}ItemEntity"),
+        ("FooDetail", f"{pascal}Detail"),
+        ("NetworkDetailInset", f"Network{pascal}DetailInset"),
+        ("NetworkDetail", f"Network{pascal}Detail"),
+        ("FooCounters", f"{pascal}Counters"),
+        ("FooActions", f"{pascal}Actions"),
+        ("FooActionKind", f"{pascal}ActionKind"),
+        ("FooItem", f"{pascal}Item"),
+        ("NetworkItem", f"Network{pascal}Item"),
+        ("NetworkItemsPage", f"Network{pascal_plural}Page"),
+        ("fooItemsRepository", f"{snake_plural}Repository"),
+        ("fooItemsRepo", f"{snake_plural}Repo"),
+        ("fooDetailRepository", f"{snake}DetailRepository"),
+        ("performFooActionUseCase", f"perform{pascal}ActionUseCase"),
+        ("getFooItemsUseCase", f"get{pascal_plural}UseCase"),
+        ("getFooItemDetailUseCase", f"get{pascal}DetailUseCase"),
+        ("getFooDetailUseCase", f"get{pascal}DetailUseCase"),
+        ("fooDetailEntityDao", f"{snake}DetailEntityDao"),
+        ("detailEntityDao", f"{snake}DetailEntityDao"),
+        ("detailDao", f"{snake}DetailDao"),
+        ("fooItemEntityDao", f"{snake}ItemEntityDao"),
+        ("itemEntityDao", f"{snake}ItemEntityDao"),
+        ("fooDetailEntity", f"{snake}DetailEntity"),
+        ("detailEntity", f"{snake}DetailEntity"),
+        ("fooItemEntity", f"{snake}ItemEntity"),
+        ("itemEntity", f"{snake}ItemEntity"),
+        ("fooItems", f"{snake_plural}"),
+        ("fooItem", f"{snake}Item"),
+        ("fooDetail", f"{snake}Detail"),
+    ]
+
+    for old_tok, new_tok in word_replacements:
+        res = re.sub(r"\b" + re.escape(old_tok) + r"\b", new_tok, res)
+
+    # Literal non-word string replacements (routes, resource names)
     res = res.replace("foo-list", f"{kebab}-list")
     res = res.replace("foo-detail", f"{kebab}-detail")
     res = res.replace("foo_list", f"{snake}_list")
     res = res.replace("foo_detail", f"{snake}_detail")
-    res = res.replace("fooItemsRepository", f"{snake_plural}Repository")
-    res = res.replace("fooItemsRepo", f"{snake_plural}Repo")
-    res = res.replace("fooDetailRepository", f"{snake}DetailRepository")
-    res = res.replace("performFooActionUseCase", f"perform{pascal}ActionUseCase")
-    res = res.replace("getFooItemsUseCase", f"get{pascal_plural}UseCase")
-    res = res.replace("getFooItemDetailUseCase", f"get{pascal}DetailUseCase")
-    res = res.replace("getFooDetailUseCase", f"get{pascal}DetailUseCase")
-    res = res.replace("fooDetailEntityDao", f"{snake}DetailEntityDao")
-    res = res.replace("detailEntityDao", f"{snake}DetailEntityDao")
-    res = res.replace("detailDao", f"{snake}DetailDao")
-    res = res.replace("fooItemEntityDao", f"{snake}ItemEntityDao")
-    res = res.replace("itemEntityDao", f"{snake}ItemEntityDao")
-    res = res.replace("fooItem", f"{snake}Item")
-    res = res.replace("fooItems", f"{snake_plural}")
-    res = res.replace("fooDetail", f"{snake}Detail")
 
     return res
 
@@ -476,11 +506,14 @@ import kotlinx.coroutines.flow.catch
     model_dir = core_base / "model"
     model_gradle = """plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
     implementation(projects.core.utils)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.kotlinx.serialization.json)
 }
 """
     write_file(model_dir / "build.gradle.kts", model_gradle)
@@ -603,6 +636,8 @@ dependencies {
     net_gradle = """plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
 
@@ -619,6 +654,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.utils)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.retrofit)
     implementation(libs.hilt.android)
@@ -754,6 +790,7 @@ android {
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.utils)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
@@ -867,6 +904,7 @@ object DatabaseHiltModule {
     outbox_gradle = """plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
 
@@ -945,11 +983,15 @@ kotlin = "2.0.21"
 ksp = "2.0.21-1.0.28"
 hilt = "2.51.1"
 coroutines = "1.9.0"
+datetime = "0.6.1"
+serialization = "1.7.3"
+coil = "2.7.0"
 room = "2.6.1"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
 work = "2.10.0"
 hiltWork = "1.2.0"
+hiltNavigationCompose = "1.2.0"
 coreKtx = "1.15.0"
 lifecycle = "2.8.7"
 composeBom = "2024.11.00"
@@ -969,14 +1011,18 @@ material = { group = "com.google.android.material", name = "material", version.r
 
 # Kotlin & Coroutines
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
 
-# Compose
+# Compose & UI
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
 # Network
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
@@ -1001,6 +1047,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
@@ -1012,6 +1059,7 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.compose) apply false
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ksp) apply false
@@ -1254,21 +1302,24 @@ def main():
     # Stage 2: Feature-API Module (:feature:*-api) - Pure Domain Contracts
     # =========================================================================
     print(f"[STAGE 2] Scaffolding Feature-API Module (:feature:{kebab}-api)...")
-    api_dir = output_dir / f"feature-{kebab}-api"
+    api_dir = output_dir / "feature" / f"{kebab}-api"
 
     # API build.gradle.kts
     api_gradle = """plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
     implementation(projects.core.model)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.javax.inject)
 }
 """
     write_file(api_dir / "build.gradle.kts", api_gradle)
-    print(f"  [OK] Generated feature-{kebab}-api/build.gradle.kts")
+    print(f"  [OK] Generated feature/{kebab}-api/build.gradle.kts")
 
     # Domain Models
     model_templates = [
@@ -1294,29 +1345,29 @@ dependencies {
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = api_dir / f"src/main/kotlin/{pkg_path}/{rel}"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-api/src/main/kotlin/{pkg_path}/{rel}")
+            print(f"  [OK] Generated feature/{kebab}-api/src/main/kotlin/{pkg_path}/{rel}")
 
     # Domain Repository Interface(s)
     repo_tmpl = repo_root / "data-repository/assets/FooItemsRepositoryTemplate.md"
     if repo_tmpl.exists():
         blocks = extract_all_code_blocks(repo_tmpl.read_text(encoding="utf-8"))
         if blocks:
-            part1_code = re.sub(r"// =+.*", "", blocks[0], flags=re.DOTALL).strip()
+            part1_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[0]).strip()
             subbed_interface = substitute_template(part1_code, pascal, snake, kebab, package)
             dest = api_dir / f"src/main/kotlin/{pkg_path}/api/repository/{pascal_plural}Repository.kt"
             write_file(dest, subbed_interface)
-            print(f"  [OK] Generated feature-{kebab}-api/src/main/kotlin/{pkg_path}/api/repository/{pascal_plural}Repository.kt")
+            print(f"  [OK] Generated feature/{kebab}-api/src/main/kotlin/{pkg_path}/api/repository/{pascal_plural}Repository.kt")
 
     if dedicated_detail:
         detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
         if detail_repo_tmpl.exists():
             blocks = extract_all_code_blocks(detail_repo_tmpl.read_text(encoding="utf-8"))
             if blocks:
-                part1_code = re.sub(r"// =+.*", "", blocks[0], flags=re.DOTALL).strip()
+                part1_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[0]).strip()
                 subbed_interface = substitute_template(part1_code, pascal, snake, kebab, package)
                 dest = api_dir / f"src/main/kotlin/{pkg_path}/api/repository/{pascal}DetailRepository.kt"
                 write_file(dest, subbed_interface)
-                print(f"  [OK] Generated feature-{kebab}-api/src/main/kotlin/{pkg_path}/api/repository/{pascal}DetailRepository.kt")
+                print(f"  [OK] Generated feature/{kebab}-api/src/main/kotlin/{pkg_path}/api/repository/{pascal}DetailRepository.kt")
 
     # Domain UseCases
     usecase_templates = [
@@ -1337,7 +1388,7 @@ dependencies {
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = api_dir / f"src/main/kotlin/{pkg_path}/{rel}"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-api/src/main/kotlin/{pkg_path}/{rel}")
+            print(f"  [OK] Generated feature/{kebab}-api/src/main/kotlin/{pkg_path}/{rel}")
 
     print("  [OK] Stage 2 Feature-API scaffolding completed.\n")
 
@@ -1345,12 +1396,13 @@ dependencies {
     # Stage 3: Feature-Data Module (:feature:*-data) - Persistence & Networking
     # =========================================================================
     print(f"[STAGE 3] Scaffolding Feature-Data Module (:feature:{kebab}-data)...")
-    data_dir = output_dir / f"feature-{kebab}-data"
+    data_dir = output_dir / "feature" / f"{kebab}-data"
     api_accessor = to_camel_accessor(kebab, "api")
 
     data_gradle = f"""plugins {{
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }}
@@ -1370,6 +1422,9 @@ dependencies {{
     implementation(projects.core.network)
     implementation(projects.core.outboxDispatcher)
 
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.kotlinx.serialization.json)
+
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
@@ -1379,7 +1434,7 @@ dependencies {{
 }}
 """
     write_file(data_dir / "build.gradle.kts", data_gradle)
-    print(f"  [OK] Generated feature-{kebab}-data/build.gradle.kts")
+    print(f"  [OK] Generated feature/{kebab}-data/build.gradle.kts")
 
     # Local Room Entity for Item
     entity_tmpl = repo_root / "core-database-item-dao/assets/FooItemEntityTemplate.md"
@@ -1388,7 +1443,7 @@ dependencies {{
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = data_dir / f"src/main/kotlin/{pkg_path}/data/local/{pascal}ItemEntity.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}ItemEntity.kt")
+        print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}ItemEntity.kt")
 
     # Three-Model Mappers
     mapper_tmpl = repo_root / "data-repository/assets/FooItemMapperTemplate.md"
@@ -1397,17 +1452,17 @@ dependencies {{
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = data_dir / f"src/main/kotlin/{pkg_path}/data/mapper/{pascal}ItemMapper.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/mapper/{pascal}ItemMapper.kt")
+        print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/mapper/{pascal}ItemMapper.kt")
 
     # Repository Implementation (Part 2 of FooItemsRepositoryTemplate)
     if repo_tmpl.exists():
         blocks = extract_all_code_blocks(repo_tmpl.read_text(encoding="utf-8"))
         if len(blocks) > 1:
-            part2_code = re.sub(r"// =+.*", "", blocks[1], flags=re.DOTALL).strip()
+            part2_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[1]).strip()
             subbed_impl = substitute_template(part2_code, pascal, snake, kebab, package)
             dest = data_dir / f"src/main/kotlin/{pkg_path}/data/repository/{pascal_plural}RepositoryImpl.kt"
             write_file(dest, subbed_impl)
-            print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/{pascal_plural}RepositoryImpl.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/{pascal_plural}RepositoryImpl.kt")
 
     # Hilt DI Module
     hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/FooItemsRepositoryHiltModuleTemplate.md"
@@ -1416,7 +1471,7 @@ dependencies {{
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = data_dir / f"src/main/kotlin/{pkg_path}/data/di/{pascal_plural}RepositoryHiltModule.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/di/{pascal_plural}RepositoryHiltModule.kt")
+        print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/di/{pascal_plural}RepositoryHiltModule.kt")
 
     if dedicated_detail:
         # Pattern 2 Dedicated Detail Infrastructure
@@ -1426,7 +1481,7 @@ dependencies {{
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = data_dir / f"src/main/kotlin/{pkg_path}/data/remote/Network{pascal}Detail.kt"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/remote/Network{pascal}Detail.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/remote/Network{pascal}Detail.kt")
 
         det_entity_tmpl = repo_root / "core-database-item-dao/assets/DetailEntityTemplate.md"
         if det_entity_tmpl.exists():
@@ -1434,7 +1489,7 @@ dependencies {{
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = data_dir / f"src/main/kotlin/{pkg_path}/data/local/{pascal}DetailEntity.kt"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}DetailEntity.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}DetailEntity.kt")
 
         det_dao_tmpl = repo_root / "core-database-item-dao/assets/FooDetailEntityDaoTemplate.md"
         if not det_dao_tmpl.exists():
@@ -1446,7 +1501,7 @@ dependencies {{
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = data_dir / f"src/main/kotlin/{pkg_path}/data/local/{pascal}DetailEntityDao.kt"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}DetailEntityDao.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}DetailEntityDao.kt")
 
         det_mapper_tmpl = repo_root / "data-repository/assets/FooDetailMapperTemplate.md"
         if det_mapper_tmpl.exists():
@@ -1454,17 +1509,17 @@ dependencies {{
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = data_dir / f"src/main/kotlin/{pkg_path}/data/mapper/{pascal}DetailMapper.kt"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/mapper/{pascal}DetailMapper.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/mapper/{pascal}DetailMapper.kt")
 
         detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
         if detail_repo_tmpl.exists():
             blocks = extract_all_code_blocks(detail_repo_tmpl.read_text(encoding="utf-8"))
             if len(blocks) > 1:
-                part2_code = re.sub(r"// =+.*", "", blocks[1], flags=re.DOTALL).strip()
+                part2_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[1]).strip()
                 subbed_impl = substitute_template(part2_code, pascal, snake, kebab, package)
                 dest = data_dir / f"src/main/kotlin/{pkg_path}/data/repository/{pascal}DetailRepositoryImpl.kt"
                 write_file(dest, subbed_impl)
-                print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/{pascal}DetailRepositoryImpl.kt")
+                print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/{pascal}DetailRepositoryImpl.kt")
 
         det_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md"
         if det_hilt_tmpl.exists():
@@ -1472,7 +1527,7 @@ dependencies {{
             subbed = substitute_template(code, pascal, snake, kebab, package)
             dest = data_dir / f"src/main/kotlin/{pkg_path}/data/di/{pascal}DetailHiltModule.kt"
             write_file(dest, subbed)
-            print(f"  [OK] Generated feature-{kebab}-data/src/main/kotlin/{pkg_path}/data/di/{pascal}DetailHiltModule.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/di/{pascal}DetailHiltModule.kt")
 
     print("  [OK] Stage 3 Feature-Data scaffolding completed.\n")
 
@@ -1480,13 +1535,14 @@ dependencies {{
     # Stage 4: Feature Module (:feature:*) - Presentation / Compose UI
     # =========================================================================
     print(f"[STAGE 4] Scaffolding Feature UI Module (:feature:{kebab})...")
-    ui_dir = output_dir / f"feature-{kebab}"
+    ui_dir = output_dir / "feature" / f"{kebab}"
 
     ui_gradle = f"""plugins {{
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
 }}
 
 android {{
@@ -1509,13 +1565,15 @@ dependencies {{
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.coil.compose)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }}
 """
     write_file(ui_dir / "build.gradle.kts", ui_gradle)
-    print(f"  [OK] Generated feature-{kebab}/build.gradle.kts")
+    print(f"  [OK] Generated feature/{kebab}/build.gradle.kts")
 
     # UI State
     state_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md"
@@ -1531,7 +1589,7 @@ import {package}.api.model.{pascal}Item
         subbed = substitute_template(state_code, pascal, snake, kebab, package)
         dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")
+        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")
 
     # ViewModel
     vm_tmpl = repo_root / "ui-viewmodel/assets/FooListViewModelTemplate.md"
@@ -1540,7 +1598,7 @@ import {package}.api.model.{pascal}Item
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt")
+        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt")
 
     # Screen
     screen_tmpl = repo_root / "ui-screen/assets/FooListScreenTemplate.md"
@@ -1549,7 +1607,7 @@ import {package}.api.model.{pascal}Item
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt")
+        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt")
 
     # Detail UI (Pattern 2 vs Pattern 1)
     if dedicated_detail:
@@ -1564,14 +1622,14 @@ import {package}.api.model.{pascal}Item
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt")
+        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt")
 
     if det_screen_tmpl.exists():
         code = extract_code_block(det_screen_tmpl.read_text(encoding="utf-8"))
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature-{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt")
+        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt")
 
     print("  [OK] Stage 4 Feature UI scaffolding completed.\n")
 
