@@ -69,6 +69,11 @@ def parse_args():
         default=False,
         help="Scaffold only the foundational :core/* modules without feature triad modules.",
     )
+    parser.add_argument(
+        "--agp",
+        default=None,
+        help="Target Android Gradle Plugin version (e.g. 8.7.3, 9.4.1). Defaults to auto-detect from gradle/libs.versions.toml, or 8.7.3 if not found.",
+    )
     args = parser.parse_args()
     if not args.core_only:
         if not args.name or not args.package:
@@ -440,7 +445,62 @@ def write_file(path: Path, content: str):
     path.write_text(content, encoding="utf-8")
 
 
-def scaffold_core(repo_root: Path, output_dir: Path):
+def detect_agp_version(output_dir: Path, cli_agp: str | None = None) -> tuple[str, bool]:
+    """
+    Detect AGP version from CLI flag or existing gradle/libs.versions.toml.
+    Returns (version_string, is_agp_9_plus).
+    """
+    if cli_agp:
+        version = cli_agp.strip()
+        match = re.match(r"^(\d+)", version)
+        is_agp_9 = int(match.group(1)) >= 9 if match else False
+        return version, is_agp_9
+
+    target_toml = output_dir / "gradle/libs.versions.toml"
+    if target_toml.exists():
+        content = target_toml.read_text(encoding="utf-8")
+        match = re.search(
+            r"""(?:agp|androidGradlePlugin|android-gradle-plugin)\s*=\s*["']([^"']+)["']""",
+            content,
+            re.IGNORECASE,
+        )
+        if match:
+            version = match.group(1).strip()
+            v_match = re.match(r"^(\d+)", version)
+            is_agp_9 = int(v_match.group(1)) >= 9 if v_match else False
+            return version, is_agp_9
+
+    return "8.7.3", False
+
+
+def get_android_library_plugins(
+    is_agp_9_plus: bool,
+    use_compose: bool = False,
+    use_ksp: bool = False,
+    use_serialization: bool = False,
+    use_hilt: bool = False,
+) -> str:
+    """
+    Build plugins block for Android library modules.
+    In AGP 9.x+, native Kotlin Android support is built-in, so alias(libs.plugins.kotlin.android)
+    must NOT be applied to prevent extension name collisions.
+    In library submodules under AGP 9.x+, Hilt is compiled via KSP without requiring the Gradle plugin.
+    """
+    plugins = ["    alias(libs.plugins.android.library)"]
+    if not is_agp_9_plus:
+        plugins.append("    alias(libs.plugins.kotlin.android)")
+    if use_compose:
+        plugins.append("    alias(libs.plugins.compose)")
+    if use_serialization:
+        plugins.append("    alias(libs.plugins.kotlin.serialization)")
+    if use_ksp:
+        plugins.append("    alias(libs.plugins.ksp)")
+    if use_hilt and not is_agp_9_plus:
+        plugins.append("    alias(libs.plugins.hilt)")
+    return "plugins {\n" + "\n".join(plugins) + "\n}"
+
+
+def scaffold_core(repo_root: Path, output_dir: Path, is_agp_9_plus: bool = False):
     """Scaffold foundational :core/* modules into the project root."""
     core_base = output_dir / "core"
 
@@ -531,30 +591,27 @@ interface DomainModel
 
     # 3. :core:designsystem
     ds_dir = core_base / "designsystem"
-    ds_gradle = """plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.compose)
-}
+    ds_plugins = get_android_library_plugins(is_agp_9_plus=is_agp_9_plus, use_compose=True)
+    ds_gradle = f"""{ds_plugins}
 
-android {
+android {{
     namespace = "com.example.core.designsystem"
     compileSdk = 35
 
-    defaultConfig {
+    defaultConfig {{
         minSdk = 24
-    }
+    }}
 
-    buildFeatures {
+    buildFeatures {{
         compose = true
-    }
-}
+    }}
+}}
 
-dependencies {
+dependencies {{
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
-}
+}}
 """
     write_file(ds_dir / "build.gradle.kts", ds_gradle)
     print("  [OK] Generated core/designsystem/build.gradle.kts")
@@ -587,31 +644,28 @@ fun AppTheme(
 
     # 4. :core:ui
     ui_dir = core_base / "ui"
-    ui_gradle = """plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.compose)
-}
+    ui_plugins = get_android_library_plugins(is_agp_9_plus=is_agp_9_plus, use_compose=True)
+    ui_gradle = f"""{ui_plugins}
 
-android {
+android {{
     namespace = "com.example.core.ui"
     compileSdk = 35
 
-    defaultConfig {
+    defaultConfig {{
         minSdk = 24
-    }
+    }}
 
-    buildFeatures {
+    buildFeatures {{
         compose = true
-    }
-}
+    }}
+}}
 
-dependencies {
+dependencies {{
     implementation(projects.core.designsystem)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
-}
+}}
 """
     write_file(ui_dir / "build.gradle.kts", ui_gradle)
     print("  [OK] Generated core/ui/build.gradle.kts")
@@ -633,24 +687,24 @@ dependencies {
 
     # 5. :core:network
     net_dir = core_base / "network"
-    net_gradle = """plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-}
+    net_plugins = get_android_library_plugins(
+        is_agp_9_plus=is_agp_9_plus,
+        use_serialization=True,
+        use_ksp=True,
+        use_hilt=True,
+    )
+    net_gradle = f"""{net_plugins}
 
-android {
+android {{
     namespace = "com.example.core.network"
     compileSdk = 35
 
-    defaultConfig {
+    defaultConfig {{
         minSdk = 24
-    }
-}
+    }}
+}}
 
-dependencies {
+dependencies {{
     implementation(projects.core.model)
     implementation(projects.core.utils)
     implementation(libs.kotlinx.coroutines.core)
@@ -659,7 +713,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-}
+}}
 """
     write_file(net_dir / "build.gradle.kts", net_gradle)
     print("  [OK] Generated core/network/build.gradle.kts")
@@ -771,23 +825,23 @@ import javax.inject.Singleton
 
     # 6. :core:database
     db_dir = core_base / "database"
-    db_gradle = """plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-}
+    db_plugins = get_android_library_plugins(
+        is_agp_9_plus=is_agp_9_plus,
+        use_ksp=True,
+        use_hilt=True,
+    )
+    db_gradle = f"""{db_plugins}
 
-android {
+android {{
     namespace = "com.example.core.database"
     compileSdk = 35
 
-    defaultConfig {
+    defaultConfig {{
         minSdk = 24
-    }
-}
+    }}
+}}
 
-dependencies {
+dependencies {{
     implementation(projects.core.model)
     implementation(projects.core.utils)
     implementation(libs.kotlinx.datetime)
@@ -796,7 +850,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-}
+}}
 """
     write_file(db_dir / "build.gradle.kts", db_gradle)
     print("  [OK] Generated core/database/build.gradle.kts")
@@ -901,23 +955,23 @@ object DatabaseHiltModule {
 
     # 7. :core:outbox-dispatcher
     outbox_dir = core_base / "outbox-dispatcher"
-    outbox_gradle = """plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-}
+    outbox_plugins = get_android_library_plugins(
+        is_agp_9_plus=is_agp_9_plus,
+        use_ksp=True,
+        use_hilt=True,
+    )
+    outbox_gradle = f"""{outbox_plugins}
 
-android {
+android {{
     namespace = "com.example.core.outbox"
     compileSdk = 35
 
-    defaultConfig {
+    defaultConfig {{
         minSdk = 24
-    }
-}
+    }}
+}}
 
-dependencies {
+dependencies {{
     implementation(projects.core.database)
     implementation(projects.core.network)
     implementation(libs.androidx.work.runtime.ktx)
@@ -925,7 +979,7 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
-}
+}}
 """
     write_file(outbox_dir / "build.gradle.kts", outbox_gradle)
     print("  [OK] Generated core/outbox-dispatcher/build.gradle.kts")
@@ -977,11 +1031,13 @@ class SyncWorker @AssistedInject constructor(
     print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/SyncWorker.kt")
 
 
-VERSION_CATALOG_CONTENT = """[versions]
-agp = "8.7.3"
+def get_version_catalog_content(agp_version: str = "8.7.3", is_agp_9_plus: bool = False) -> str:
+    hilt_ver = "2.59.2" if is_agp_9_plus else "2.51.1"
+    return f"""[versions]
+agp = "{agp_version}"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.28"
-hilt = "2.51.1"
+hilt = "{hilt_ver}"
 coroutines = "1.9.0"
 datetime = "0.6.1"
 serialization = "1.7.3"
@@ -1002,69 +1058,77 @@ appcompat = "1.7.0"
 material = "1.12.0"
 
 [libraries]
-androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
-androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
-androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
-androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+androidx-core-ktx = {{ group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }}
+junit = {{ group = "junit", name = "junit", version.ref = "junit" }}
+androidx-junit = {{ group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }}
+androidx-espresso-core = {{ group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }}
+androidx-appcompat = {{ group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }}
+material = {{ group = "com.google.android.material", name = "material", version.ref = "material" }}
 
 # Kotlin & Coroutines
-kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
-kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
-kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
-javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
+kotlinx-coroutines-core = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }}
+kotlinx-datetime = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }}
+kotlinx-serialization-json = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }}
+javax-inject = {{ group = "javax.inject", name = "javax.inject", version = "1" }}
 
 # Compose & UI
-androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
-androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
-androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
-androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
-androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
-coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+androidx-compose-bom = {{ group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }}
+androidx-compose-material3 = {{ group = "androidx.compose.material3", name = "material3" }}
+androidx-compose-ui = {{ group = "androidx.compose.ui", name = "ui" }}
+androidx-compose-ui-tooling-preview = {{ group = "androidx.compose.ui", name = "ui-tooling-preview" }}
+androidx-lifecycle-viewmodel-compose = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }}
+androidx-hilt-navigation-compose = {{ group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }}
+coil-compose = {{ group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }}
 
 # Network
-okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
-retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+okhttp = {{ group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }}
+retrofit = {{ group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }}
 
 # Database & Storage
-androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
-androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
-androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-room-runtime = {{ group = "androidx.room", name = "room-runtime", version.ref = "room" }}
+androidx-room-ktx = {{ group = "androidx.room", name = "room-ktx", version.ref = "room" }}
+androidx-room-compiler = {{ group = "androidx.room", name = "room-compiler", version.ref = "room" }}
 
 # WorkManager & Outbox
-androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
-androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }
-androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }
+androidx-work-runtime-ktx = {{ group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }}
+androidx-hilt-work = {{ group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }}
+androidx-hilt-compiler = {{ group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }}
 
 # Hilt DI
-hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+hilt-android = {{ group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }}
+hilt-compiler = {{ group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }}
 
 [plugins]
-android-application = { id = "com.android.application", version.ref = "agp" }
-android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+android-application = {{ id = "com.android.application", version.ref = "agp" }}
+android-library = {{ id = "com.android.library", version.ref = "agp" }}
+kotlin-android = {{ id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }}
+kotlin-jvm = {{ id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }}
+kotlin-serialization = {{ id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }}
+compose = {{ id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }}
+hilt = {{ id = "com.google.dagger.hilt.android", version.ref = "hilt" }}
+ksp = {{ id = "com.google.devtools.ksp", version.ref = "ksp" }}
 """
 
-ROOT_BUILD_GRADLE_CONTENT = """// Top-level build file where you can add configuration options common to all sub-projects/modules.
-plugins {
-    alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.kotlin.android) apply false
-    alias(libs.plugins.kotlin.jvm) apply false
-    alias(libs.plugins.kotlin.serialization) apply false
-    alias(libs.plugins.compose) apply false
-    alias(libs.plugins.hilt) apply false
-    alias(libs.plugins.ksp) apply false
-}
-"""
+
+def get_root_build_gradle_content(is_agp_9_plus: bool = False) -> str:
+    plugins = [
+        "    alias(libs.plugins.android.application) apply false",
+        "    alias(libs.plugins.android.library) apply false",
+    ]
+    if not is_agp_9_plus:
+        plugins.append("    alias(libs.plugins.kotlin.android) apply false")
+    plugins.extend([
+        "    alias(libs.plugins.kotlin.jvm) apply false",
+        "    alias(libs.plugins.kotlin.serialization) apply false",
+        "    alias(libs.plugins.compose) apply false",
+        "    alias(libs.plugins.hilt) apply false",
+        "    alias(libs.plugins.ksp) apply false",
+    ])
+    return "// Top-level build file where you can add configuration options common to all sub-projects/modules.\nplugins {\n" + "\n".join(plugins) + "\n}\n"
+
+
+VERSION_CATALOG_CONTENT = get_version_catalog_content("8.7.3", False)
+ROOT_BUILD_GRADLE_CONTENT = get_root_build_gradle_content(False)
 
 
 def generate_gradle_sync_artifacts(
@@ -1074,26 +1138,30 @@ def generate_gradle_sync_artifacts(
     kebab: str,
     should_scaffold_core: bool,
     core_only: bool = False,
+    agp_version: str = "8.7.3",
+    is_agp_9_plus: bool = False,
 ):
     sync_dir = output_dir / "gradle-sync"
 
     # 1. Version Catalog (gradle/libs.versions.toml)
-    write_file(sync_dir / "libs.versions.toml", VERSION_CATALOG_CONTENT)
-    write_file(sync_dir / "libs_versions_toml_snippet.txt", VERSION_CATALOG_CONTENT)
+    catalog_content = get_version_catalog_content(agp_version=agp_version, is_agp_9_plus=is_agp_9_plus)
+    write_file(sync_dir / "libs.versions.toml", catalog_content)
+    write_file(sync_dir / "libs_versions_toml_snippet.txt", catalog_content)
     print("  [OK] Generated gradle-sync/libs.versions.toml")
 
     target_toml = output_dir / "gradle/libs.versions.toml"
     if not target_toml.exists():
-        write_file(target_toml, VERSION_CATALOG_CONTENT)
+        write_file(target_toml, catalog_content)
         print("  [OK] Generated gradle/libs.versions.toml")
 
     # 2. Root build.gradle.kts with plugin classpath declarations
-    write_file(sync_dir / "root_build_gradle_snippet.txt", ROOT_BUILD_GRADLE_CONTENT)
+    root_build_content = get_root_build_gradle_content(is_agp_9_plus=is_agp_9_plus)
+    write_file(sync_dir / "root_build_gradle_snippet.txt", root_build_content)
     print("  [OK] Generated gradle-sync/root_build_gradle_snippet.txt")
 
     target_root_build = output_dir / "build.gradle.kts"
     if not target_root_build.exists() and (should_scaffold_core or core_only):
-        write_file(target_root_build, ROOT_BUILD_GRADLE_CONTENT)
+        write_file(target_root_build, root_build_content)
         print("  [OK] Generated root build.gradle.kts")
 
     # 3. settings.gradle.kts with TYPESAFE_PROJECT_ACCESSORS
@@ -1171,10 +1239,15 @@ def generate_gradle_sync_artifacts(
         "3. Ensure `gradle/libs.versions.toml` defines all required plugins and dependencies.",
         "4. In Android Studio: Click **File > Sync Project with Gradle Files** (or run `./gradlew --refresh-dependencies`).",
         "",
-        "### Sequential Bottom-Up Compilation:",
-        "Execute compilation in bottom-up DAG order to guarantee all dependencies resolve cleanly:",
-        "",
     ]
+    if is_agp_9_plus:
+        verif_lines.extend([
+            "### AGP 9.x+ Compatibility Notes:",
+            "- **Built-in Kotlin Support**: In AGP 9.x+, Android modules (`com.android.library` / `com.android.application`) have native Kotlin support. Do NOT apply `alias(libs.plugins.kotlin.android)` in Android library submodules to prevent extension name collisions. Pure Kotlin JVM modules (`:core:utils`, `:core:model`, `:feature:*-api`) continue applying `alias(libs.plugins.kotlin.jvm)`.",
+            "- **Hilt KSP-First Compilation**: Library submodules process Hilt annotations via `ksp(libs.hilt.compiler)` and `implementation(libs.hilt.android)` without applying `alias(libs.plugins.hilt)`.",
+            "- **Legacy Variant API**: If any third-party Gradle plugin requires the removed `com.android.build.gradle.BaseExtension`, configure `android.enableLegacyVariantApi=true` in `gradle.properties`.",
+            "",
+        ])
     step_num = 1
     if should_scaffold_core or core_only:
         verif_lines.append(f"{step_num}. Compile Core Foundation Modules:")
@@ -1215,6 +1288,7 @@ def main():
     output_dir = Path(args.output).resolve()
     pascal_plural = f"{pascal}s" if not pascal.endswith("s") else pascal
     dedicated_detail = args.dedicated_detail
+    agp_version, is_agp_9_plus = detect_agp_version(output_dir, args.agp)
     pattern_label = (
         "Core Infrastructure Platform Bootstrap"
         if core_only
@@ -1235,6 +1309,7 @@ def main():
     if not core_only:
         print(f"Package: {package}")
     print(f"Pattern: {pattern_label}")
+    print(f"AGP:     {agp_version} (AGP 9+ mode: {is_agp_9_plus})")
     print(f"Output:  {output_dir}")
     print("=" * 70 + "\n")
 
@@ -1257,7 +1332,7 @@ def main():
 
     if should_scaffold_core:
         print("[STAGE 1] Scaffolding Core Infrastructure Modules (:core:*)...")
-        scaffold_core(repo_root, output_dir)
+        scaffold_core(repo_root, output_dir, is_agp_9_plus=is_agp_9_plus)
         print("  [OK] Stage 1 Core scaffolding completed.\n")
     else:
         print("[STAGE 1] Verifying Existing Core Infrastructure Dependencies (:core:*)...")
@@ -1292,6 +1367,8 @@ def main():
             kebab="core",
             should_scaffold_core=True,
             core_only=True,
+            agp_version=agp_version,
+            is_agp_9_plus=is_agp_9_plus,
         )
         print("=" * 70)
         print("Core platform scaffolding completed successfully.")
@@ -1399,13 +1476,13 @@ dependencies {
     data_dir = output_dir / "feature" / f"{kebab}-data"
     api_accessor = to_camel_accessor(kebab, "api")
 
-    data_gradle = f"""plugins {{
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-}}
+    data_plugins = get_android_library_plugins(
+        is_agp_9_plus=is_agp_9_plus,
+        use_serialization=True,
+        use_ksp=True,
+        use_hilt=True,
+    )
+    data_gradle = f"""{data_plugins}
 
 android {{
     namespace = "{package}.data"
@@ -1537,13 +1614,13 @@ dependencies {{
     print(f"[STAGE 4] Scaffolding Feature UI Module (:feature:{kebab})...")
     ui_dir = output_dir / "feature" / f"{kebab}"
 
-    ui_gradle = f"""plugins {{
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.compose)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.ksp)
-}}
+    ui_plugins = get_android_library_plugins(
+        is_agp_9_plus=is_agp_9_plus,
+        use_compose=True,
+        use_ksp=True,
+        use_hilt=True,
+    )
+    ui_gradle = f"""{ui_plugins}
 
 android {{
     namespace = "{package}"
@@ -1705,6 +1782,8 @@ dependencies {{
         kebab=kebab,
         should_scaffold_core=should_scaffold_core,
         core_only=False,
+        agp_version=agp_version,
+        is_agp_9_plus=is_agp_9_plus,
     )
     print("  [OK] Stage 6 Gradle Sync & verification configuration completed.\n")
 

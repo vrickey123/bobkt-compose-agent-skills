@@ -249,3 +249,32 @@ compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ```
+
+### 4. AGP 8 vs. AGP 9.x+ Plugin Architecture Guidelines
+
+When targeting Android Gradle Plugin 9.x+ (e.g. AGP 9.0+, Gradle 9.6+), several architectural changes in the build toolchain must be observed:
+
+#### Built-in Kotlin Android Support (No `kotlin.android` in Android Modules)
+- **AGP 9.x+**: Native Kotlin support is built directly into `com.android.application` and `com.android.library`. Applying `alias(libs.plugins.kotlin.android)` causes a Gradle configuration collision:
+  ```
+  Failed to apply plugin 'org.jetbrains.kotlin.android'.
+  > Cannot add extension with name 'kotlin', as there is an extension already registered with that name
+  ```
+  **Remedy**: In AGP 9.x+, omit `alias(libs.plugins.kotlin.android)` from all Android library and application modules. Pure Kotlin JVM modules (`:core:utils`, `:core:model`, `:feature:*-api`) continue applying `alias(libs.plugins.kotlin.jvm)`.
+- **AGP 8.x**: Android library modules must continue applying both `alias(libs.plugins.android.library)` and `alias(libs.plugins.kotlin.android)`.
+
+#### Dagger Hilt & Variant API (`BaseExtension` Removal)
+- **AGP 9.x+**: AGP 9 removed the legacy `com.android.build.gradle.BaseExtension` in favor of the new Android Gradle Plugin Variant API. Dagger Hilt Gradle Plugin versions prior to 2.59.2 fail with `Android BaseExtension not found`.
+  **Remedy**:
+  1. Use Dagger Hilt `2.59.2+` in `gradle/libs.versions.toml`.
+  2. In library submodules (`:core:*`, `:feature:*-data`, `:feature:*`), process Hilt dependencies via KSP (`implementation(libs.hilt.android)` + `ksp(libs.hilt.compiler)`). Library submodules do not require `alias(libs.plugins.hilt)` to be applied.
+  3. If legacy third-party Gradle plugins still depend on `BaseExtension`, set `android.enableLegacyVariantApi=true` in `gradle.properties`.
+
+#### Summary Matrix
+
+| Plugin / Module Scope | AGP 8.x | AGP 9.x+ |
+| :--- | :--- | :--- |
+| Android Libraries (`:core:ui`, `:feature:*`, etc.) | `android.library` + `kotlin.android` | `android.library` only (omits `kotlin.android`) |
+| Pure Kotlin Modules (`:core:model`, `:feature:*-api`) | `kotlin.jvm` | `kotlin.jvm` |
+| Hilt in Submodules | `ksp` (+ optional `hilt`) | `ksp(libs.hilt.compiler)` only (omits `hilt` plugin) |
+| Root `build.gradle.kts` | `kotlin.android apply false` declared | `kotlin.android apply false` optional / omitted |
