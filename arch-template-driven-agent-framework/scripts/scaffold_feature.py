@@ -1848,6 +1848,12 @@ fun NavGraphBuilder.{kebab}NavGraph(
 """
     write_file(app_integration_dir / f"{pascal}NavGraph.kt", nav_graph)
 
+    main_activity_tmpl = repo_root / "arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md"
+    if main_activity_tmpl.exists():
+        activity_code = extract_code_block(main_activity_tmpl.read_text(encoding="utf-8"))
+        write_file(app_integration_dir / "MainActivity.kt", activity_code)
+        print("  [OK] Generated app-integration/MainActivity.kt")
+
     app_deps = f"""// Add to app/build.gradle.kts dependencies block:
 dependencies {{
     implementation(projects.feature.{ui_accessor})

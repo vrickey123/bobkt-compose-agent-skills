@@ -304,6 +304,7 @@ agent.
     - [`AppNavComposableTemplate_Navigation2.md`](app-navigation/assets/AppNavComposableTemplate_Navigation2.md)
     - [`AppNavComposableTemplate_Scaffold.md`](app-navigation/assets/AppNavComposableTemplate_Scaffold.md)
     - [`AndroidEntryPointTemplate_MainActivity.md`](arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md)
+    - [`AppAndroidEntryPointTemplate_MainActivity.md`](arch-hilt-dependency-injection/assets/AppAndroidEntryPointTemplate_MainActivity.md)
 - `arch-template-driven-agent-framework`
   - Agent Prompts & Configs
     - [`FeatureScaffoldingPromptTemplate.md`](arch-template-driven-agent-framework/assets/FeatureScaffoldingPromptTemplate.md)
