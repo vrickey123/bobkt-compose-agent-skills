@@ -79,7 +79,8 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 #### Stage 5: App Module (`:app`) Integration
 | Target File | Description |
 |:---|:---|
-| `app/src/main/kotlin/.../navigation/{{$featureNamePascal}}NavGraph.kt` | Navigation 3 / Jetpack Compose route registration in `AppNavHost` |
+| `app/src/main/kotlin/.../navigation/{{$featureNamePascal}}NavGraph.kt` | Feature navigation graph extension function |
+| `app/src/main/kotlin/.../navigation/AppNavHost.kt` | Root AppNavHost registering nested feature NavGraph following `app-navigation/assets/NavHostNestedNavGraphTemplate.md` |
 
 #### Stage 6: Project Gradle Sync & Build Configuration
 | Target File | Description |
@@ -87,7 +88,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | `settings.gradle.kts` | Enable `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` and include `:feature:{{$featureNameKebab}}-api`, `:feature:{{$featureNameKebab}}-data`, `:feature:{{$featureNameKebab}}` (and `:core:*` modules in greenfield) |
 | `build.gradle.kts` (root) | Root plugin classpath declarations with `apply false` for subprojects (eliminates unresolved plugin DSL errors) |
 | `gradle/libs.versions.toml` | Version Catalog defining all library versions, dependencies, and plugins matching generated code |
-| `gradle-sync/verification_plan.md` | Verification checklist and bottom-up compilation execution sequence |
+| `gradle-sync/verification_plan.md` | Verification checklist (including Rule 8 AppNavHost NavGraph registration) and bottom-up compilation execution sequence |
 
 ### Inputs / Variables:
 - `featureNamePascal`: "{{$featureNamePascal}}" (e.g. `Article`)

@@ -125,6 +125,7 @@ Google Navigation 3 (`androidx.navigation3`) introduces a decoupled, observable 
 | **Nested Scaffolds in Screens** | Introduces duplicate insets, conflicting padding, and overlapping bars. | Keep a single root `Scaffold` in `AppNav` and pass `contentPadding`. |
 | **Fetching Arguments Inside Children** | Tightly couples child composables to navigation backstack. | Extract arguments in ViewModel via `SavedStateHandle` or at `*Route` boundary. |
 | **Tight Cross-Feature Graph Coupling** | `:feature:foo-list` importing `:feature:foo-detail` breaks Clean Architecture modularity. | Use Hilt multibinding `EntryProviderInstaller` with decoupled `Navigator`. |
+| **Orphan Feature UI Modules** | Omitting a feature UI module's NavGraph entry from `AppNavHost` makes its screens unreachable. | Register every feature UI module as a nested NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`. |
 
 ## Implementation Patterns & Templates
 - [AppNavComposableTemplate_Navigation2.md](../assets/AppNavComposableTemplate_Navigation2.md)

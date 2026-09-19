@@ -1372,6 +1372,10 @@ def generate_gradle_sync_artifacts(
         verif_lines.append(f"{step_num}. Compile Feature UI (ViewModels, Compose Screens, Routes):")
         verif_lines.append(f"   ./gradlew :feature:{kebab}:compileDebugKotlin\n")
         step_num += 1
+        verif_lines.append(f"{step_num}. Verify Feature NavGraph Entry in AppNavHost:")
+        verif_lines.append(f"   - Ensure :feature:{kebab} has a corresponding NavGraph entry registered in `AppNavHost` following `app-navigation/assets/NavHostNestedNavGraphTemplate.md`.")
+        verif_lines.append(f"   - Verify that `app-integration/{pascal}NavGraph.kt` or nested `navigation<{pascal}Graph>` is wired into the root `AppNavHost` navigation graph.\n")
+        step_num += 1
         verif_lines.append(f"{step_num}. Assemble Application Binary:")
         verif_lines.append("   ./gradlew :app:assembleDebug\n")
 
@@ -1861,7 +1865,47 @@ dependencies {{
 }}
 """
     write_file(app_integration_dir / "app_build_dependencies.txt", app_deps)
+
+    app_nav_host = f"""package com.example.app.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import {package}.ui.{pascal}ListRoute
+import {package}.ui.{pascal}DetailRoute
+import kotlinx.serialization.Serializable
+
+@Serializable data object {pascal}Graph
+@Serializable data object {pascal}List
+@Serializable data class {pascal}Detail(val itemId: String)
+
+/**
+ * Root AppNavHost with nested feature NavGraph registration
+ * following app-navigation/assets/NavHostNestedNavGraphTemplate.md.
+ */
+@Composable
+fun AppNavHost(controller: NavHostController) {{
+    NavHost(controller, startDestination = {pascal}Graph) {{
+        navigation<{pascal}Graph>(startDestination = {pascal}List) {{
+            composable<{pascal}List> {{
+                {pascal}ListRoute(
+                    onItemClick = {{ itemId -> controller.navigate({pascal}Detail(itemId)) }}
+                )
+            }}
+            composable<{pascal}Detail> {{
+                {pascal}DetailRoute(
+                    onBackClick = {{ controller.popBackStack() }}
+                )
+            }}
+        }}
+    }}
+}}
+"""
+    write_file(app_integration_dir / "AppNavHost.kt", app_nav_host)
     print(f"  [OK] Generated app-integration/{pascal}NavGraph.kt")
+    print("  [OK] Generated app-integration/AppNavHost.kt (NavHostNestedNavGraphTemplate)")
     print("  [OK] Generated app-integration/app_build_dependencies.txt")
     print("  [OK] Stage 5 App integration completed.\n")
 

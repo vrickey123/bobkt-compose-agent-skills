@@ -49,7 +49,7 @@ To guarantee that generated code compiles cleanly without unresolved symbol erro
 2. **Stage 2: Feature-API Module (`:feature:*-api`)**: Pure Kotlin domain entities (`Item`, `Counters`, `Actions`), repository interfaces, and use cases. Strictly zero Android SDK imports (`android.*`, Compose, Room).
 3. **Stage 3: Feature-Data Module (`:feature:*-data`)**: Room entities, mappers, repository implementations (`*RepositoryImpl`), and Hilt DI modules (`@Binds`).
 4. **Stage 4: Feature Module (`:feature:*`)**: UI State, ViewModels (`stateIn 5s`), stateless screens (zero internal `Scaffold`), and routes.
-5. **Stage 5: App Module (`:app`)**: Route registration in `AppNavHost`, root Hilt graph composition, and root `AppScaffold`.
+5. **Stage 5: App Module (`:app`)**: Route registration and nested feature NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`, root Hilt graph composition, and root `AppScaffold`.
 6. **Stage 6: Project Gradle Sync & Verification**: Module inclusion in `settings.gradle.kts` and incremental compilation check (`./gradlew assembleDebug`).
 
 ## Architectural Rules & Guardrails
@@ -60,10 +60,11 @@ To guarantee that generated code compiles cleanly without unresolved symbol erro
    - Zero `android.*` imports in `:feature:*-api` modules.
    - Atomic `@Transaction` outbox queueing in repository implementations.
    - Zero nested `Scaffold` composables in feature screens.
+   - Every new feature UI module has a NavGraph entry in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`.
 3. **Bottom-Up Compilation Invariant**: Scaffolding and compilation MUST proceed in bottom-up DAG order (Core $\rightarrow$ Feature-API $\rightarrow$ Feature-Data $\rightarrow$ Feature UI $\rightarrow$ App $\rightarrow$ Gradle Sync). Higher layers must never be generated before their low-level type dependencies exist.
 4. **Deterministic Identifier Mapping**: All identifier transformations MUST adhere to strict case mapping (`PascalCase`, `camelCase`, `kebab-case`, `snake_case`) without spelling or plurality drift.
 5. **Context Pruning & Anti-Rot Rule**: Agents MUST NOT load all 22 skills into a single prompt. Context MUST be fetched hierarchically according to the Token Sipping Protocol.
-6. **Quality Gate Requirement**: Generated feature code MUST pass the `ArchitectureVerifier` audit across all invariants before being presented to the user or staged in version control.
+6. **Quality Gate Requirement**: Generated feature code MUST pass the `ArchitectureVerifier` audit across all 8 invariants (including Rule 8 AppNavHost NavGraph registration) before being presented to the user or staged in version control.
 7. **Pattern 2 Dedicated Detail Enforcement**: Agents MUST default to Pattern 1 (Shared Item Model) for all general feature prompts. Pattern 2 dedicated detail templates MUST ONLY be selected when the prompt explicitly requests a `"dedicated 'detail' model"`.
 
 ## Anti-Patterns & Pitfalls
@@ -77,6 +78,7 @@ To guarantee that generated code compiles cleanly without unresolved symbol erro
 | **Nested Screen Scaffolds** | Placing an internal `Scaffold` in a feature screen duplicates bottom bars and breaks root state restoration. | Delegate top bars, bottom bars, and navigation to the root `AppNav` scaffold. |
 | **Domain Framework Pollution** | Allowing Room annotations or Android SDK classes into the domain module destroys domain purity and hampers JVM testing. | Restrict `:feature:*-api` to pure Kotlin standard library and Coroutines. |
 | **Bypassing Verification Gate** | Accepting generated code without automated invariant auditing allows subtle threading or lifecycle bugs to reach production. | Require `ArchitectureVerifier` PASS status before code acceptance. |
+| **Orphan Feature UI Modules** | Omitting a feature UI module's NavGraph entry from `AppNavHost` leaves screens unreachable. | Verify and register every feature UI module as a nested NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`. |
 
 ## Implementation Patterns & Templates
 

@@ -24,7 +24,7 @@ metadata:
 | Token Sipping Protocol | Context escalation ladder (L0 metadata $\rightarrow$ L1 template $\rightarrow$ L2 mermaid $\rightarrow$ L3 doc). |
 | Bottom-Up Scaffolding | 6-stage generation (Core $\rightarrow$ API $\rightarrow$ Data $\rightarrow$ UI $\rightarrow$ App $\rightarrow$ Gradle Sync). |
 | Foo Templates | Canonical parameterizable abstractions grounded in human-audited assets. |
-| Invariant Verification | Automated AST and script checks enforcing the 7 Return Zero architecture rules. |
+| Invariant Verification | Automated AST and script checks enforcing 8 Return Zero architecture rules. |
 | Pattern Routing Guardrail | Default to Pattern 1 (Shared Item); opt-in to Pattern 2 (Dedicated Detail) only on explicit prompt. |
 
 ## Core Rules & Guardrails
@@ -34,6 +34,7 @@ metadata:
 3. **Domain Purity**: All classes in `:feature:*-api` MUST contain zero Android SDK imports (`android.*`, Compose, Room).
 4. **Token Sipping Protocol**: Fetch context hierarchically (L0 Frontmatter $\rightarrow$ L1 Templates $\rightarrow$ L2 Diagrams $\rightarrow$ L3 Specs) to eliminate context rot.
 5. **Pattern 2 Opt-In Guardrail**: Default to Pattern 1 (Shared Item Model); activate Pattern 2 dedicated detail templates only when explicitly requested.
+6. **AppNavHost Registration**: Every new feature UI module MUST have a NavGraph entry in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`.
 
 ## Code Templates & Assets
 

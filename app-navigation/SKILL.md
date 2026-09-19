@@ -32,6 +32,7 @@ metadata:
 3. **Decoupled Backstack State**: In Navigation 3, backstacks are observable collections (`add()`, `removeLastOrNull()`).
 4. **Hilt Multibinding Isolation**: Features contribute routes via `@IntoSet EntryProviderInstaller` without cross-feature coupling.
 5. **SavedStateHandle Extraction**: ViewModels extract parameters via `savedStateHandle.toRoute<T>()` without coupling to NavHost.
+6. **Feature UI NavGraph Registration**: Every new feature UI module MUST have a corresponding nested NavGraph entry registered in `AppNavHost` following [`NavHostNestedNavGraphTemplate.md`](assets/NavHostNestedNavGraphTemplate.md).
 
 ## Code Templates & Assets
 - [AppNavComposableTemplate_Navigation3.md](assets/AppNavComposableTemplate_Navigation3.md): Root NavDisplay container with NavKey backstack.
