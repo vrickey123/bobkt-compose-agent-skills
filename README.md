@@ -265,6 +265,8 @@ agent.
     - [`NetworkObserverTemplate.md`](core-network/assets/NetworkObserverTemplate.md)
     - [`RetryInterceptorTemplate.md`](core-network/assets/RetryInterceptorTemplate.md)
     - [`AuthTokenInterceptorTemplate.md`](core-network/assets/AuthTokenInterceptorTemplate.md)
+    - [`AuthTokenManagerTemplate.md`](core-network/assets/AuthTokenManagerTemplate.md)
+    - [`TokenAuthenticatorTemplate.md`](core-network/assets/TokenAuthenticatorTemplate.md)
     - [`runNetworkCatchingTemplate.md`](core-network/assets/runNetworkCatchingTemplate.md)
     - [`NetworkHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
   - `:core:database`

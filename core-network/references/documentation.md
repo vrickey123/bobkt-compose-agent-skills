@@ -125,6 +125,8 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 
 ## Implementation Patterns & Templates
 - [AuthTokenInterceptorTemplate.md](../assets/AuthTokenInterceptorTemplate.md)
+- [AuthTokenManagerTemplate.md](../assets/AuthTokenManagerTemplate.md)
+- [TokenAuthenticatorTemplate.md](../assets/TokenAuthenticatorTemplate.md)
 - [RemoteDataSourceTemplate.md](../assets/RemoteDataSourceTemplate.md)
 - [NetworkDetailTemplate.md](../assets/NetworkDetailTemplate.md)
 - [RetryInterceptorTemplate.md](../assets/RetryInterceptorTemplate.md)

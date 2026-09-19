@@ -64,51 +64,16 @@ private interface RetrofitAppApi {
     ): NetworkOutboxActionResponse
 }
 
-@Serializable
-data class NetworkItem(
-    val id: String,
-    val authorId: String,
-    val createdAt: Instant,
-    val content: ItemContent,
-    val counters: Counters,
-    val myActions: MyActions,
-)
-
-@Serializable
-data class NetworkItemsPage(
-    val items: List<NetworkItem>,
-    val nextCursor: String?
-)
-
-@Serializable
-data class NetworkOutboxActionRequest(
-    val actionId: String,
-    val kind: ActionKind,
-    val payload: String? = null
-)
-
-@Serializable
-data class NetworkOutboxActionResponse(
-    val item: NetworkItem
-)
-
 /**
  * [Retrofit] backed implementation of the [RemoteDataSource].
  */
 @Singleton
-internal class RetrofitAppClient @Inject constructor(
+class RetrofitRemoteDataSource @Inject constructor(
+    retrofit: Retrofit,
     networkJson: Json,
-    okhttpCallFactory: Lazy<Call.Factory>,
 ) : RemoteDataSource {
 
-    private val networkApi = Retrofit.Builder()
-        .baseUrl(BuildConfig.BACKEND_URL)
-        .callFactory { okhttpCallFactory.get().newCall(it) }
-        .addConverterFactory(
-            networkJson.asConverterFactory("application/json".toMediaType()),
-        )
-        .build()
-        .create(RetrofitAppApi::class.java)
+    private val networkApi = retrofit.create(RetrofitAppApi::class.java)
 
     override suspend fun getItems(cursor: String?, limit: Int): NetworkItemsPage =
         networkApi.getItems(cursor = cursor, limit = limit)

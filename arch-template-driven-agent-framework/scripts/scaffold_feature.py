@@ -829,6 +829,14 @@ import com.example.core.utils.DomainException
         write_file(net_dir / "src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt", rnc_code)
         print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt")
 
+    auth_manager_tmpl = repo_root / "core-network/assets/AuthTokenManagerTemplate.md"
+    if auth_manager_tmpl.exists():
+        auth_mgr_code = extract_code_block(auth_manager_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.auth" not in auth_mgr_code:
+            auth_mgr_code = f"package com.example.core.network.auth\n\n{auth_mgr_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/auth/AuthTokenManager.kt", auth_mgr_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/auth/AuthTokenManager.kt")
+
     auth_interceptor_tmpl = repo_root / "core-network/assets/AuthTokenInterceptorTemplate.md"
     if auth_interceptor_tmpl.exists():
         auth_code = extract_code_block(auth_interceptor_tmpl.read_text(encoding="utf-8"))
@@ -836,6 +844,14 @@ import com.example.core.utils.DomainException
             auth_code = f"package com.example.core.network.interceptor\n\n{auth_code.strip()}\n"
         write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/AuthTokenInterceptor.kt", auth_code)
         print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/AuthTokenInterceptor.kt")
+
+    auth_authenticator_tmpl = repo_root / "core-network/assets/TokenAuthenticatorTemplate.md"
+    if auth_authenticator_tmpl.exists():
+        auth_auth_code = extract_code_block(auth_authenticator_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.interceptor" not in auth_auth_code:
+            auth_auth_code = f"package com.example.core.network.interceptor\n\n{auth_auth_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/TokenAuthenticator.kt", auth_auth_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/TokenAuthenticator.kt")
 
     retry_interceptor_tmpl = repo_root / "core-network/assets/RetryInterceptorTemplate.md"
     if retry_interceptor_tmpl.exists():

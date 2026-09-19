@@ -30,7 +30,7 @@ import androidx.room.withTransaction
 import com.example.core.database.dao.FooDetailEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
-import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.datasource.RetrofitRemoteDataSource
 import com.example.core.network.util.runNetworkCatching
 import com.example.core.outbox.OutboxDispatcher
 import com.example.feature.foo_detail.api.model.FooDetail
@@ -53,7 +53,7 @@ class FooDetailRepositoryImpl @Inject constructor(
     private val db: RoomDatabase,
     private val fooDetailEntityDao: FooDetailEntityDao,
     private val outboxDao: OutboxActionDao,
-    private val remote: RemoteDataSource,
+    private val remote: RetrofitRemoteDataSource,
     private val outboxDispatcher: OutboxDispatcher,
     private val dispatcher: CoroutineDispatcher,
     scope: CoroutineScope

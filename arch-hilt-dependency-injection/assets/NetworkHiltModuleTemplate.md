@@ -2,20 +2,26 @@
 package com.example.core.network.di
 
 import android.content.Context
+import com.example.core.network.auth.AuthTokenManager
+import com.example.core.network.auth.DefaultAuthTokenManager
+import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.datasource.RetrofitRemoteDataSource
 import com.example.core.network.interceptor.AuthTokenInterceptor
 import com.example.core.network.interceptor.RetryInterceptor
+import com.example.core.network.interceptor.TokenAuthenticator
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
 import okhttp3.Cache
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import javax.inject.Singleton
-
-private const val BASE = "https://api.example.com/"
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -23,14 +29,29 @@ object NetworkHiltModule {
 
     @Provides
     @Singleton
-    fun provideAuthTokenInterceptor(): AuthTokenInterceptor =
-        AuthTokenInterceptor { "" }
+    fun provideAuthTokenManager(): AuthTokenManager =
+        DefaultAuthTokenManager()
+
+    @Provides
+    @Singleton
+    fun provideAuthTokenInterceptor(
+        authTokenManager: AuthTokenManager,
+    ): AuthTokenInterceptor =
+        AuthTokenInterceptor { authTokenManager.getToken() }
+
+    @Provides
+    @Singleton
+    fun provideTokenAuthenticator(
+        authTokenManager: AuthTokenManager,
+    ): TokenAuthenticator =
+        TokenAuthenticator(authTokenManager)
 
     @Provides
     @Singleton
     fun provideOkHttpClient(
         @ApplicationContext context: Context,
         authTokenInterceptor: AuthTokenInterceptor,
+        tokenAuthenticator: TokenAuthenticator,
     ): OkHttpClient {
         val cacheDir = File(context.cacheDir, "https")
         val httpCache = Cache(cacheDir, maxSize = 50L * 1024 * 1024)
@@ -38,12 +59,35 @@ object NetworkHiltModule {
             .cache(httpCache)
             .addInterceptor(authTokenInterceptor)
             .addInterceptor(RetryInterceptor(maxAttempts = 3))
+            .authenticator(tokenAuthenticator)
             .build()
     }
 
     @Provides
     @Singleton
-    fun provideRetrofit(client: OkHttpClient): Retrofit =
-        Retrofit.Builder().baseUrl(BASE).client(client).build()
+    fun provideRetrofitRetrofitRemoteDataSource(
+        client: OkHttpClient,
+    ): RetrofitRemoteDataSource {
+        val networkJson = Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
+
+        val retrofit = Retrofit.Builder()
+            .baseUrl("https://api.example.com/")
+            .client(client)
+            .addConverterFactory(
+                networkJson.asConverterFactory("application/json".toMediaType()),
+            )
+            .build()
+        
+        return RetrofitRemoteDataSource(retrofit, networkJson)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRemoteDataSource(
+        impl: RetrofitRemoteDataSource,
+    ): RemoteDataSource = impl
 }
 ```

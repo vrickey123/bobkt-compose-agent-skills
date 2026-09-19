@@ -36,6 +36,8 @@ metadata:
 - [NetworkDetailTemplate.md](assets/NetworkDetailTemplate.md): Pattern 2 full-content detail wire model.
 - [RetryInterceptorTemplate.md](assets/RetryInterceptorTemplate.md): OkHttp retry interceptor with full jitter backoff.
 - [AuthTokenInterceptorTemplate.md](assets/AuthTokenInterceptorTemplate.md): OkHttp Bearer token authentication injector.
+- [AuthTokenManagerTemplate.md](assets/AuthTokenManagerTemplate.md): Token manager contract and default in-memory provider.
+- [TokenAuthenticatorTemplate.md](assets/TokenAuthenticatorTemplate.md): OkHttp 401 Unauthorized token refresh authenticator.
 - [runNetworkCatchingTemplate.md](assets/runNetworkCatchingTemplate.md): Safe network execution wrapper.
 - [NetworkObserverTemplate.md](assets/NetworkObserverTemplate.md): Reactive connectivity stream.
 
