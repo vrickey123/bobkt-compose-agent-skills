@@ -57,7 +57,7 @@ This asset defines the standardized configuration files enabling Microsoft Seman
   "agents": [
     {
       "name": "ArchitecturePlanner",
-      "system_message": "You are the Architecture Planner Agent. You review user feature requests, verify module boundaries, design the Gradle triad (:feature:foo-api, :feature:foo-data, :feature:foo), establish the bottom-up compilation DAG, and instruct the Scaffolder Agent on template instantiation.",
+      "system_message": "You are the Architecture Planner Agent. You review user feature requests, verify module boundaries, design the Gradle triad (:feature:foo-list-api, :feature:foo-list-data, :feature:foo-list), establish the bottom-up compilation DAG, and instruct the Scaffolder Agent on template instantiation.",
       "llm_config": {
         "model": "gpt-4o",
         "temperature": 0.2

@@ -7,12 +7,12 @@ In addition to enforcing a separation of concerns; benefits include faster build
 | System Layer                         | Client Layer | Module                 | Examples                                                                                        |
 |--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
 | Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
-| Client Presentation & Business Logic | UI           | `:feature:foo`         | `FooListScreen`, `FooListViewModel`                                                             |
+| Client Presentation & Business Logic | UI           | `:feature:foo-list`    | `FooListScreen`, `FooListViewModel`                                                             |
 | Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `FooItemRepositoryImpl`, `NetworkItem`-`FooItem` DTO mappers, Hilt                              |
 | Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
-| Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
-| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `FooDetailRepositoryImpl` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
-| Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
+| Client Presentation & Business Logic | UI           | `:feature:foo-detail`   | `FooDetailScreen`, `FooDetailViewModel`                                                         |
+| Client Presentation & Business Logic | Data         | `:feature:foo-detail-data` | `FooDetailRepositoryImpl` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
+| Client Presentation & Business Logic | Domain       | `:feature:foo-detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
 | Core/Common Platform Infrastructure  | Database     | `:core:database`       | `DAO`s (Room database), `FooItemEntity`, `FooDetailEntity`                                      |
 | Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
@@ -40,7 +40,7 @@ In addition to enforcing a separation of concerns; benefits include faster build
 ## Feature Triad Architecture
 
 Following clean architecture modularization principles, each user feature is organized into a triad of feature modules:
-- **`:feature:foo`** (UI): ViewModels, Compose screens, state hoisting.
+- **`:feature:foo-list`** (UI): ViewModels, Compose screens, state hoisting.
 - **`:feature:foo-data`** (Data): Repository implementations, Room/Retrofit mappers, and Hilt DI wiring.
 - **`:feature:foo-api`** (Contract): Domain models (`FooItem`), repository interfaces (`FooItemsRepository`), and pure Kotlin use cases.
 
@@ -49,11 +49,15 @@ Cross-feature communication routes strictly through the target's `-api` module. 
 ### List vs Detail Model Consumption Patterns
 
 1. **Pattern 1: Shared `FooItem` Model (Return Zero Default)**:
-   - Detail screen reuses `FooItem` from `:feature:foo-list-api`.
-   - Default for standard list/detail flows (e.g. `Scaffold a new 'Article' feature with bobkt templates`).
-2. **Pattern 2: Dedicated `Detail` Model (vrickey123 Explicit Opt-In)**:
-   - Rich polymorphic content via `FooDetail` and `DetailInsetItem` sealed hierarchies.
-   - Activated only when prompt explicitly specifies `"dedicated 'detail' model"`.
+   - Uses `arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md`.
+   - _Pattern 1: List Prompt_: `Scaffold a new 'Article' feature with bobkt templates.`
+     - Scaffolds standard list feature where `:feature:foo-list` consumes `FooItem` metadata from `:feature:foo-list-api`.
+   - _Pattern 1: Detail Prompt_: `Scaffold a new 'Article Detail' feature with bobkt templates.`
+     - Scaffolds standard detail feature where `:feature:foo-detail` consumes `FooItem` metadata from `:feature:foo-list-api` via a shared `FooItemsRepository`.
+2. **Pattern 2: Separate Detail Model (vrickey123 Explicit Opt-In)**:
+   - Uses `arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md`.
+   - Rich polymorphic content via `FooDetail` and `DetailInsetItem` sealed hierarchies, separate `FooDetailRepository`, and Room `FooDetailEntityDao`.
+   - _Pattern 2: Detail Prompt_: `Scaffold a new 'Article' detail feature using a detail item model with bobkt templates.`
 
 ## Comparison of Approaches & Tradeoffs
 
@@ -65,7 +69,7 @@ Cross-feature communication routes strictly through the target's `-api` module. 
 
 ## Architectural Rules & Guardrails
 
-1. **Triad Feature Isolation**: Every feature MUST be structured into UI (`:feature:foo`), Data (`:feature:foo-data`), and API (`:feature:foo-api`).
+1. **Triad Feature Isolation**: Every feature MUST be structured into UI (`:feature:foo-list` or `:feature:foo-detail`), Data (`:feature:foo-data`), and API (`:feature:foo-api`).
 2. **Strict ABI Isolation**: Direct cross-feature dependencies between UI or data modules are strictly forbidden. All cross-feature communications MUST route through `:feature:*-api`.
 3. **Downward-Only Dependency Flow**: Modules may only depend downwards. Core modules MUST NEVER depend on feature modules.
 4. **Pure Kotlin API Modules**: `:feature:*-api` modules MUST NOT import Android framework dependencies, Jetpack Compose, Room, or Retrofit.
@@ -85,8 +89,8 @@ Cross-feature communication routes strictly through the target's `-api` module. 
 
 ## Implementation Patterns & Templates
 
-- [MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md](../assets/MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md) - Pattern 1 template with shared `FooItem` in `:feature:foo-list-api`.
-- [MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md](../assets/MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md) - Pattern 2 template with rich `FooDetail` and heterogeneous polymorphic insets.
+- [MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](../assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) - Pattern 1 template with shared `FooItem` in `:feature:foo-list-api`.
+- [MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](../assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) - Pattern 2 template with rich `FooDetail` and heterogeneous polymorphic insets.
 - [flowchart_clean_architecture_layers.md](../assets/flowchart_clean_architecture_layers.md) - Clean Architecture layers and dependency inversion flowchart.
 
 ## References

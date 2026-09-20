@@ -34,3 +34,8 @@ local.properties
 # OS specific files
 .DS_Store
 Thumbs.db
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class

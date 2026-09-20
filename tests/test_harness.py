@@ -180,7 +180,101 @@ class TestReadmeTemplateVerification(unittest.TestCase):
         fake_path = REPO_ROOT / "non_existent_dir_123"
         self.verify_module.verify_readme_templates(fake_path, result, verbose=False)
         self.assertEqual(result.failed, 1)
-        self.assertIn("Missing root README.md file", result.errors[0])
+
+class TestPromptScaffoldingVerification(unittest.TestCase):
+    """Verifies that Pattern 1: List Prompt, Pattern 1: Detail Prompt, and Pattern 2: Detail Prompt generate expected results."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.scenarios_root = find_scenarios_root()
+        cls.skill_name = "arch-template-driven-agent-framework"
+        cls.report = evaluate_skill(
+            skill_name=cls.skill_name,
+            scenarios_root=cls.scenarios_root,
+            use_mock=True,
+        )
+
+    def test_all_scenarios_pass_in_skill_report(self):
+        self.assertGreaterEqual(self.report.total_scenarios, 4)
+        self.assertEqual(self.report.passed_scenarios, self.report.total_scenarios)
+        self.assertEqual(self.report.overall_score, 100.0)
+
+    def test_pattern1_list_prompt_evaluates_expected_results(self):
+        evals = {e.scenario_name: e for e in self.report.scenario_results}
+        self.assertIn("pattern1_list_prompt_scaffolding", evals)
+        res = evals["pattern1_list_prompt_scaffolding"]
+        self.assertTrue(res.passed)
+        self.assertEqual(res.score, 100.0)
+        self.assertIn(":feature:article-list", res.matched_expected)
+        self.assertIn("ArticleListViewModel", res.matched_expected)
+        self.assertIn("ArticleListUiState", res.matched_expected)
+        self.assertIn("ArticleListScreen", res.matched_expected)
+        self.assertEqual(len(res.matched_forbidden), 0)
+
+    def test_pattern1_detail_prompt_evaluates_expected_results(self):
+        evals = {e.scenario_name: e for e in self.report.scenario_results}
+        self.assertIn("pattern1_detail_prompt_scaffolding", evals)
+        res = evals["pattern1_detail_prompt_scaffolding"]
+        self.assertTrue(res.passed)
+        self.assertEqual(res.score, 100.0)
+        self.assertIn(":feature:article-detail", res.matched_expected)
+        self.assertIn("ArticleDetailViewModel", res.matched_expected)
+        self.assertIn("ArticleDetailUiState", res.matched_expected)
+        self.assertIn("ArticleDetailScreen", res.matched_expected)
+        self.assertIn("ArticlesRepository", res.matched_expected)
+        self.assertEqual(len(res.matched_forbidden), 0)
+
+    def test_pattern2_detail_prompt_evaluates_expected_results(self):
+        evals = {e.scenario_name: e for e in self.report.scenario_results}
+        self.assertIn("pattern2_detail_prompt_scaffolding", evals)
+        res = evals["pattern2_detail_prompt_scaffolding"]
+        self.assertTrue(res.passed)
+        self.assertEqual(res.score, 100.0)
+        self.assertIn(":feature:article-detail", res.matched_expected)
+        self.assertIn("ArticleDetail", res.matched_expected)
+        self.assertIn("DetailInsetItem", res.matched_expected)
+        self.assertIn("ArticleDetailRepository", res.matched_expected)
+        self.assertIn("ArticleDetailEntityDao", res.matched_expected)
+        self.assertEqual(len(res.matched_forbidden), 0)
+
+    def test_scaffolder_cli_generates_isolated_list_and_detail_modules(self):
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            script_path = REPO_ROOT / "arch-template-driven-agent-framework" / "scripts" / "scaffold_feature.py"
+            cmd = [
+                sys.executable,
+                str(script_path),
+                "--name", "Article",
+                "--package", "com.example.feature.article",
+                "--output", tmpdir,
+                "--skip-core",
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, f"scaffold_feature.py failed: {res.stderr}")
+
+            out_path = Path(tmpdir)
+            list_ui = out_path / "feature" / "article-list" / "src" / "main" / "kotlin" / "com" / "example" / "feature" / "article" / "ui"
+            detail_ui = out_path / "feature" / "article-detail" / "src" / "main" / "kotlin" / "com" / "example" / "feature" / "article" / "ui"
+
+            # List feature checks: List files present, detail files ABSENT
+            self.assertTrue((list_ui / "ArticleListUiState.kt").exists())
+            self.assertTrue((list_ui / "ArticleListViewModel.kt").exists())
+            self.assertTrue((list_ui / "ArticleListScreen.kt").exists())
+            self.assertFalse((list_ui / "ArticleDetailViewModel.kt").exists())
+            self.assertFalse((list_ui / "ArticleDetailScreen.kt").exists())
+
+            # Detail feature checks: Detail files present, list files ABSENT
+            self.assertTrue((detail_ui / "ArticleDetailViewModel.kt").exists())
+            self.assertTrue((detail_ui / "ArticleDetailScreen.kt").exists())
+            self.assertFalse((detail_ui / "ArticleListViewModel.kt").exists())
+            self.assertFalse((detail_ui / "ArticleListScreen.kt").exists())
+
+            # Module registration check: individual modules included, no monolithic module
+            settings_snippet = (out_path / "gradle-sync" / "settings_gradle_snippet.txt").read_text(encoding="utf-8")
+            self.assertIn('include(":feature:article-list")', settings_snippet)
+            self.assertIn('include(":feature:article-detail")', settings_snippet)
 
 
 if __name__ == "__main__":

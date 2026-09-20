@@ -20,7 +20,7 @@ metadata:
 
 | Class / Concept | Purpose & Responsibility |
 | :--- | :--- |
-| Feature Triad | Three modules per feature: `:feature:*-api` (contracts), `:feature:*-data` (storage & wire), and `:feature:*` (UI). |
+| Feature Triad | Three modules per feature: `:feature:*-api` (contracts), `:feature:*-data` (storage & wire), and `:feature:*-list` / `:feature:*-detail` (UI). |
 | ABI Isolation | Changes to implementation details in `-data` or UI do not trigger recompiles in dependent modules. |
 | Leaf Core Modules | Horizontal infrastructure (`:core:network`, `:core:database`, `:core:ui`, `:core:utils`) with zero feature dependencies. |
 | Dependency Inversion | `:feature:*-data` depends on `:feature:*-api` to implement repositories bound via Hilt. |
@@ -52,15 +52,15 @@ graph TD
 
 ## Core Rules & Guardrails
 
-1. **Feature Module Triad**: Every feature is partitioned into `:feature:name` (UI + ViewModels), `:feature:name-data` (repositories + data sources + Hilt), and `:feature:name-api` (contracts + models).
+1. **Feature Module Triad**: Every feature is partitioned into `:feature:name-list` (or `:feature:name-detail` for UI), `:feature:name-data` (repositories + data sources + Hilt), and `:feature:name-api` (contracts + models).
 2. **Decoupled Feature Boundaries**: Feature implementation modules do not import horizontal UI or data modules directly; inter-feature communication routes exclusively through public `:feature:*-api` contracts.
 3. **Core Modules as Leaf Nodes**: `:core:network`, `:core:database`, `:core:ui`, and `:core:utils` are infrastructure leaves with zero dependencies on feature modules.
 4. **Pure Kotlin API Boundaries**: `:feature:*-api` modules contain zero Android framework dependencies (`android.*`, Compose, Room, Retrofit).
 
 ## Code Templates & Assets
 
-- [MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md](assets/MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md)
-- [MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md](assets/MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md)
+- [MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
+- [MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
 
 ## References
 

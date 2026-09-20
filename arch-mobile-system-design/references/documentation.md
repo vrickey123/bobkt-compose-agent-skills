@@ -15,7 +15,7 @@ Network, Backend.
   prevent user-generated content loss and mobile-server mismatches when a POST
   request fails.
 
-See [6-Layer System Design Documentation](arch-mobile-system-design/references/documentation.md).
+See [6-Layer Architecture Flowchart](../assets/flowchart_mobile_system_desgin_six_layer.md).
 
 ## Component Overview
 

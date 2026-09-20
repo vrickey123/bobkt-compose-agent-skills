@@ -25,3 +25,128 @@ scenarios:
       - Assets: `assets/FooDetailTemplate.md`
       - Skill Guide: `SKILL.md` (35-65 lines budget)
       - Reference Manual: `references/documentation.md` (90-160 lines budget)
+
+  - name: pattern1_list_prompt_scaffolding
+    prompt: |
+      Scaffold a new 'Article' feature with bobkt templates.
+    expected_patterns:
+      - ":feature:article-list"
+      - ":feature:article-list-api"
+      - ":feature:article-list-data"
+      - "ArticleListUiState"
+      - "ArticleListViewModel"
+      - "ArticleListScreen"
+      - "ArticleItem"
+      - "ArticlesRepository"
+    forbidden_patterns:
+      - "ArticleDetailViewModel"
+      - "ArticleDetailScreen"
+      - "DetailInsetItem"
+      - "ArticleDetailRepository"
+    tags:
+      - scaffolding
+      - pattern1
+      - list
+    mock_response: |
+      # Scaffold Pattern 1 List Feature: Article
+
+      Scaffolded bottom-up modules:
+      1. API Module: `:feature:article-list-api`
+         - `ArticleItem.kt`
+         - `ArticleCounters.kt`
+         - `ArticleActions.kt`
+         - `ArticlesRepository.kt`
+         - `PerformArticleActionUseCase.kt`
+      2. Data Module: `:feature:article-list-data`
+         - `ArticleItemEntity.kt`
+         - `ArticleItemMapper.kt`
+         - `ArticlesRepositoryImpl.kt`
+         - `ArticlesRepositoryHiltModule.kt`
+      3. UI Module: `:feature:article-list`
+         - `ArticleListUiState.kt`
+         - `ArticleListViewModel.kt`
+         - `ArticleListScreen.kt`
+
+      Module inclusions in `settings.gradle.kts`:
+      include(":feature:article-list-api")
+      include(":feature:article-list-data")
+      include(":feature:article-list")
+
+  - name: pattern1_detail_prompt_scaffolding
+    prompt: |
+      Scaffold a new 'Article Detail' feature with bobkt templates.
+    expected_patterns:
+      - ":feature:article-detail"
+      - "ArticleDetailUiState"
+      - "ArticleDetailViewModel"
+      - "ArticleDetailScreen"
+      - "ArticlesRepository"
+      - "ArticleItem"
+    forbidden_patterns:
+      - "ArticleListViewModel"
+      - "ArticleListScreen"
+      - "ArticleDetailRepository"
+      - "DetailInsetItem"
+      - "ArticleDetailEntityDao"
+    tags:
+      - scaffolding
+      - pattern1
+      - detail
+    mock_response: |
+      # Scaffold Pattern 1 Detail Feature: Article Detail
+
+      Consumes shared `ArticleItem` and `ArticlesRepository` from `:feature:article-list-api`.
+
+      Scaffolded UI Module: `:feature:article-detail`
+      - `ArticleDetailUiState.kt`
+      - `ArticleDetailViewModel.kt`
+      - `ArticleDetailScreen.kt`
+
+      Module inclusions in `settings.gradle.kts`:
+      include(":feature:article-detail")
+
+  - name: pattern2_detail_prompt_scaffolding
+    prompt: |
+      Scaffold a new 'Article' detail feature using a detail item model with bobkt templates.
+    expected_patterns:
+      - ":feature:article-detail"
+      - ":feature:article-detail-api"
+      - ":feature:article-detail-data"
+      - "ArticleDetail"
+      - "DetailInsetItem"
+      - "ArticleDetailRepository"
+      - "ArticleDetailEntityDao"
+      - "ArticleDetailViewModel"
+      - "ArticleDetailScreen"
+    forbidden_patterns:
+      - "ArticleListViewModel"
+      - "ArticleListScreen"
+    tags:
+      - scaffolding
+      - pattern2
+      - detail
+      - dedicated-detail
+    mock_response: |
+      # Scaffold Pattern 2 Detail Feature: Article Detail (Dedicated Detail Model)
+
+      Scaffolded bottom-up modules:
+      1. API Module: `:feature:article-detail-api`
+         - `ArticleDetail.kt`
+         - `DetailInsetItem.kt`
+         - `ArticleDetailRepository.kt`
+         - `GetArticleDetailUseCase.kt`
+      2. Data Module: `:feature:article-detail-data`
+         - `ArticleDetailEntity.kt`
+         - `ArticleDetailEntityDao.kt`
+         - `ArticleDetailRepositoryImpl.kt`
+         - `ArticleDetailMapper.kt`
+         - `ArticleDetailHiltModule.kt`
+      3. UI Module: `:feature:article-detail`
+         - `ArticleDetailUiState.kt`
+         - `ArticleDetailViewModel.kt`
+         - `ArticleDetailScreen.kt` (with polymorphic insets)
+
+      Module inclusions in `settings.gradle.kts`:
+      include(":feature:article-detail-api")
+      include(":feature:article-detail-data")
+      include(":feature:article-detail")

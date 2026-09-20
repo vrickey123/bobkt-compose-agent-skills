@@ -482,6 +482,59 @@ def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationR
         result.add_fail(f"{skill_name}: Missing tests/scenarios/{skill_name}/scenarios.yaml")
 
 
+def verify_prompt_scaffolding_patterns(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that the three scaffolding prompts:
+    - Pattern 1: List Prompt
+    - Pattern 1: Detail Prompt
+    - Pattern 2: Detail Prompt
+    are defined consistently and tested via scenarios in tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml.
+    """
+    if verbose:
+        print("  [SCAFFOLDING] Checking 3-prompt scaffolding definitions and scenarios...")
+
+    # 1. Verify PROMPT.md defines all three prompt subheadings
+    prompt_file = root_dir / "PROMPT.md"
+    if not prompt_file.exists():
+        result.add_fail("Missing root PROMPT.md file")
+    else:
+        content = prompt_file.read_text(encoding="utf-8")
+        for subhead in ["_Pattern 1: List Prompt_", "_Pattern 1: Detail Prompt_", "_Pattern 2: Detail Prompt_"]:
+            if subhead in content:
+                result.add_pass()
+            else:
+                result.add_fail(f"PROMPT.md missing prompt subheading: '{subhead}'")
+
+    # 2. Verify FeatureScaffoldingPromptTemplate.md defines the 3 prompts
+    template_file = root_dir / "arch-template-driven-agent-framework" / "assets" / "FeatureScaffoldingPromptTemplate.md"
+    if not template_file.exists():
+        result.add_fail("Missing FeatureScaffoldingPromptTemplate.md")
+    else:
+        t_content = template_file.read_text(encoding="utf-8")
+        for subhead in ["_Pattern 1: List Prompt_", "_Pattern 1: Detail Prompt_", "_Pattern 2: Detail Prompt_"]:
+            if subhead in t_content:
+                result.add_pass()
+            else:
+                result.add_fail(f"FeatureScaffoldingPromptTemplate.md missing prompt subheading: '{subhead}'")
+
+    # 3. Verify tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml contains the 3 scenarios
+    scenarios_yaml = root_dir / "tests" / "scenarios" / "arch-template-driven-agent-framework" / "scenarios.yaml"
+    if not scenarios_yaml.exists():
+        result.add_fail("Missing tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml")
+    else:
+        s_content = scenarios_yaml.read_text(encoding="utf-8")
+        expected_scenarios = [
+            "pattern1_list_prompt_scaffolding",
+            "pattern1_detail_prompt_scaffolding",
+            "pattern2_detail_prompt_scaffolding",
+        ]
+        for s_name in expected_scenarios:
+            if s_name in s_content:
+                result.add_pass()
+            else:
+                result.add_fail(f"scenarios.yaml missing scenario: '{s_name}'")
+
+
 def verify_readme_templates(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
     Verify that README.md's '## Template Classes & Composables' section:
@@ -558,6 +611,7 @@ def main():
     parser.add_argument("--syntax", action="store_true", help="Validate Kotlin syntax and brace balancing")
     parser.add_argument("--rules", action="store_true", help="Assert 5-layer test pyramid and Clean Architecture rules")
     parser.add_argument("--scenarios", action="store_true", help="Verify Microsoft testing scenarios & acceptance criteria")
+    parser.add_argument("--prompts", action="store_true", help="Verify prompt scaffolding patterns across PROMPT.md, assets, and scenarios")
     parser.add_argument("--readme", action="store_true", help="Verify README.md Template Classes & Composables lists all templates with links")
     parser.add_argument("--skill", type=str, help="Target specific skill directory")
     parser.add_argument("--verbose", action="store_true", help="Verbose execution logging")
@@ -584,7 +638,7 @@ def main():
 
     print(f"Found {len(skills)} active skill modules.\n")
 
-    run_all = args.all and not (args.spec or args.links or args.syntax or args.rules or args.scenarios or args.readme)
+    run_all = args.all and not (args.spec or args.links or args.syntax or args.rules or args.scenarios or args.prompts or args.readme)
 
     result = VerificationResult()
 
@@ -606,6 +660,11 @@ def main():
 
         if run_all or args.scenarios:
             verify_test_scenarios(workspace_root, skill, result, args.verbose)
+
+    if run_all or args.scenarios or args.prompts:
+        if args.verbose:
+            print(f"{BLUE}Checking prompt scaffolding pattern consistency...{RESET}")
+        verify_prompt_scaffolding_patterns(workspace_root, result, args.verbose)
 
     if run_all or args.readme or (args.links and not args.skill):
         if args.verbose:

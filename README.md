@@ -15,12 +15,19 @@ abbreviation of "kt".
 Create a new feature by substituting `Foo` abstractions with your domain (e.g.
 `Article`, `Podcast`, `Weather`).
 
+_Pattern 1: List Prompt_
 ```
  Scaffold a new 'Article' feature with bobkt templates.
 ```
 
+_Pattern 1: Detail Prompt_
 ```
-"Scaffold a new `Article' Detail feature using a dedicated detail model with bobkt templates."
+ Scaffold a new 'Article Detail' feature with bobkt templates.
+```
+
+_Pattern 2: Detail Prompt_
+```
+ Scaffold a new 'Article' detail feature using a detail item model with bobkt templates.
 ```
 
 See for **[PROMPT.md](PROMPT.md)**: detailed scaffolding instructions, agent
@@ -261,6 +268,11 @@ agent.
     - [`CoilImageLoaderTemplate.md`](data-coil-image-loader/assets/CoilImageLoaderTemplate.md)
   - `:core:network`
     - [`RemoteDataSourceTemplate.md`](core-network/assets/RemoteDataSourceTemplate.md)
+    - [`RemoteDataSourceHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/RemoteDataSourceHiltModuleTemplate.md)
+    - [`NetworkItemTemplate.md`](core-network/assets/NetworkItemTemplate.md)
+    - [`NetworkItemsPageTemplate.md`](core-network/assets/NetworkItemsPageTemplate.md)
+    - [`NetworkOutboxActionRequestTemplate.md`](core-network/assets/NetworkOutboxActionRequestTemplate.md)
+    - [`NetworkOutboxActionResponseTemplate.md`](core-network/assets/NetworkOutboxActionResponseTemplate.md)
     - [`NetworkDetailTemplate.md`](core-network/assets/NetworkDetailTemplate.md) (Pattern 2)
     - [`NetworkObserverTemplate.md`](core-network/assets/NetworkObserverTemplate.md)
     - [`RetryInterceptorTemplate.md`](core-network/assets/RetryInterceptorTemplate.md)
@@ -318,6 +330,6 @@ agent.
     - [`SemanticKernelSkillConfigTemplate.md`](arch-template-driven-agent-framework/assets/SemanticKernelSkillConfigTemplate.md)
 - `arch-multi-module-project-structure`
   - Multi-Module Project Structure Trees
-    - [`MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_ReturnZero_ItemDetail-with-Item-Metadata.md) (Pattern 1)
-    - [`MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_vrickey123_Detail-Full-Content.md) (Pattern 2)
+    - [`MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) (Pattern 1)
+    - [`MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) (Pattern 2)
 

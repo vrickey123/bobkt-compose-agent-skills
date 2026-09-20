@@ -1386,11 +1386,14 @@ def generate_gradle_sync_artifacts(
         verif_lines.append(f"{step_num}. Compile Feature-Data (Room Persistence, Mappers, Repositories):")
         verif_lines.append(f"   ./gradlew :feature:{kebab}-data:compileDebugKotlin\n")
         step_num += 1
-        verif_lines.append(f"{step_num}. Compile Feature UI (ViewModels, Compose Screens, Routes):")
-        verif_lines.append(f"   ./gradlew :feature:{kebab}:compileDebugKotlin\n")
+        verif_lines.append(f"{step_num}. Compile Feature List UI (ViewModels, Compose Screens, Routes):")
+        verif_lines.append(f"   ./gradlew :feature:{kebab}-list:compileDebugKotlin\n")
+        step_num += 1
+        verif_lines.append(f"{step_num}. Compile Feature Detail UI (ViewModels, Compose Screens, Routes):")
+        verif_lines.append(f"   ./gradlew :feature:{kebab}-detail:compileDebugKotlin\n")
         step_num += 1
         verif_lines.append(f"{step_num}. Verify Feature NavGraph Entry in AppNavHost:")
-        verif_lines.append(f"   - Ensure :feature:{kebab} has a corresponding NavGraph entry registered in `AppNavHost` following `app-navigation/assets/NavHostNestedNavGraphTemplate.md`.")
+        verif_lines.append(f"   - Ensure :feature:{kebab}-list and :feature:{kebab}-detail have corresponding NavGraph entries registered in `AppNavHost` following `app-navigation/assets/NavHostNestedNavGraphTemplate.md`.")
         verif_lines.append(f"   - Verify that `app-integration/{pascal}NavGraph.kt` or nested `navigation<{pascal}Graph>` is wired into the root `AppNavHost` navigation graph.\n")
         step_num += 1
         verif_lines.append(f"{step_num}. Assemble Application Binary:")
@@ -1824,10 +1827,10 @@ dependencies {{
     print("  [OK] Stage 3 Feature-Data scaffolding completed.\n")
 
     # =========================================================================
-    # Stage 4: Feature Module (:feature:*) - Presentation / Compose UI
+    # Stage 4: Feature UI Modules (:feature:*-list, :feature:*-detail)
     # =========================================================================
-    print(f"[STAGE 4] Scaffolding Feature UI Module (:feature:{kebab})...")
-    ui_dir = output_dir / "feature" / f"{kebab}"
+    print(f"[STAGE 4] Scaffolding Feature List UI Module (:feature:{kebab}-list)...")
+    list_ui_dir = output_dir / "feature" / f"{kebab}-list"
 
     ui_plugins = get_android_library_plugins(
         is_agp_9_plus=is_agp_9_plus,
@@ -1835,10 +1838,10 @@ dependencies {{
         use_ksp=True,
         use_hilt=True,
     )
-    ui_gradle = f"""{ui_plugins}
+    list_ui_gradle = f"""{ui_plugins}
 
 android {{
-    namespace = "{package}"
+    namespace = "{package}.list"
     compileSdk = 35
 
     defaultConfig {{
@@ -1864,8 +1867,8 @@ dependencies {{
     ksp(libs.hilt.compiler)
 }}
 """
-    write_file(ui_dir / "build.gradle.kts", ui_gradle)
-    print(f"  [OK] Generated feature/{kebab}/build.gradle.kts")
+    write_file(list_ui_dir / "build.gradle.kts", list_ui_gradle)
+    print(f"  [OK] Generated feature/{kebab}-list/build.gradle.kts")
 
     # UI State
     state_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md"
@@ -1879,27 +1882,63 @@ import {package}.api.model.{pascal}Item
 {raw_state.strip()}
 """
         subbed = substitute_template(state_code, pascal, snake, kebab, package)
-        dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt"
+        dest = list_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")
+        print(f"  [OK] Generated feature/{kebab}-list/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")
 
     # ViewModel
     vm_tmpl = repo_root / "ui-viewmodel/assets/FooListViewModelTemplate.md"
     if vm_tmpl.exists():
         code = extract_code_block(vm_tmpl.read_text(encoding="utf-8"))
         subbed = substitute_template(code, pascal, snake, kebab, package)
-        dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt"
+        dest = list_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt")
+        print(f"  [OK] Generated feature/{kebab}-list/src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt")
 
     # Screen
     screen_tmpl = repo_root / "ui-screen/assets/FooListScreenTemplate.md"
     if screen_tmpl.exists():
         code = extract_code_block(screen_tmpl.read_text(encoding="utf-8"))
         subbed = substitute_template(code, pascal, snake, kebab, package)
-        dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt"
+        dest = list_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt")
+        print(f"  [OK] Generated feature/{kebab}-list/src/main/kotlin/{pkg_path}/ui/{pascal}ListScreen.kt")
+
+    # Feature Detail Module (:feature:*-detail)
+    print(f"[STAGE 4b] Scaffolding Feature Detail UI Module (:feature:{kebab}-detail)...")
+    detail_ui_dir = output_dir / "feature" / f"{kebab}-detail"
+
+    detail_ui_gradle = f"""{ui_plugins}
+
+android {{
+    namespace = "{package}.detail"
+    compileSdk = 35
+
+    defaultConfig {{
+        minSdk = 24
+    }}
+
+    buildFeatures {{
+        compose = true
+    }}
+}}
+
+dependencies {{
+    implementation(projects.feature.{api_accessor})
+    implementation(projects.core.ui)
+    implementation(projects.core.designsystem)
+
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.coil.compose)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}}
+"""
+    write_file(detail_ui_dir / "build.gradle.kts", detail_ui_gradle)
+    print(f"  [OK] Generated feature/{kebab}-detail/build.gradle.kts")
 
     # Detail UI (Pattern 2 vs Pattern 1)
     if dedicated_detail:
@@ -1912,16 +1951,16 @@ import {package}.api.model.{pascal}Item
     if det_vm_tmpl.exists():
         code = extract_code_block(det_vm_tmpl.read_text(encoding="utf-8"))
         subbed = substitute_template(code, pascal, snake, kebab, package)
-        dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt"
+        dest = detail_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt")
+        print(f"  [OK] Generated feature/{kebab}-detail/src/main/kotlin/{pkg_path}/ui/{pascal}DetailViewModel.kt")
 
     if det_screen_tmpl.exists():
         code = extract_code_block(det_screen_tmpl.read_text(encoding="utf-8"))
         subbed = substitute_template(code, pascal, snake, kebab, package)
-        dest = ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt"
+        dest = detail_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt"
         write_file(dest, subbed)
-        print(f"  [OK] Generated feature/{kebab}/src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt")
+        print(f"  [OK] Generated feature/{kebab}-detail/src/main/kotlin/{pkg_path}/ui/{pascal}DetailScreen.kt")
 
     print("  [OK] Stage 4 Feature UI scaffolding completed.\n")
 
@@ -1931,7 +1970,8 @@ import {package}.api.model.{pascal}Item
     print("[STAGE 5] Generating App Module Integration Snippets (:app)...")
     app_integration_dir = output_dir / "app-integration"
     data_accessor = to_camel_accessor(kebab, "data")
-    ui_accessor = to_camel_accessor(kebab)
+    list_ui_accessor = to_camel_accessor(kebab, "list")
+    detail_ui_accessor = to_camel_accessor(kebab, "detail")
 
     nav_graph = f"""package com.example.app.navigation
 
@@ -1966,7 +2006,8 @@ fun NavGraphBuilder.{kebab}NavGraph(
 
     app_deps = f"""// Add to app/build.gradle.kts dependencies block:
 dependencies {{
-    implementation(projects.feature.{ui_accessor})
+    implementation(projects.feature.{list_ui_accessor})
+    implementation(projects.feature.{detail_ui_accessor})
     implementation(projects.feature.{data_accessor})
 }}
 """
@@ -2033,7 +2074,8 @@ fun AppNavHost(controller: NavHostController) {{
     all_modules.extend([
         f":feature:{kebab}-api",
         f":feature:{kebab}-data",
-        f":feature:{kebab}",
+        f":feature:{kebab}-list",
+        f":feature:{kebab}-detail",
     ])
 
     generate_gradle_sync_artifacts(

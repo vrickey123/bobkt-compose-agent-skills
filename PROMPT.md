@@ -9,15 +9,25 @@ Guide for scaffolding new features and 5-layer test suites by substituting `Foo`
 Prompt your coding agent to activate [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md):
 
 * **Pattern 1: Shared Item Model (Default)**:
-  > *"Scaffold a new 'Article' feature with bobkt templates."*
-  *Scaffolds standard list/detail flow where `:feature:foo-detail` consumes `FooItem` metadata from `:feature:foo-list-api`.*
+Uses [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
 
-* **Pattern 2: Dedicated Detail Model (Explicit Opt-In)**:
-  > *"Scaffold a new `Article' Detail feature using a dedicated detail model with bobkt templates."*
+  _Pattern 1: List Prompt_
+  > *"Scaffold a new 'Article' feature with bobkt templates."*
+  *Scaffolds standard list feature where `:feature:foo-list` consumes `FooItem` metadata from `:feature:foo-list-api`.*
+  
+  _Pattern 1: Detail Prompt_
+  > *"Scaffold a new 'Article Detail' feature with bobkt templates."*
+  *Scaffolds standard detail feature where `:feature:foo-detail` consumes `FooItem` metadata from `:feature:foo-list-api` via a shared FooItemsRepository.*
+
+* **Pattern 2: Separate Detail Model (Explicit Opt-In)**:
+Uses: [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
+
+  _Pattern 2: Detail Prompt_
+  > *"Scaffold a new `Article' detail feature using a detail item model with bobkt templates."*
   *Strictly gated; scaffolds dedicated `FooDetail` domain models, heterogeneous rich content insets (`DetailInsetItem`), separate `FooDetailRepository`, Room `FooDetailEntityDao`, and polymorphic LazyColumn detail screens.*
 
 > [!IMPORTANT]
-> **Pattern Routing Guardrail**: Pattern 2 templates (`FooDetail`, `DetailInsetItem`, `FooDetailRepository`, etc.) MUST ONLY be generated when the prompt explicitly requests a `"dedicated 'detail' model"`. All general scaffolding prompts default to Pattern 1.
+> **Pattern Routing Guardrail**: Pattern 2 separate detail templates (`FooDetail`, `DetailInsetItem`, `FooDetailRepository`, etc.) MUST ONLY be generated when the prompt explicitly requests a `"detail item model"` (or `"dedicated detail model"`). All general scaffolding prompts default to Pattern 1.
 
 The agent leverages
 the [Scaffolding Prompt Template](arch-template-driven-agent-framework/assets/FeatureScaffoldingPromptTemplate.md)
@@ -78,7 +88,7 @@ When scaffolding a feature containing list and detail views, `bobkt` provides tw
 | Dimension | Pattern 1: Shared Item Model (Default) | Pattern 2: Dedicated Detail Model (Opt-In) |
 |:---|:---|:---|
 | **Specification** | Return Zero App Architecture | vrickey123 Modular Detail Specification |
-| **Activation** | Default (*"Scaffold a new 'Article' feature..."*) | Explicit (*"Scaffold ... with a dedicated 'detail' model"*) |
+| **Activation** | Default (*"Scaffold a new 'Article' feature..."* or *"Scaffold a new 'Article Detail' feature..."*) | Explicit (*"Scaffold a new 'Article' detail feature using a detail item model..."*) |
 | **Domain Model** | [`FooItem`](data-model/references/documentation.md) wrapped in [`FooItemDetail`](data-model/references/documentation.md) | Authoritative [`FooDetail`](data-model/references/documentation.md) with [`DetailInsetItem`](data-model/references/documentation.md) |
 | **Repository** | Reuses [`FooItemsRepository`](data-repository/references/documentation.md) (`observeItem`) | Dedicated [`FooDetailRepository`](data-repository/references/documentation.md) (`observeDetail`) |
 | **UseCase** | [`GetFooItemDetailUseCase`](domain-usecase/references/documentation.md) (`combine(item, comments)`) | [`GetFooDetailUseCase`](domain-usecase/references/documentation.md) (`observeDetail`) |
@@ -86,8 +96,8 @@ When scaffolding a feature containing list and detail views, `bobkt` provides tw
 | **UI Presentation** | Standard Card Expansion (`FooDetailScreen`) | Polymorphic LazyColumn with rich insets (`FooDetailPattern2Screen`) |
 | **Best Used For** | Standard CRUD, social feeds, lightweight previews | Editorial content, news articles, heterogeneous media feeds |
 
-* **Shared Item Model (Pattern 1 - Default)**: By default, the detail screen reuses the list entity [`FooItem`](data-model/references/documentation.md). [`FooDetailViewModel`](ui-viewmodel/references/documentation.md) and [`GetFooItemDetailUseCase`](domain-usecase/references/documentation.md) consume [`FooItemsRepository`](data-repository/references/documentation.md) directly without creating duplicate network round-trips or dedicated detail tables.
-* **Dedicated Detail Model (Pattern 2 - Explicit Opt-In)**: Strictly gated behind prompts requesting a `"dedicated 'detail' model"` or the `--dedicated-detail` CLI flag. Scaffolds authoritative [`FooDetail`](data-model/references/documentation.md), polymorphic content blocks ([`DetailInsetItem`](data-model/references/documentation.md)), separate Room cache ([`DetailEntity`](core-database-item-dao/references/documentation.md), [`FooDetailEntityDao`](core-database-item-dao/references/documentation.md)), and dedicated repository ([`FooDetailRepository`](data-repository/references/documentation.md)).
+* **Shared Item Model (Pattern 1 - Default)**: Uses [MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md). By default, the detail screen reuses the list entity [`FooItem`](data-model/references/documentation.md). [`FooDetailViewModel`](ui-viewmodel/references/documentation.md) and [`GetFooItemDetailUseCase`](domain-usecase/references/documentation.md) consume [`FooItemsRepository`](data-repository/references/documentation.md) directly without creating duplicate network round-trips or dedicated detail tables.
+* **Separate Detail Model (Pattern 2 - Explicit Opt-In)**: Strictly gated behind prompts requesting a `"detail item model"` (or `"dedicated detail model"`) or the `--dedicated-detail` CLI flag. Uses [MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md). Scaffolds authoritative [`FooDetail`](data-model/references/documentation.md), polymorphic content blocks ([`DetailInsetItem`](data-model/references/documentation.md)), separate Room cache ([`DetailEntity`](core-database-item-dao/references/documentation.md), [`FooDetailEntityDao`](core-database-item-dao/references/documentation.md)), and dedicated repository ([`FooDetailRepository`](data-repository/references/documentation.md)).
 
 ---
 

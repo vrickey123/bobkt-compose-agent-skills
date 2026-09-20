@@ -43,8 +43,8 @@ You are an expert Android Architecture Gatekeeper. Your role is to perform a str
    - Assertion: Navigation routes must pass only primitive identifiers (`itemId: String`), never entire serialized or Parcelable object graphs.
 
 8. **Rule 8: Feature UI NavGraph Entry in AppNavHost**
-   - Target: Feature UI module (`:feature:{{$featureNameKebab}}`) and `AppNavHost.kt` (`app/src/main/kotlin/.../navigation/AppNavHost.kt`).
-   - Assertion: Every new feature UI module MUST have a corresponding NavGraph entry or nested navigation graph registered in `AppNavHost` following [`NavHostNestedNavGraphTemplate.md`](app-navigation/assets/NavHostNestedNavGraphTemplate.md) (e.g. encapsulated via `navigation<{{$featureNamePascal}}Graph>(startDestination = ...) { ... }` or destination composables).
+   - Target: Feature UI module (`:feature:{{$featureNameKebab}}-list` or `:feature:{{$featureNameKebab}}-detail`) and `AppNavHost.kt` (`app/src/main/kotlin/.../navigation/AppNavHost.kt`).
+   - Assertion: Every new feature UI module MUST have a corresponding NavGraph entry or nested navigation graph registered in `AppNavHost` following [`NavHostNestedNavGraphTemplate.md`](../../app-navigation/assets/NavHostNestedNavGraphTemplate.md) (e.g. encapsulated via `navigation<{{$featureNamePascal}}Graph>(startDestination = ...) { ... }` or destination composables).
 
 ### Required Output Format:
 Emit a Markdown report in the following schema:
