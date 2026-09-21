@@ -22,7 +22,7 @@ my-skill/
 
 ### Asset Templates (`*Template.md`)
 * **Mandatory Suffix**: Every code template located within an `assets/` subdirectory must end with the `Template.md` suffix.
-  * Examples: `FooItemTemplate.md`, `FooItemsRepositoryTemplate.md`, `FooListScreenTemplate.md`, `FooItemRemoteMediatorTemplate.md`, `EmptyStateTemplate.md`.
+  * Examples: `FooItemTemplate.md`, `OfflineFirstFooItemsRepositoryTemplate.md`, `FooListScreenTemplate.md`, `FooItemRemoteMediatorTemplate.md`, `EmptyStateTemplate.md`.
 * **Rationale**: Distinguishes executable, human-approved code templates from static references, diagrams, and documentation.
 
 ### Token Sipping Protocol
@@ -118,7 +118,7 @@ While this library intentionally avoids cloud-specific vendor SDKs or backend he
 | :--- | :--- | :--- |
 | **`FooListScreenTemplate.md`** | `ui-screen/assets/` | Stateless Compose UI screen with pull-to-refresh, stable `LazyColumn` keys, hoisted callbacks, and zero nested `Scaffold` composables. |
 | **`FooListViewModelTemplate.md`** | `ui-viewmodel/assets/` | Hilt ViewModel combining cold domain repository flows with `NetworkObserver` via `stateIn(SharingStarted.WhileSubscribed(5_000))`. |
-| **`FooItemsRepositoryTemplate.md`** | `data-repository/assets/` | Two-tier caching ladder (L1 `MutableStateFlow` <100ms cold start, L2 Room DB) with atomic `@Transaction` optimistic outbox writes. |
+| **`OfflineFirstFooItemsRepositoryTemplate.md`** | `data-repository/assets/` | Two-tier caching ladder (L1 `MutableStateFlow` <100ms cold start, L2 Room DB) with atomic `@Transaction` optimistic outbox writes. |
 | **`FooItemTemplate.md`** | `data-model/assets/` | Clean domain entity completely isolated from Android SDK imports, Room annotations, and network wire serialization. |
 | **`FooListItemCardTemplate.md`** | `ui-screen/assets/` | Modular Tier-4 card composable encapsulating media previews, title/body layout, and interactive engagement slots. |
 | **`OutboxActionDaoTemplate.md`** | `core-database-outbox-dao/assets/` | Durable FIFO SQLite queue ensuring guaranteed delivery of user mutations without UI blocking. |

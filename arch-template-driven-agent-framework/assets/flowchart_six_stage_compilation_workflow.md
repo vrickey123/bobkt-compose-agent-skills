@@ -31,7 +31,7 @@ flowchart TD
         direction TB
         D_Entity["Room SQLite Entity\n(FooItemEntity)"]
         D_Mapper["Three-Model Mappers\n(FooItemMapper: Wire <-> Entity <-> Domain)"]
-        D_RepoImpl["Repository Implementation\n(FooItemsRepositoryImpl: L1 StateFlow + L2 Room)"]
+        D_RepoImpl["Repository Implementation\n(OfflineFirstFooItemsRepository: L1 StateFlow + L2 Room)"]
         D_Hilt["Hilt DI Module\n(FooItemsRepositoryHiltModule @Binds)"]
         D_Build["build.gradle.kts\n(android-library, room, retrofit, hilt)"]
         D_Entity --- D_Mapper --- D_RepoImpl --- D_Hilt

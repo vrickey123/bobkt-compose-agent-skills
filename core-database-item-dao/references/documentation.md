@@ -9,7 +9,7 @@ The UI and ViewModel observe cold Kotlin `Flow`s from the database. When the net
 | :--- | :--- |
 | **Layer & Scope** | Local Storage (`:core:database`) |
 | **Primary API** | `FooItemEntityDao`, `FooDetailEntityDao`, `ItemRemoteKeyDao` |
-| **Key Collaborators** | `AppDatabase`, `FooItemsRepositoryImpl`, `FooItemRemoteMediator` |
+| **Key Collaborators** | `AppDatabase`, `OfflineFirstFooItemsRepository`, `FooItemRemoteMediator` |
 
 ---
 

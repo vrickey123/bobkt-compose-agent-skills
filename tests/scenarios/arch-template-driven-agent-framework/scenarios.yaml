@@ -60,7 +60,7 @@ scenarios:
       2. Data Module: `:feature:article-list-data`
          - `ArticleItemEntity.kt`
          - `ArticleItemMapper.kt`
-         - `ArticlesRepositoryImpl.kt`
+         - `OfflineFirstArticlesRepository.kt`
          - `ArticlesRepositoryHiltModule.kt`
       3. UI Module: `:feature:article-list`
          - `ArticleListUiState.kt`
@@ -138,7 +138,7 @@ scenarios:
       2. Data Module: `:feature:article-detail-data`
          - `ArticleDetailEntity.kt`
          - `ArticleDetailEntityDao.kt`
-         - `ArticleDetailRepositoryImpl.kt`
+         - `OfflineFirstArticleDetailRepository.kt`
          - `ArticleDetailMapper.kt`
          - `ArticleDetailHiltModule.kt`
       3. UI Module: `:feature:article-detail`

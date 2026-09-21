@@ -10,7 +10,7 @@ An `OutboxAction` is stored in the same Room SQLite database as the cached domai
 | :--- | :--- |
 | **Layer & Scope** | Local Storage (`:core:database`) |
 | **Primary API** | `OutboxActionDao`, `OutboxActionEntity` |
-| **Key Collaborators** | `AppDatabase`, `FooItemsRepositoryImpl`, `OutboxDispatcher` |
+| **Key Collaborators** | `AppDatabase`, `OfflineFirstFooItemsRepository`, `OutboxDispatcher` |
 
 ---
 

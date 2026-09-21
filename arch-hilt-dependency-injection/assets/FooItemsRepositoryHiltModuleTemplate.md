@@ -1,7 +1,7 @@
 ```kotlin
 package com.example.feature.foo_list.data.di
 
-import com.example.feature.foo_list.data.repository.FooItemsRepositoryImpl
+import com.example.feature.foo_list.data.repository.OfflineFirstFooItemsRepository
 import com.example.feature.foo_list.api.repository.FooItemsRepository
 import dagger.Binds
 import dagger.Module
@@ -24,7 +24,7 @@ abstract class FooItemsRepositoryHiltModule {
     @Binds
     @Singleton
     abstract fun bindFooItemsRepository(
-        impl: FooItemsRepositoryImpl
+        impl: OfflineFirstFooItemsRepository
     ): FooItemsRepository
 }
 ```

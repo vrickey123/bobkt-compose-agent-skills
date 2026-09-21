@@ -49,7 +49,7 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 
-class FooItemsRepositoryImpl @Inject constructor(
+class OfflineFirstFooItemsRepository @Inject constructor(
     private val db: RoomDatabase,
     private val fooItemEntityDao: FooItemEntityDao,
     private val outboxDao: OutboxActionDao,

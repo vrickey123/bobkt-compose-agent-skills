@@ -8,10 +8,10 @@ In addition to enforcing a separation of concerns; benefits include faster build
 |--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
 | Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
 | Client Presentation & Business Logic | UI           | `:feature:foo-list`    | `FooListScreen`, `FooListViewModel`                                                             |
-| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `FooItemRepositoryImpl`, `NetworkItem`-`FooItem` DTO mappers, Hilt                              |
+| Client Presentation & Business Logic | Data         | `:feature:foo-list-data` | `OfflineFirstFooItemsRepository`, `NetworkItem`-`FooItem` DTO mappers, Hilt                   |
 | Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
 | Client Presentation & Business Logic | UI           | `:feature:foo-detail`   | `FooDetailScreen`, `FooDetailViewModel`                                                         |
-| Client Presentation & Business Logic | Data         | `:feature:foo-detail-data` | `FooDetailRepositoryImpl` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
+| Client Presentation & Business Logic | Data         | `:feature:foo-detail-data` | `OfflineFirstFooDetailRepository` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
 | Client Presentation & Business Logic | Domain       | `:feature:foo-detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
 | Core/Common Platform Infrastructure  | Database     | `:core:database`       | `DAO`s (Room database), `FooItemEntity`, `FooDetailEntity`                                      |

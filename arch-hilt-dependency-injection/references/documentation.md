@@ -51,7 +51,7 @@ abstract class FooItemsRepositoryHiltModule {
     @Binds
     @Singleton
     abstract fun bindFooItemsRepository(
-        impl: FooItemsRepositoryImpl
+        impl: OfflineFirstFooItemsRepository
     ): FooItemsRepository
 }
 ```
@@ -64,7 +64,7 @@ abstract class FooItemsRepositoryHiltModule {
 Domain UseCases should use standard JSR-330 `@Inject constructor(...)` without importing Android Hilt classes. Domain modules compile cleanly with all Hilt annotations stripped.
 
 ### 2. Prefer `@Binds` over `@Provides` for Interfaces
-When binding an interface (`FooItemsRepository`) to its implementation (`FooItemsRepositoryImpl`), always use abstract `@Binds` methods in an abstract module. `@Binds` generates less bytecode and delegates directly to constructor factories.
+When binding an interface (`FooItemsRepository`) to its implementation (`OfflineFirstFooItemsRepository`), always use abstract `@Binds` methods in an abstract module. `@Binds` generates less bytecode and delegates directly to constructor factories.
 
 ### 3. External Library Objects require `@Provides`
 Classes that cannot be constructor-annotated (Retrofit, Room databases, OkHttp) must be created via `@Provides` methods installed in `SingletonComponent`.

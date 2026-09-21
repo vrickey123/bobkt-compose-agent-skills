@@ -107,7 +107,7 @@ on `foo-api`. See https://github.com/android/nowinandroid/discussions/1273.
 | Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `FooItemRepositoryImpl`, `NetworkItem`-`FooItem` DTO mappers, Hilt                              |
 | Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
 | Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
-| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `FooDetailRepositoryImpl` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
+| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `OfflineFirstFooDetailRepository` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
 | Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
 | Core/Common Platform Infrastructure  | Database     | `:core:database`       | `DAO`s (Room database), `FooItemEntity`, `FooDetailEntity`                                      |
@@ -213,14 +213,14 @@ agent.
     - [`CommentTemplate.md`](data-model/assets/CommentTemplate.md)
     - [`ActionStateTemplate.md`](data-model/assets/ActionStateTemplate.md)
     - [`OutboxActionTemplate.md`](data-model/assets/OutboxActionTemplate.md)
-    - [`FooItemsRepositoryTemplate.md`](data-repository/assets/FooItemsRepositoryTemplate.md)
+    - [`OfflineFirstFooItemsRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md)
     - [`PerformFooActionUseCaseTemplate.md`](domain-usecase/assets/PerformFooActionUseCaseTemplate.md)
     - [`GetFooItemDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md) (Pattern 1)
   - `:feature:foo-detail-api`
     - [`FooItemDetailTemplate.md`](data-model/assets/FooItemDetailTemplate.md) (Pattern 1)
     - [`FooDetailTemplate.md`](data-model/assets/FooDetailTemplate.md) (Pattern 2)
     - [`DetailInsetItemTemplate.md`](data-model/assets/DetailInsetItemTemplate.md) (Pattern 2)
-    - [`FooDetailRepositoryTemplate.md`](data-repository/assets/FooDetailRepositoryTemplate.md) (Pattern 2)
+    - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
     - [`GetFooDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooDetailUseCaseTemplate.md) (Pattern 2)
 - `:feature:*-data`
   - `:feature:foo-list-data`
@@ -229,14 +229,14 @@ agent.
     - [`FooItemEntityDaoTemplate.md`](core-database-item-dao/assets/FooItemEntityDaoTemplate.md)
     - [`ItemRemoteKeyDao.md`](core-database-item-dao/assets/ItemRemoteKeyDao.md)
     - [`OutboxActionDaoTemplate.md`](core-database-outbox-dao/assets/OutboxActionDaoTemplate.md)
-    - [`FooItemsRepositoryTemplate.md`](data-repository/assets/FooItemsRepositoryTemplate.md)
+    - [`OfflineFirstFooItemsRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md)
     - [`FooItemMapperTemplate.md`](data-repository/assets/FooItemMapperTemplate.md)
     - [`FooItemRemoteMediatorTemplate.md`](data-repository/assets/FooItemRemoteMediatorTemplate.md)
     - [`FooItemsRepositoryHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooItemsRepositoryHiltModuleTemplate.md)
   - `:feature:foo-detail-data`
     - [`DetailEntityTemplate.md`](core-database-item-dao/assets/DetailEntityTemplate.md) (Pattern 2)
     - [`FooDetailEntityDaoTemplate.md`](core-database-item-dao/assets/FooDetailEntityDaoTemplate.md) (Pattern 2)
-    - [`FooDetailRepositoryTemplate.md`](data-repository/assets/FooDetailRepositoryTemplate.md) (Pattern 2)
+    - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
     - [`FooDetailMapperTemplate.md`](data-repository/assets/FooDetailMapperTemplate.md) (Pattern 2)
     - [`FooDetailHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md) (Pattern 2)
 - `:feature:*`

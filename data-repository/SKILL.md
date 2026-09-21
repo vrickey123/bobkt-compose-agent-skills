@@ -30,11 +30,11 @@ metadata:
 2. **Two-Tier Cache Hierarchy**: Read from L1 in-memory mirror first, hydrate from L2 Room, fetch network in background.
 3. **Atomic Outbox Mutations**: Apply local database update and enqueue `OutboxActionEntity` in one atomic transaction.
 4. **Opaque Cursor Pagination**: Drive pagination strictly via `RemoteMediator` and Room `PagingSource`.
-5. **Pattern 1 Default**: Default to `FooItemsRepositoryTemplate.md`; use `FooDetailRepositoryTemplate.md` only when requested.
+5. **Pattern 1 Default**: Default to `OfflineFirstFooItemsRepositoryTemplate.md`; use `OfflineFirstFooDetailRepositoryTemplate.md` only when requested.
 
 ## Code Templates & Assets
-- [FooItemsRepositoryTemplate.md](assets/FooItemsRepositoryTemplate.md): Single source of truth repository interface and implementation.
-- [FooDetailRepositoryTemplate.md](assets/FooDetailRepositoryTemplate.md): Pattern 2 dedicated detail repository implementation.
+- [OfflineFirstFooItemsRepositoryTemplate.md](assets/OfflineFirstFooItemsRepositoryTemplate.md): Single source of truth repository interface and implementation.
+- [OfflineFirstFooDetailRepositoryTemplate.md](assets/OfflineFirstFooDetailRepositoryTemplate.md): Pattern 2 dedicated detail repository implementation.
 - [FooItemMapperTemplate.md](assets/FooItemMapperTemplate.md): Three-Model Layout mappers for items.
 - [FooDetailMapperTemplate.md](assets/FooDetailMapperTemplate.md): Three-Model Layout mappers for full-content details.
 - [FooItemRemoteMediatorTemplate.md](assets/FooItemRemoteMediatorTemplate.md): Paging 3 Room RemoteMediator with cursor tracking.

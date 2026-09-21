@@ -76,7 +76,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | `data-model/assets/FooActionKindTemplate.md` | `{{$featureNamePascal}}ActionKind.kt` | `{{$packageRoot}}.api.model` | Action enum |
 | `data-model/assets/CommentTemplate.md` | `Comment.kt` | `{{$packageRoot}}.api.model` | Discussion entity |
 | `data-model/assets/FooItemDetailTemplate.md` | `{{$featureNamePascal}}Detail.kt` | `{{$packageRoot}}.api.model` | Shared detail model wrapping item & comments (Pattern 1) |
-| `data-repository/assets/FooItemsRepositoryTemplate.md` (Part 1) | `{{$featureNamePascal}}sRepository.kt` | `{{$packageRoot}}.api.repository` | Pure Kotlin domain interface |
+| `data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md` (Part 1) | `{{$featureNamePascal}}sRepository.kt` | `{{$packageRoot}}.api.repository` | Pure Kotlin domain interface |
 | `domain-usecase/assets/PerformFooActionUseCaseTemplate.md` | `Perform{{$featureNamePascal}}ActionUseCase.kt` | `{{$packageRoot}}.api.usecase` | Action mutation use case |
 | `domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md` | `Get{{$featureNamePascal}}DetailUseCase.kt` | `{{$packageRoot}}.api.usecase` | Detail aggregation use case |
 
@@ -85,7 +85,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 |:---|:---|:---|:---|
 | `core-database-item-dao/assets/FooItemEntityTemplate.md` | `{{$featureNamePascal}}ItemEntity.kt` | `{{$packageRoot}}.data.local` | Room SQLite cache entity |
 | `data-repository/assets/FooItemMapperTemplate.md` | `{{$featureNamePascal}}ItemMapper.kt` | `{{$packageRoot}}.data.mapper` | Network <-> Entity <-> Domain mappers |
-| `data-repository/assets/FooItemsRepositoryTemplate.md` (Part 2) | `{{$featureNamePascal}}sRepositoryImpl.kt` | `{{$packageRoot}}.data.repository` | L1 + L2 + Outbox implementation |
+| `data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md` (Part 2) | `OfflineFirst{{$featureNamePascal}}sRepository.kt` | `{{$packageRoot}}.data.repository` | L1 + L2 + Outbox implementation |
 | `arch-hilt-dependency-injection/assets/FooItemsRepositoryHiltModuleTemplate.md` | `{{$featureNamePascal}}sRepositoryHiltModule.kt` | `{{$packageRoot}}.data.di` | Hilt `@Binds` singleton module |
 
 #### Stage 4: Feature List Module (`:feature:{{$featureNameKebab}}-list` - Default List Scaffolding)
@@ -143,12 +143,12 @@ When the user prompt explicitly requests a **"detail item model"** (or **"dedica
 |:---|:---|:---|:---|:---|
 | **Stage 2: Feature-API** | `data-model/assets/FooDetailTemplate.md` | `{{$featureNamePascal}}Detail.kt` | `{{$packageRoot}}.api.model` | Dedicated full-content domain entity with polymorphic insets |
 | **Stage 2: Feature-API** | `data-model/assets/DetailInsetItemTemplate.md` | `DetailInsetItem.kt` | `{{$packageRoot}}.api.model` | Heterogeneous polymorphic content blocks (Paragraph, Image, Video, Header, Quote) |
-| **Stage 2: Feature-API** | `data-repository/assets/FooDetailRepositoryTemplate.md` (Part 1) | `{{$featureNamePascal}}DetailRepository.kt` | `{{$packageRoot}}.api.repository` | Dedicated detail repository interface |
+| **Stage 2: Feature-API** | `data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md` (Part 1) | `{{$featureNamePascal}}DetailRepository.kt` | `{{$packageRoot}}.api.repository` | Dedicated detail repository interface |
 | **Stage 2: Feature-API** | `domain-usecase/assets/GetFooDetailUseCaseTemplate.md` | `Get{{$featureNamePascal}}DetailUseCase.kt` | `{{$packageRoot}}.api.usecase` | Dedicated detail observation use case |
 | **Stage 3: Feature-Data** | `core-network/assets/NetworkDetailTemplate.md` | `Network{{$featureNamePascal}}Detail.kt` | `com.example.core.network.model` | Wire model with polymorphic insets |
 | **Stage 3: Feature-Data** | `core-database-item-dao/assets/DetailEntityTemplate.md` | `{{$featureNamePascal}}DetailEntity.kt` | `com.example.core.database.entity` | Room table for full detail payload |
 | **Stage 3: Feature-Data** | `core-database-item-dao/assets/FooDetailEntityDaoTemplate.md` | `{{$featureNamePascal}}DetailEntityDao.kt` | `com.example.core.database.dao` | Room DAO for detail queries |
-| **Stage 3: Feature-Data** | `data-repository/assets/FooDetailRepositoryTemplate.md` (Part 2) | `{{$featureNamePascal}}DetailRepositoryImpl.kt` | `{{$packageRoot}}.data.repository` | L1 StateFlow + L2 Room detail repository implementation |
+| **Stage 3: Feature-Data** | `data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md` (Part 2) | `OfflineFirst{{$featureNamePascal}}DetailRepository.kt` | `{{$packageRoot}}.data.repository` | L1 StateFlow + L2 Room detail repository implementation |
 | **Stage 3: Feature-Data** | `data-repository/assets/FooDetailMapperTemplate.md` | `{{$featureNamePascal}}DetailMapper.kt` | `{{$packageRoot}}.data.mapper` | Network <-> Entity <-> Domain detail mappers |
 | **Stage 3: Feature-Data** | `arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md` | `{{$featureNamePascal}}DetailHiltModule.kt` | `{{$packageRoot}}.data.di` | Hilt `@Binds` module for detail repository |
 | **Stage 4: Feature Detail UI** | `ui-viewmodel/assets/FooDetailViewModelTemplate_Pattern2.md` | `{{$featureNamePascal}}DetailViewModel.kt` | `{{$packageRoot}}.ui` | ViewModel exposing `FooDetailPattern2UiState` in `:feature:{{$featureNameKebab}}-detail` |

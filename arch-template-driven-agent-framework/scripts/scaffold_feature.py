@@ -243,8 +243,8 @@ def substitute_template(
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.data\.repository\.FooDetailRepositoryImpl",
-        f"import {package}.data.repository.{pascal}DetailRepositoryImpl",
+        r"import com\.example\.feature\.foo_detail\.data\.repository\.(?:FooDetailRepositoryImpl|OfflineFirstFooDetailRepository)",
+        f"import {package}.data.repository.OfflineFirst{pascal}DetailRepository",
         res,
     )
     res = re.sub(
@@ -358,8 +358,8 @@ def substitute_template(
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.data\.repository\.FooItemsRepositoryImpl",
-        f"import {package}.data.repository.{pascal_plural}RepositoryImpl",
+        r"import com\.example\.feature\.foo_list\.data\.repository\.(?:FooItemsRepositoryImpl|OfflineFirstFooItemsRepository)",
+        f"import {package}.data.repository.OfflineFirst{pascal_plural}Repository",
         res,
     )
 
@@ -374,11 +374,13 @@ def substitute_template(
         ("FooDetailUiState", f"{pascal}DetailUiState"),
         ("FooDetailRoute", f"{pascal}DetailRoute"),
         ("FooDetailScreen", f"{pascal}DetailScreen"),
-        ("FooItemsRepositoryImpl", f"{pascal_plural}RepositoryImpl"),
+        ("OfflineFirstFooItemsRepository", f"OfflineFirst{pascal_plural}Repository"),
+        ("FooItemsRepositoryImpl", f"OfflineFirst{pascal_plural}Repository"),
         ("FooItemsRepositoryHiltModule", f"{pascal_plural}RepositoryHiltModule"),
         ("bindFooItemsRepository", f"bind{pascal_plural}Repository"),
         ("FooItemsRepository", f"{pascal_plural}Repository"),
-        ("FooDetailRepositoryImpl", f"{pascal}DetailRepositoryImpl"),
+        ("OfflineFirstFooDetailRepository", f"OfflineFirst{pascal}DetailRepository"),
+        ("FooDetailRepositoryImpl", f"OfflineFirst{pascal}DetailRepository"),
         ("FooDetailRepositoryHiltModule", f"{pascal}DetailRepositoryHiltModule"),
         ("FooDetailHiltModule", f"{pascal}DetailHiltModule"),
         ("bindFooDetailRepository", f"bind{pascal}DetailRepository"),
@@ -1643,7 +1645,9 @@ dependencies {
             print(f"  [OK] Generated feature/{kebab}-api/src/main/kotlin/{pkg_path}/{rel}")
 
     # Domain Repository Interface(s)
-    repo_tmpl = repo_root / "data-repository/assets/FooItemsRepositoryTemplate.md"
+    repo_tmpl = repo_root / "data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md"
+    if not repo_tmpl.exists():
+        repo_tmpl = repo_root / "data-repository/assets/FooItemsRepositoryTemplate.md"
     if repo_tmpl.exists():
         blocks = extract_all_code_blocks(repo_tmpl.read_text(encoding="utf-8"))
         if blocks:
@@ -1654,7 +1658,9 @@ dependencies {
             print(f"  [OK] Generated feature/{kebab}-api/src/main/kotlin/{pkg_path}/api/repository/{pascal_plural}Repository.kt")
 
     if dedicated_detail:
-        detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
+        detail_repo_tmpl = repo_root / "data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md"
+        if not detail_repo_tmpl.exists():
+            detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
         if detail_repo_tmpl.exists():
             blocks = extract_all_code_blocks(detail_repo_tmpl.read_text(encoding="utf-8"))
             if blocks:
@@ -1749,15 +1755,15 @@ dependencies {{
         write_file(dest, subbed)
         print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/mapper/{pascal}ItemMapper.kt")
 
-    # Repository Implementation (Part 2 of FooItemsRepositoryTemplate)
+    # Repository Implementation (Part 2 of OfflineFirstFooItemsRepositoryTemplate)
     if repo_tmpl.exists():
         blocks = extract_all_code_blocks(repo_tmpl.read_text(encoding="utf-8"))
         if len(blocks) > 1:
             part2_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[1]).strip()
             subbed_impl = substitute_template(part2_code, pascal, snake, kebab, package)
-            dest = data_dir / f"src/main/kotlin/{pkg_path}/data/repository/{pascal_plural}RepositoryImpl.kt"
+            dest = data_dir / f"src/main/kotlin/{pkg_path}/data/repository/OfflineFirst{pascal_plural}Repository.kt"
             write_file(dest, subbed_impl)
-            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/{pascal_plural}RepositoryImpl.kt")
+            print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/OfflineFirst{pascal_plural}Repository.kt")
 
     # Hilt DI Module
     hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/FooItemsRepositoryHiltModuleTemplate.md"
@@ -1806,15 +1812,17 @@ dependencies {{
             write_file(dest, subbed)
             print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/mapper/{pascal}DetailMapper.kt")
 
-        detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
+        detail_repo_tmpl = repo_root / "data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md"
+        if not detail_repo_tmpl.exists():
+            detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
         if detail_repo_tmpl.exists():
             blocks = extract_all_code_blocks(detail_repo_tmpl.read_text(encoding="utf-8"))
             if len(blocks) > 1:
                 part2_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[1]).strip()
                 subbed_impl = substitute_template(part2_code, pascal, snake, kebab, package)
-                dest = data_dir / f"src/main/kotlin/{pkg_path}/data/repository/{pascal}DetailRepositoryImpl.kt"
+                dest = data_dir / f"src/main/kotlin/{pkg_path}/data/repository/OfflineFirst{pascal}DetailRepository.kt"
                 write_file(dest, subbed_impl)
-                print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/{pascal}DetailRepositoryImpl.kt")
+                print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/repository/OfflineFirst{pascal}DetailRepository.kt")
 
         det_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md"
         if det_hilt_tmpl.exists():

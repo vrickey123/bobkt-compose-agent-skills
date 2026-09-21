@@ -10,7 +10,7 @@ The `RemoteDataSource` is built on OkHttp + Retrofit and serves as the network g
 | :--- | :--- |
 | **Layer & Scope** | Network Layer (`:core:network`) |
 | **Primary API** | `RemoteDataSource`, `RetrofitAppApi`, `NetworkObserver` |
-| **Key Collaborators** | `OkHttpClient`, `Retrofit`, `FooItemsRepositoryImpl` |
+| **Key Collaborators** | `OkHttpClient`, `Retrofit`, `OfflineFirstFooItemsRepository` |
 
 ---
 

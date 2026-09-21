@@ -271,6 +271,10 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             self.assertFalse((detail_ui / "ArticleListViewModel.kt").exists())
             self.assertFalse((detail_ui / "ArticleListScreen.kt").exists())
 
+            # Data repository check: OfflineFirst repository generated
+            data_repo = out_path / "feature" / "article-data" / "src" / "main" / "kotlin" / "com" / "example" / "feature" / "article" / "data" / "repository" / "OfflineFirstArticlesRepository.kt"
+            self.assertTrue(data_repo.exists())
+
             # Module registration check: individual modules included, no monolithic module
             settings_snippet = (out_path / "gradle-sync" / "settings_gradle_snippet.txt").read_text(encoding="utf-8")
             self.assertIn('include(":feature:article-list")', settings_snippet)

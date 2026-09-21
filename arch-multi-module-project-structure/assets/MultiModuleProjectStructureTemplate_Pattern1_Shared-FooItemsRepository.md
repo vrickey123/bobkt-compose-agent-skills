@@ -22,7 +22,7 @@ project-root/
 │   │       └── FooListUiState              # UI state wrapper for FooList feature
 │   ├── foo-list-data/                      # domain + data + Hilt wiring
 │   │   ├── repository/
-│   │   │   ├── FooItemsRepositoryImpl      # Implementation
+│   │   │   ├── OfflineFirstFooItemsRepository  # Implementation
 │   │   │   └── FooItemRemoteMediator       # Paging 3 cursor pagination mediator
 │   │   ├── di/
 │   │   │   └── FooListHiltModule           # Hilt dependency injection & lifecycle scope
