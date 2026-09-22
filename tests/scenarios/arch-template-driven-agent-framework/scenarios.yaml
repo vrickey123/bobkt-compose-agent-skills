@@ -38,6 +38,8 @@ scenarios:
       - "ArticleListScreen"
       - "ArticleItem"
       - "ArticlesRepository"
+      - "AppNavHost"
+      - "ArticleNavGraph"
     forbidden_patterns:
       - "ArticleDetailViewModel"
       - "ArticleDetailScreen"
@@ -66,6 +68,9 @@ scenarios:
          - `ArticleListUiState.kt`
          - `ArticleListViewModel.kt`
          - `ArticleListScreen.kt`
+      4. App Integration Module: `:app`
+         - `ArticleNavGraph.kt`
+         - `AppNavHost.kt` (registered nested NavGraph destination)
 
       Module inclusions in `settings.gradle.kts`:
       include(":feature:article-list-api")

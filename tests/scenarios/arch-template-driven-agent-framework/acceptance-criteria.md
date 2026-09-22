@@ -59,9 +59,9 @@ documentation.md    ➔ Component overviews & architectural diagrams (90-160 lin
 
 ### 3.1 ✅ CORRECT: Scaffolding Prompt Generation Routing
 ```kotlin
-// _Pattern 1: List Prompt_ -> Scaffolds :feature:foo-list only
+// _Pattern 1: List Prompt_ -> Scaffolds :feature:foo-list and registers NavGraph in AppNavHost
 // "Scaffold a new 'Article' feature with bobkt templates."
-// Output: ArticleListUiState.kt, ArticleListViewModel.kt, ArticleListScreen.kt
+// Output: ArticleListUiState.kt, ArticleListViewModel.kt, ArticleListScreen.kt, ArticleNavGraph.kt, AppNavHost.kt
 
 // _Pattern 1: Detail Prompt_ -> Scaffolds :feature:foo-detail consuming FooItemsRepository
 // "Scaffold a new 'Article Detail' feature with bobkt templates."
