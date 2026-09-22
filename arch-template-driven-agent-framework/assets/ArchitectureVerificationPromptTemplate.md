@@ -50,6 +50,10 @@ You are an expert Android Architecture Gatekeeper. Your role is to perform a str
    - Target: `AppDatabaseHiltModule.kt` / `DatabaseHiltModule.kt` (`provideAppDatabase` method).
    - Assertion: The database file name in `Room.databaseBuilder` MUST NOT be equal to `"fooApp-appdatabase.db"`. Verify that `"fooApp"` was replaced with consuming project's app name (e.g., `"${appName}-appdatabase.db"` or `"${appName}.db"`).
 
+10. **Rule 10: Core Infrastructure Registration & Build Integrity**
+    - Target: Root `settings.gradle.kts` and core module directories (`core/*`).
+    - Assertion: All core modules referenced by feature modules (e.g., `:core:ui`, `:core:designsystem`, `:core:database`, `:core:network`, `:core:outbox-dispatcher`, `:core:model`, `:core:utils`) MUST contain a valid `build.gradle.kts` build script and be registered via `include(":core:*")` in `settings.gradle.kts`.
+
 ### Required Output Format:
 Emit a Markdown report in the following schema:
 
@@ -66,6 +70,7 @@ Emit a Markdown report in the following schema:
 | 7 | Primitive Nav Arguments | [PASS/FAIL] | ... | ... |
 | 8 | Feature UI NavGraph Entry in AppNavHost | [PASS/FAIL] | ... | ... |
 | 9 | AppDatabase Name Customization | [PASS/FAIL] | ... | ... |
+| 10 | Core Module Registration & Integrity | [PASS/FAIL] | ... | ... |
 
 **Verdict**: [APPROVED / REJECTED]
 **Detailed Remediation Instructions**: (Include exact drop-in diffs if any rule failed)

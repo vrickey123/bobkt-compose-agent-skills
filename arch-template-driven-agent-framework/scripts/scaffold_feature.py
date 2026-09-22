@@ -1220,6 +1220,63 @@ VERSION_CATALOG_CONTENT = get_version_catalog_content("8.7.3", False, "2.0.21")
 ROOT_BUILD_GRADLE_CONTENT = get_root_build_gradle_content(False)
 
 
+def merge_version_catalog(existing_toml: str, new_toml: str) -> str:
+    """Merge missing keys from new_toml ([versions], [libraries], [plugins]) into existing_toml."""
+    def extract_sections(text: str):
+        sec_pattern = re.compile(r"^\[([a-zA-Z0-9_-]+)\]", re.MULTILINE)
+        matches = list(sec_pattern.finditer(text))
+        sec_dict = {}
+        for i, m in enumerate(matches):
+            sec_name = m.group(1)
+            start = m.end()
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+            body = text[start:end]
+            keys = {}
+            for line in body.splitlines():
+                km = re.match(r"^\s*([a-zA-Z0-9_-]+)\s*=", line)
+                if km:
+                    keys[km.group(1)] = line
+            sec_dict[sec_name] = (m.start(), end, keys, body)
+        return sec_dict
+
+    result = existing_toml
+    new_secs = extract_sections(new_toml)
+
+    for sec_name in ["versions", "libraries", "plugins"]:
+        if sec_name not in new_secs:
+            continue
+        _, _, new_keys, _ = new_secs[sec_name]
+        curr_secs = extract_sections(result)
+        if sec_name in curr_secs:
+            _, sec_end, curr_keys, _ = curr_secs[sec_name]
+            missing_lines = [line for k, line in new_keys.items() if k not in curr_keys]
+            if missing_lines:
+                result = result[:sec_end].rstrip() + "\n" + "\n".join(missing_lines) + "\n\n" + result[sec_end:].lstrip()
+        else:
+            lines_to_add = [f"[{sec_name}]"] + list(new_keys.values())
+            result = result.rstrip() + "\n\n" + "\n".join(lines_to_add) + "\n"
+
+    return result
+
+
+def merge_root_build_gradle(existing_build: str, root_build_content: str) -> str:
+    """Ensure all plugin aliases in root_build_content are present in existing_build plugins block."""
+    plugin_lines = [
+        line.strip()
+        for line in root_build_content.splitlines()
+        if "alias(libs.plugins." in line and "apply false" in line
+    ]
+    if "plugins {" in existing_build:
+        missing = [line for line in plugin_lines if line not in existing_build]
+        if missing:
+            idx = existing_build.find("plugins {") + len("plugins {")
+            insertion = "\n    " + "\n    ".join(missing)
+            return existing_build[:idx] + insertion + existing_build[idx:]
+        return existing_build
+    else:
+        return root_build_content + "\n\n" + existing_build
+
+
 def generate_gradle_sync_artifacts(
     output_dir: Path,
     modules: list,
@@ -1247,6 +1304,12 @@ def generate_gradle_sync_artifacts(
     if not target_toml.exists():
         write_file(target_toml, catalog_content)
         print("  [OK] Generated gradle/libs.versions.toml")
+    else:
+        existing_toml = target_toml.read_text(encoding="utf-8")
+        merged_toml = merge_version_catalog(existing_toml, catalog_content)
+        if merged_toml != existing_toml:
+            write_file(target_toml, merged_toml)
+            print("  [OK] Merged missing plugins and dependencies into gradle/libs.versions.toml")
 
     # 2. Root build.gradle.kts with plugin classpath declarations
     root_build_content = get_root_build_gradle_content(is_agp_9_plus=is_agp_9_plus)
@@ -1257,6 +1320,12 @@ def generate_gradle_sync_artifacts(
     if not target_root_build.exists() and (should_scaffold_core or core_only):
         write_file(target_root_build, root_build_content)
         print("  [OK] Generated root build.gradle.kts")
+    elif target_root_build.exists():
+        existing_root_build = target_root_build.read_text(encoding="utf-8")
+        merged_root_build = merge_root_build_gradle(existing_root_build, root_build_content)
+        if merged_root_build != existing_root_build:
+            write_file(target_root_build, merged_root_build)
+            print("  [OK] Updated root build.gradle.kts with subproject plugin declarations")
 
     # 3. settings.gradle.kts with TYPESAFE_PROJECT_ACCESSORS
     settings_lines = [
@@ -1545,10 +1614,8 @@ def main():
     # =========================================================================
     core_dir = output_dir / "core"
     has_existing_core = (
-        (core_dir / "ui").exists()
-        or (core_dir / "network").exists()
-        or (core_dir / "database").exists()
-        or (output_dir / "core-ui").exists()
+        (core_dir / "ui/build.gradle.kts").exists()
+        and (core_dir / "database/build.gradle.kts").exists()
     )
 
     should_scaffold_core = (
@@ -1565,16 +1632,18 @@ def main():
     else:
         print("[STAGE 1] Verifying Existing Core Infrastructure Dependencies (:core:*)...")
         core_modules = [
-            "core-network",
-            "core-database-item-dao",
-            "core-database-outbox-dao",
-            "core-outbox-dispatcher",
-            "core-ui",
-            "core-utils",
+            ":core:model",
+            ":core:utils",
+            ":core:network",
+            ":core:database",
+            ":core:outbox-dispatcher",
+            ":core:ui",
+            ":core:designsystem",
         ]
         for core in core_modules:
-            core_path = repo_root / core
-            status = "FOUND" if core_path.exists() else "EXTERNAL"
+            rel_path = core.strip(":").replace(":", "/")
+            core_path = output_dir / rel_path / "build.gradle.kts"
+            status = "FOUND" if core_path.exists() else "MISSING"
             print(f"  - Core Module `{core}`: {status}")
         print("  [OK] Stage 1 Core verification completed (pre-existing modules detected).\n")
 
@@ -2094,6 +2163,11 @@ fun AppNavHost(controller: NavHostController) {{
             ":core:ui",
             ":core:designsystem",
         ])
+    else:
+        for c in [":core:model", ":core:utils", ":core:network", ":core:database", ":core:outbox-dispatcher", ":core:ui", ":core:designsystem"]:
+            c_path = output_dir / c.strip(":").replace(":", "/") / "build.gradle.kts"
+            if c_path.exists():
+                all_modules.append(c)
     all_modules.extend([
         f":feature:{kebab}-api",
         f":feature:{kebab}-data",
