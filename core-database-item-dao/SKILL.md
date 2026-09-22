@@ -30,6 +30,7 @@ metadata:
 2. **Cold Reactive Flows**: Return `Flow<List<ItemEntity>>` from DAOs; Room emits automatically upon table change.
 3. **Batch `@UpsertAll`**: Ingest remote pages via batch upserts within a single transaction to prevent disk contention.
 4. **Pattern 1 Default**: Default to `ItemEntity` / `FooItemEntityDao`; use `DetailEntity` / `FooDetailEntityDao` only when requested.
+5. **AppDatabase Name Customization**: The database file name in `AppDatabaseHiltModule` must not be equal to `"fooApp-appdatabase.db"`. The `"fooApp"` prefix must be replaced with the consuming project's app name.
 
 ## Code Templates & Assets
 - [AppDatabaseTemplate.md](assets/AppDatabaseTemplate.md): RoomDatabase definition for the app-wide SQLite database.

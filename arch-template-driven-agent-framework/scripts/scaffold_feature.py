@@ -527,7 +527,7 @@ def get_android_library_plugins(
     return "plugins {\n" + "\n".join(plugins) + "\n}"
 
 
-def scaffold_core(repo_root: Path, output_dir: Path, is_agp_9_plus: bool = False):
+def scaffold_core(repo_root: Path, output_dir: Path, is_agp_9_plus: bool = False, app_name: str = "app"):
     """Scaffold foundational :core/* modules into the project root."""
     core_base = output_dir / "core"
 
@@ -977,7 +977,7 @@ abstract class AppDatabase : RoomDatabase() {
     write_file(db_dir / "src/main/kotlin/com/example/core/database/AppDatabase.kt", app_db_code)
     print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/AppDatabase.kt")
 
-    db_hilt_code = """package com.example.core.database.di
+    db_hilt_code = f"""package com.example.core.database.di
 
 import android.content.Context
 import androidx.room.Room
@@ -993,19 +993,19 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object DatabaseHiltModule {
+object DatabaseHiltModule {{
 
     @Provides
     @Singleton
     fun provideAppDatabase(
         @ApplicationContext context: Context
-    ): AppDatabase {
+    ): AppDatabase {{
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
-            "app.db"
+            "{app_name}-appdatabase.db"
         ).fallbackToDestructiveMigration().build()
-    }
+    }}
 
     @Provides
     @Singleton
@@ -1013,7 +1013,7 @@ object DatabaseHiltModule {
 
     @Provides
     fun provideOutboxActionDao(database: AppDatabase): OutboxActionDao = database.outboxActionDao()
-}
+}}
 """
     write_file(db_dir / "src/main/kotlin/com/example/core/database/di/DatabaseHiltModule.kt", db_hilt_code)
     print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/di/DatabaseHiltModule.kt")
@@ -1550,7 +1550,8 @@ def main():
 
     if should_scaffold_core:
         print("[STAGE 1] Scaffolding Core Infrastructure Modules (:core:*)...")
-        scaffold_core(repo_root, output_dir, is_agp_9_plus=is_agp_9_plus)
+        app_name_db = f"{kebab}App" if kebab else "app"
+        scaffold_core(repo_root, output_dir, is_agp_9_plus=is_agp_9_plus, app_name=app_name_db)
         print("  [OK] Stage 1 Core scaffolding completed.\n")
     else:
         print("[STAGE 1] Verifying Existing Core Infrastructure Dependencies (:core:*)...")

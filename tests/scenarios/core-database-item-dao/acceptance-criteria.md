@@ -49,6 +49,25 @@ interface FooDetailEntityDao {
 fun getDetail(id: String): FooDetailEntity?
 ```
 
+### 2.3 ✅ CORRECT: AppDatabase Database Name Customization
+```kotlin
+@Provides
+@Singleton
+fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
+    return Room.databaseBuilder(
+        context,
+        AppDatabase::class.java,
+        "articleApp-appdatabase.db" // Consuming app name replacing "fooApp"
+    ).fallbackToDestructiveMigration().build()
+}
+```
+
+### 2.4 ❌ INCORRECT: Unreplaced Template Placeholder Database Name
+```kotlin
+// WRONG - Database name must not retain literal "fooApp-appdatabase.db"
+return Room.databaseBuilder(context, AppDatabase::class.java, "fooApp-appdatabase.db")
+```
+
 ---
 
 ## 3. Code Generation & Idiomatic Usage Patterns

@@ -46,6 +46,10 @@ You are an expert Android Architecture Gatekeeper. Your role is to perform a str
    - Target: Feature UI module (`:feature:{{$featureNameKebab}}-list` or `:feature:{{$featureNameKebab}}-detail`) and `AppNavHost.kt` (`app/src/main/kotlin/.../navigation/AppNavHost.kt`).
    - Assertion: Every new feature UI module MUST have a corresponding NavGraph entry or nested navigation graph registered in `AppNavHost` following [`NavHostNestedNavGraphTemplate.md`](../../app-navigation/assets/NavHostNestedNavGraphTemplate.md) (e.g. encapsulated via `navigation<{{$featureNamePascal}}Graph>(startDestination = ...) { ... }` or destination composables).
 
+9. **Rule 9: AppDatabase Database Name Customization**
+   - Target: `AppDatabaseHiltModule.kt` / `DatabaseHiltModule.kt` (`provideAppDatabase` method).
+   - Assertion: The database file name in `Room.databaseBuilder` MUST NOT be equal to `"fooApp-appdatabase.db"`. Verify that `"fooApp"` was replaced with consuming project's app name (e.g., `"${appName}-appdatabase.db"` or `"${appName}.db"`).
+
 ### Required Output Format:
 Emit a Markdown report in the following schema:
 
@@ -61,6 +65,7 @@ Emit a Markdown report in the following schema:
 | 6 | Cross-Feature Decoupling | [PASS/FAIL] | ... | ... |
 | 7 | Primitive Nav Arguments | [PASS/FAIL] | ... | ... |
 | 8 | Feature UI NavGraph Entry in AppNavHost | [PASS/FAIL] | ... | ... |
+| 9 | AppDatabase Name Customization | [PASS/FAIL] | ... | ... |
 
 **Verdict**: [APPROVED / REJECTED]
 **Detailed Remediation Instructions**: (Include exact drop-in diffs if any rule failed)

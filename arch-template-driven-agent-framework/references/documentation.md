@@ -64,7 +64,7 @@ To guarantee that generated code compiles cleanly without unresolved symbol erro
 3. **Bottom-Up Compilation Invariant**: Scaffolding and compilation MUST proceed in bottom-up DAG order (Core $\rightarrow$ Feature-API $\rightarrow$ Feature-Data $\rightarrow$ Feature UI $\rightarrow$ App $\rightarrow$ Gradle Sync). Higher layers must never be generated before their low-level type dependencies exist.
 4. **Deterministic Identifier Mapping**: All identifier transformations MUST adhere to strict case mapping (`PascalCase`, `camelCase`, `kebab-case`, `snake_case`) without spelling or plurality drift.
 5. **Context Pruning & Anti-Rot Rule**: Agents MUST NOT load all 22 skills into a single prompt. Context MUST be fetched hierarchically according to the Token Sipping Protocol.
-6. **Quality Gate Requirement**: Generated feature code MUST pass the `ArchitectureVerifier` audit across all 8 invariants (including Rule 8 AppNavHost NavGraph registration) before being presented to the user or staged in version control.
+6. **Quality Gate Requirement**: Generated feature code MUST pass the `ArchitectureVerifier` audit across all 9 invariants (including Rule 8 AppNavHost NavGraph registration and Rule 9 AppDatabase database name customization) before being presented to the user or staged in version control.
 7. **Pattern 2 Dedicated Detail Enforcement**: Agents MUST default to Pattern 1 (Shared Item Model) for all general feature prompts. Pattern 2 dedicated detail templates MUST ONLY be selected when the prompt explicitly requests a `"dedicated 'detail' model"`.
 
 ## Anti-Patterns & Pitfalls
@@ -79,6 +79,7 @@ To guarantee that generated code compiles cleanly without unresolved symbol erro
 | **Domain Framework Pollution** | Allowing Room annotations or Android SDK classes into the domain module destroys domain purity and hampers JVM testing. | Restrict `:feature:*-api` to pure Kotlin standard library and Coroutines. |
 | **Bypassing Verification Gate** | Accepting generated code without automated invariant auditing allows subtle threading or lifecycle bugs to reach production. | Require `ArchitectureVerifier` PASS status before code acceptance. |
 | **Orphan Feature UI Modules** | Omitting a feature UI module's NavGraph entry from `AppNavHost` leaves screens unreachable. | Verify and register every feature UI module as a nested NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`. |
+| **Unreplaced Database Name Placeholder** | Retaining the `"fooApp-appdatabase.db"` placeholder causes multi-app SQLite collisions and breaks production branding. | Replace `"fooApp"` with consuming project's app name in `AppDatabaseHiltModule` (e.g. `"${appName}-appdatabase.db"`). |
 
 ## Implementation Patterns & Templates
 

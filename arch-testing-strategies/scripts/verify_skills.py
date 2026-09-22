@@ -376,6 +376,7 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
     - Rule 5 (Layer 4 Screenshot Testing): Paparazzi snapshot tests must configure Paparazzi rule
     - Rule 6 (Layer 5 Rule Ordering): HiltAndroidRule order = 0 before createAndroidComposeRule order = 1
     - Rule 7 (Clean Architecture Boundary Invariant): -api code blocks must never import from -data
+    - Rule 8 (AppDatabase Name Customization): AppDatabase file name must not be equal to 'fooApp-appdatabase.db'
     """
     skill_name = skill_dir.name
 
@@ -447,6 +448,36 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                             )
                         else:
                             result.add_pass()
+
+        # Rule 8: AppDatabase File Name Customization
+        # In any Hilt module or Room database builder code, verify that the AppDatabase file name
+        # is not equal to "fooApp-appdatabase.db" and that "fooApp" was replaced with the consuming project's app name.
+        if md_file.name == "AppDatabaseHiltModuleTemplate.md":
+            if 'Replace "fooApp" with your app name' in content:
+                result.add_pass()
+            else:
+                result.add_fail(
+                    f"{md_file.relative_to(root_dir)}: Missing comment instructing to replace 'fooApp' with app name"
+                )
+        elif md_file.name.endswith(".md") and not md_file.name.endswith("PromptTemplate.md") and "acceptance-criteria" not in md_file.name:
+            if "databaseBuilder" in content and "AppDatabase" in content:
+                if '"fooApp-appdatabase.db"' in content:
+                    result.add_fail(
+                        f"Database Name Invariant Violation in {md_file.relative_to(root_dir)}: "
+                        "AppDatabase file name is equal to 'fooApp-appdatabase.db'. "
+                        "'fooApp' must be replaced with the consuming project's app name."
+                    )
+                else:
+                    result.add_pass()
+
+        if md_file.name == "ArchitectureVerificationPromptTemplate.md":
+            if "fooApp-appdatabase.db" in content and "Rule 9" in content:
+                result.add_pass()
+            else:
+                result.add_fail(
+                    f"{md_file.relative_to(root_dir)}: Missing Rule 9 verification that "
+                    "AppDatabase file name is not equal to 'fooApp-appdatabase.db'"
+                )
 
 
 def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):

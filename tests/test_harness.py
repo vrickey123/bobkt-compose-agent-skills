@@ -281,6 +281,74 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             self.assertIn('include(":feature:article-detail")', settings_snippet)
 
 
+class TestAppDatabaseVerification(unittest.TestCase):
+    """Verifies that the AppDatabase file name is not equal to 'fooApp-appdatabase.db' and 'fooApp' was replaced with consuming app name."""
+
+    def test_architecture_verification_prompt_includes_rule_9(self):
+        prompt_file = REPO_ROOT / "arch-template-driven-agent-framework" / "assets" / "ArchitectureVerificationPromptTemplate.md"
+        content = prompt_file.read_text(encoding="utf-8")
+        self.assertIn("Rule 9", content)
+        self.assertIn("fooApp-appdatabase.db", content)
+        self.assertIn("replaced with consuming project's app name", content)
+
+    def test_database_name_scenario_evaluates_and_forbids_placeholder(self):
+        scenarios_root = find_scenarios_root()
+        report = evaluate_skill(
+            skill_name="core-database-item-dao",
+            scenarios_root=scenarios_root,
+            use_mock=True,
+        )
+        self.assertEqual(report.passed_scenarios, report.total_scenarios)
+        evals = {e.scenario_name: e for e in report.scenario_results}
+        self.assertIn("app_database_hilt_module_database_name", evals)
+        res = evals["app_database_hilt_module_database_name"]
+        self.assertTrue(res.passed)
+        self.assertEqual(res.score, 100.0)
+        self.assertIn('"articleApp-appdatabase\\.db"', res.matched_expected)
+        self.assertEqual(len(res.matched_forbidden), 0)
+
+    def test_database_name_validation_fails_on_unreplaced_placeholder(self):
+        evaluator = CodeEvaluator()
+        scenario = Scenario(
+            name="test_db_name",
+            prompt="Create AppDatabaseHiltModule",
+            expected_patterns=['"articleApp-appdatabase\\.db"'],
+            forbidden_patterns=['"fooApp-appdatabase\\.db"'],
+        )
+        bad_code = 'Room.databaseBuilder(context, AppDatabase::class.java, "fooApp-appdatabase.db")'
+        eval_result = evaluator.evaluate(bad_code, scenario)
+        self.assertFalse(eval_result.passed)
+        self.assertIn('"fooApp-appdatabase\\.db"', eval_result.matched_forbidden)
+
+        good_code = 'Room.databaseBuilder(context, AppDatabase::class.java, "articleApp-appdatabase.db")'
+        eval_result_good = evaluator.evaluate(good_code, scenario)
+        self.assertTrue(eval_result_good.passed)
+
+    def test_scaffolder_generates_parameterized_database_name(self):
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            script_path = REPO_ROOT / "arch-template-driven-agent-framework" / "scripts" / "scaffold_feature.py"
+            cmd = [
+                sys.executable,
+                str(script_path),
+                "--name", "Article",
+                "--package", "com.example.feature.article",
+                "--output", tmpdir,
+                "--core-only",
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, f"scaffold_feature.py failed: {res.stderr}")
+
+            out_path = Path(tmpdir)
+            db_module = out_path / "core" / "database" / "src" / "main" / "kotlin" / "com" / "example" / "core" / "database" / "di" / "DatabaseHiltModule.kt"
+            self.assertTrue(db_module.exists())
+            db_code = db_module.read_text(encoding="utf-8")
+            self.assertNotIn('"fooApp-appdatabase.db"', db_code)
+            self.assertIn('"articleApp-appdatabase.db"', db_code)
+
+
 if __name__ == "__main__":
     unittest.main()
 

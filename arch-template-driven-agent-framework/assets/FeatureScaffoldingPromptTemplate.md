@@ -64,6 +64,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
      _Pattern 1: Detail Prompt_: `"Scaffold a new 'Article Detail' feature with bobkt templates."` &rarr; Builds `:feature:{{$featureNameKebab}}-detail` consuming `FooItem` via shared `FooItemsRepository`.
    - **Pattern 2: Separate Detail Model (Explicit Opt-In)**:
      _Pattern 2: Detail Prompt_: `"Scaffold a new 'Article' detail feature using a detail item model with bobkt templates."` &rarr; MUST ONLY be used when the prompt explicitly requests `"detail item model"` (or `"dedicated detail model"`). Builds `:feature:{{$featureNameKebab}}-detail` with dedicated `FooDetail` repository/DAO/screens.
+9. **AppDatabase Database Name Customization**: In `AppDatabaseHiltModule` (or `DatabaseHiltModule`), the database file name passed to `Room.databaseBuilder` MUST NOT be equal to `"fooApp-appdatabase.db"`. The placeholder `"fooApp"` MUST be replaced with the consuming project's app name (e.g., `"{{$featureNameCamel}}App-appdatabase.db"` or `"${appName}-appdatabase.db"`).
 
 ### Bottom-Up Template Substitution Table (Default: Pattern 1 - Shared Item Model):
 
