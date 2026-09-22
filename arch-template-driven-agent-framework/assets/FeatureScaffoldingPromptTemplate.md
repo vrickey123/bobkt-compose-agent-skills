@@ -32,7 +32,7 @@ Scaffold a production-ready Android feature named `{{$featureNamePascal}}` (e.g.
 To ensure every imported symbol exists and code compiles cleanly without unresolved type errors, generate the files **STRICTLY IN BOTTOM-UP ORDER**:
 
 1. **Stage 1: Core Modules Verification & Greenfield Scaffolding**:
-   - In greenfield projects (or when `:core` modules are missing from the project root), scaffold `:core:model`, `:core:utils`, `:core:database`, `:core:network`, `:core:outbox-dispatcher`, `:core:ui`, and `:core:designsystem` before proceeding to Stage 2.
+   - In greenfield projects (or when `:core` modules are missing from the project root), scaffold `:core:model`, `:core:utils`, `:core:database` (providing the app-wide `AppDatabase` singleton, Room schema, and DAOs), `:core:network`, `:core:outbox-dispatcher`, `:core:ui`, and `:core:designsystem` before proceeding to Stage 2.
    - In established projects, verify dependencies against pre-existing `:core:*` modules.
 2. **Stage 2: Feature-API Module (`:feature:{{$featureNameKebab}}-list-api` / `:feature:{{$featureNameKebab}}-api`)**:
    - Pure Kotlin domain entities, repository interfaces, and use cases.

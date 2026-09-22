@@ -52,7 +52,7 @@ import javax.inject.Inject
 class OfflineFirstFooItemsRepository @Inject constructor(
     private val db: RoomDatabase,
     private val fooItemEntityDao: FooItemEntityDao,
-    private val outboxDao: OutboxActionDao,
+    private val outboxActionDao: OutboxActionDao,
     private val remote: RetrofitRemoteDataSource,
     private val outboxDispatcher: OutboxDispatcher,
     private val dispatcher: CoroutineDispatcher,
@@ -90,7 +90,7 @@ class OfflineFirstFooItemsRepository @Inject constructor(
         // Atomic Room transaction: mutate local L2 cache & record durable OutboxAction (DD3)
         db.withTransaction {
             applyOptimisticUpdate(itemId, kind, payload)
-            outboxDao.insert(
+            outboxActionDao.insert(
                 OutboxActionEntity(
                     id = actionId,
                     itemId = itemId,

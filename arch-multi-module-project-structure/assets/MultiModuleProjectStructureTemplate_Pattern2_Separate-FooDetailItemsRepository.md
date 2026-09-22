@@ -88,7 +88,8 @@ project-root/
     │   └── di/
     │       └── NetworkHiltModule           # Hilt dependency injection & lifecycle scope
     ├── database/                           # Room base, AppDatabase entity graph, and persistence tables
-    │   ├── data/                           
+    │   ├── data/
+    │   │   ├── AppDatabase                 # Room Database used by whole app                           
     │   │   ├── ItemEntity                  # Room table for item metadata summaries
     │   │   ├── DetailEntity                # Room table for detail full content payloads
     │   │   ├── DetailInsetEntity           # Room table for polymorphic detail content insets

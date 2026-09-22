@@ -19,6 +19,7 @@ metadata:
 
 | Class / Concept | Purpose & Responsibility |
 | :--- | :--- |
+| `AppDatabase` | Central RoomDatabase instance for `:core:database` holding entity graphs and DAO accessors for the entire app. |
 | `ItemEntity` | L2 SQLite database table (`items`) caching feed items across process restarts. |
 | `FooItemEntityDao` | Room DAO interface exposing cold reactive `Flow<List<ItemEntity>>` and `@Upsert`. |
 | `ItemRemoteKeyEntity` | Table tracking next/previous opaque pagination cursors for Paging 3. |
@@ -31,6 +32,8 @@ metadata:
 4. **Pattern 1 Default**: Default to `ItemEntity` / `FooItemEntityDao`; use `DetailEntity` / `FooDetailEntityDao` only when requested.
 
 ## Code Templates & Assets
+- [AppDatabaseTemplate.md](assets/AppDatabaseTemplate.md): RoomDatabase definition for the app-wide SQLite database.
+- [AppDatabaseHiltModuleTemplate.md](assets/AppDatabaseHiltModuleTemplate.md): Singleton Hilt module providing AppDatabase and DAOs.
 - [FooItemEntityTemplate.md](assets/FooItemEntityTemplate.md): Room entity schema for feed items.
 - [FooItemEntityDaoTemplate.md](assets/FooItemEntityDaoTemplate.md): Reactive queries, batch upsert, and PagingSource DAO.
 - [DetailEntityTemplate.md](assets/DetailEntityTemplate.md): Pattern 2 dedicated detail cache entity.

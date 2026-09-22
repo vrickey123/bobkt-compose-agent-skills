@@ -104,13 +104,13 @@ on `foo-api`. See https://github.com/android/nowinandroid/discussions/1273.
 |--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
 | Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
 | Client Presentation & Business Logic | UI           | `:feature:foo`         | `FooListScreen`, `FooListViewModel`                                                             |
-| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `FooItemRepositoryImpl`, `NetworkItem`-`FooItem` DTO mappers, Hilt                              |
+| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `OfflineFirstFooItemsRepository`, `NetworkItem`-`FooItem` DTO mappers, Hilt                     |
 | Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
 | Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
 | Client Presentation & Business Logic | Data         | `:feature:detail-data` | `OfflineFirstFooDetailRepository` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
 | Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
-| Core/Common Platform Infrastructure  | Database     | `:core:database`       | `DAO`s (Room database), `FooItemEntity`, `FooDetailEntity`                                      |
+| Core/Common Platform Infrastructure  | Database     | `:core:database`       | `AppDatabase` (Room database), `DAO`s, `FooItemEntity`, `FooDetailEntity`                      |
 | Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
 | Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
 | Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
@@ -282,6 +282,8 @@ agent.
     - [`runNetworkCatchingTemplate.md`](core-network/assets/runNetworkCatchingTemplate.md)
     - [`NetworkHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
   - `:core:database`
+    - [`AppDatabaseTemplate.md`](core-database-item-dao/assets/AppDatabaseTemplate.md)
+    - [`AppDatabaseHiltModuleTemplate.md`](core-database-item-dao/assets/AppDatabaseHiltModuleTemplate.md)
     - [`DatabaseHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/DatabaseHiltModuleTemplate.md)
   - `:core:outbox`
     - [`OutboxDispatcherTemplate.md`](core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md)

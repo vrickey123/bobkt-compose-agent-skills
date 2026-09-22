@@ -52,7 +52,7 @@ import javax.inject.Inject
 class OfflineFirstFooDetailRepository @Inject constructor(
     private val db: RoomDatabase,
     private val fooDetailEntityDao: FooDetailEntityDao,
-    private val outboxDao: OutboxActionDao,
+    private val outboxActionDao: OutboxActionDao,
     private val remote: RetrofitRemoteDataSource,
     private val outboxDispatcher: OutboxDispatcher,
     private val dispatcher: CoroutineDispatcher,
@@ -101,7 +101,7 @@ class OfflineFirstFooDetailRepository @Inject constructor(
                 FooActionKind.UNLIKE -> fooDetailEntityDao.toggleLike(itemId = itemId, liked = false, delta = -1L)
                 else -> { /* non-toggle mutations */ }
             }
-            outboxDao.insert(actionEntity)
+            outboxActionDao.insert(actionEntity)
         }
 
         outboxDispatcher.kick()

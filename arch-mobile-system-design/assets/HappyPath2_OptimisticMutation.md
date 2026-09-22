@@ -10,7 +10,7 @@ sequenceDiagram
     participant VM as FooListViewModel
     participant UseCase as PerformFooActionUseCase
     participant Repo as FooItemsRepository
-    participant DB as Room SQLite (FooItemEntityDao + OutboxDao)
+    participant DB as Room SQLite (FooItemEntityDao + OutboxActionDao)
     participant Disp as OutboxDispatcher (WorkManager)
     participant Worker as SyncWorker (CoroutineWorker)
     participant API as REST API (/v1/items/{id}/actions)
@@ -24,7 +24,7 @@ sequenceDiagram
     rect rgb(240, 248, 255)
         Repo->>DB: db.withTransaction
         Repo->>DB: itemDao.toggleLike(itemId, liked = true)
-        Repo->>DB: outboxDao.insert(OutboxActionEntity(PENDING))
+        Repo->>DB: outboxActionDao.insert(OutboxActionEntity(PENDING))
         DB-->>Repo: Commit transaction
     end
 
@@ -37,14 +37,14 @@ sequenceDiagram
     Repo->>Disp: kick()
     Disp->>Worker: Enqueue OneTimeWork (ExistingWorkPolicy.KEEP)
     
-    Worker->>DB: outboxDao.getPendingActionsFIFO()
+    Worker->>DB: outboxActionDao.all()
     DB-->>Worker: List of OutboxActionEntity
 
     loop For each pending action
         Worker->>API: POST /v1/items/{id}/actions (Header: Idempotency-Key)
         alt 2xx Authoritative ACK
             API-->>Worker: 200 OK (NetworkOutboxActionResponse)
-            Worker->>DB: outboxDao.deleteById(actionId)
+            Worker->>DB: outboxActionDao.deleteByOpIds(listOf(actionId))
             Worker->>DB: itemDao.upsert(response.item.toEntity())
         else Transient 5xx / Network Timeout
             API-->>Worker: Error / Timeout

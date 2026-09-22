@@ -78,7 +78,8 @@ project-root/
     │   └── di/
     │       └── NetworkHiltModule           # Hilt dependency injection & lifecycle scope
     ├── database/                           # Room base, AppDatabase entity graph, and persistence tables
-    │   ├── data/                           
+    │   ├── data/
+    │   │   ├── AppDatabase                 # Room Database used by whole app                          
     │   │   ├── ItemEntity                  # Room table for items
     │   │   ├── ItemRemoteKeyEntity         # Room table for pagination keys
     │   │   └── OutboxActionEntity          # Room table for persistent outbox actions

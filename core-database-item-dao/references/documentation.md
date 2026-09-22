@@ -8,7 +8,7 @@ The UI and ViewModel observe cold Kotlin `Flow`s from the database. When the net
 | Attribute | Specification |
 | :--- | :--- |
 | **Layer & Scope** | Local Storage (`:core:database`) |
-| **Primary API** | `FooItemEntityDao`, `FooDetailEntityDao`, `ItemRemoteKeyDao` |
+| **Primary API** | `AppDatabase`, `FooItemEntityDao`, `FooDetailEntityDao`, `ItemRemoteKeyDao` |
 | **Key Collaborators** | `AppDatabase`, `OfflineFirstFooItemsRepository`, `FooItemRemoteMediator` |
 
 ---
@@ -29,6 +29,16 @@ The UI and ViewModel observe cold Kotlin `Flow`s from the database. When the net
 ---
 
 ## Data Models & Schema
+
+### `AppDatabase` (`Room Database`)
+*Central application-wide `RoomDatabase` defined in `:core:database`, unifying the SQLite schema graph and providing single-instance connection pooling for all features.*
+
+| Attribute / Property | Specification | Description |
+| :--- | :--- | :--- |
+| `entities` | `[ItemEntity::class, OutboxActionEntity::class]` | Root entity registration list (with optional `DetailEntity`, `ItemRemoteKeyEntity`). |
+| `version` | `1` | Database schema version for migration tracking. |
+| `exportSchema` | `true` | Exports schema JSON for migration validation. |
+| `Scope` | `@Singleton` | Instantiated once via `AppDatabaseHiltModule` across the app process. |
 
 ### `ItemEntity` (`Room Entity`)
 *Represents the normalized local SQLite table (`items`) surviving migrations and driving reactive L2 cache.*
@@ -126,6 +136,8 @@ Room automatically generates an invalidation-aware `PagingSource<Int, ItemEntity
 | **Overwriting Unsettled Optimistic State** | Replacing local entity with stale server response reverts optimistic changes before outbox ACKs. | Preserve local pending outbox actions during head-page upsert. |
 
 ## Implementation Patterns & Templates
+- [AppDatabaseTemplate.md](../assets/AppDatabaseTemplate.md)
+- [AppDatabaseHiltModuleTemplate.md](../assets/AppDatabaseHiltModuleTemplate.md)
 - [FooItemEntityTemplate.md](../assets/FooItemEntityTemplate.md)
 - [FooItemEntityDaoTemplate.md](../assets/FooItemEntityDaoTemplate.md)
 - [DetailEntityTemplate.md](../assets/DetailEntityTemplate.md)
@@ -139,6 +151,8 @@ Room automatically generates an invalidation-aware `PagingSource<Int, ItemEntity
 - [documentation.md](../../data-repository/references/documentation.md)
 
 ## Documentation Web Links
+- https://developer.android.com/training/data-storage/room
+- https://developer.android.com/training/data-storage/room/migrating-db-versions
 - https://returnzero.dev/study/mobile/design/android-app-template#design
 - https://returnzero.dev/study/mobile/design/android-app-template#dd5
 - https://returnzero.dev/study/mobile/concepts/persistence#room
