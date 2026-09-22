@@ -112,16 +112,16 @@ Project's Multi-Module Templates:
     │   ├── navigation/           # AppNavHost
     │   └── di/
     ├── feature/                  # Client Presentation & Business Logic
-    │   ├── foo-list/             # `FooListScreen`, `FooListViewModel`
-    │   ├── foo-list-data/        # `OfflineFirstFooItemsRepository`,
-    │   ├── foo-list-api/         # `FooItem`, `interface FooItemsRepository`, `FooItemMapper`
+    │   ├── foo-list/             # FooListScreen, FooListViewModel
+    │   ├── foo-list-data/        # OfflineFirstFooItemsRepository,
+    │   ├── foo-list-api/         # FooItem, interface FooItemsRepository, FooItemMapper
     │   ├── foo-detail/           
     │   ├── foo-detail-data/
     │   └── foo-detail-api/
     └── core/                     # Core/Common Platform Infrastructure
-        ├── outbox-dispatcher/    # Background processing for user `OutboxAction`s
-        ├── network/              # `RemoteDataSource` (OkHttp, Retrofit), `NetworkFooItem`
-        ├── database/             # Room `AppDatabase`, `DAO`s, `FooItemEntity`
+        ├── outbox-dispatcher/    # Background processing for user OutboxActions
+        ├── network/              # RemoteDataSource (OkHttp, Retrofit), NetworkFooItem
+        ├── database/             # Room `AppDatabase, DAOs, FooItemEntity
         ├── ui/                   # Shared Compose UI component library 
         ├── designsystem/         # Compose theme, design tokens
         └── utils/
