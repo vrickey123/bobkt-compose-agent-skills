@@ -248,8 +248,13 @@ def substitute_template(
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.usecase\.GetFooDetailUseCase",
+        r"import com\.example\.feature\.foo_detail\.api\.usecase\.(?:GetFooDetailUseCase|GetFooItemDetailUseCase)",
         f"import {package}.api.usecase.Get{pascal}DetailUseCase",
+        res,
+    )
+    res = re.sub(
+        r"import com\.example\.feature\.foo_detail\.api\.usecase\.",
+        f"import {package}.api.usecase.",
         res,
     )
     res = re.sub(
@@ -1751,6 +1756,15 @@ dependencies {{
         write_file(dest, subbed)
         print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}ItemEntity.kt")
 
+    # Local Room DAO for Item
+    dao_tmpl = repo_root / "core-database-item-dao/assets/FooItemEntityDaoTemplate.md"
+    if dao_tmpl.exists():
+        code = extract_code_block(dao_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template(code, pascal, snake, kebab, package)
+        dest = data_dir / f"src/main/kotlin/{pkg_path}/data/local/{pascal}ItemEntityDao.kt"
+        write_file(dest, subbed)
+        print(f"  [OK] Generated feature/{kebab}-data/src/main/kotlin/{pkg_path}/data/local/{pascal}ItemEntityDao.kt")
+
     # Three-Model Mappers
     mapper_tmpl = repo_root / "data-repository/assets/FooItemMapperTemplate.md"
     if mapper_tmpl.exists():
@@ -1871,6 +1885,7 @@ dependencies {{
     implementation(projects.feature.{api_accessor})
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)
+    implementation(projects.core.network)
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.compose.material3)
@@ -1888,14 +1903,7 @@ dependencies {{
     state_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md"
     if state_tmpl.exists():
         raw_state = extract_code_block(state_tmpl.read_text(encoding="utf-8"))
-        state_code = f"""package {package}.ui
-
-import com.example.core.utils.DomainError
-import {package}.api.model.{pascal}Item
-
-{raw_state.strip()}
-"""
-        subbed = substitute_template(state_code, pascal, snake, kebab, package)
+        subbed = substitute_template(raw_state, pascal, snake, kebab, package)
         dest = list_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt"
         write_file(dest, subbed)
         print(f"  [OK] Generated feature/{kebab}-list/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")

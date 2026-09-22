@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list
+package com.example.feature.foo_list.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,7 +33,7 @@ class FooListViewModel @Inject constructor(
     private val isRefreshing = MutableStateFlow(false)
 
     // Drives top-level non-blocking offline banner (Return Zero DD4)
-    val isOffline: StateFlow<Boolean> = networkObserver.observe()
+    val isOffline: StateFlow<Boolean> = networkObserver.isOnline
         .combine(isRefreshing) { isOnline, _ -> !isOnline }
         .stateIn(
             scope = viewModelScope,

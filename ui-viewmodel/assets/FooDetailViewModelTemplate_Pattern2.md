@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_detail
+package com.example.feature.foo_detail.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
