@@ -1,6 +1,6 @@
 ```
 project-root/
-├── app/                                    # assembles everything, no logic
+├── app/                                    # MainActivity-Compose hook, AppNavHost
 │   ├── ui/
 │   │   ├── MainActivity                    # Single Activity app entry point that hosts App Composable
 │   │   ├── MainApplication
@@ -65,7 +65,7 @@ project-root/
     │   │   └── SyncWorker                  # WorkManager background orchestration worker
     │   └── di/                             
     │       └── OutboxHiltModule            # Hilt dependency injection module
-    ├── network/                            # OkHttp + Retrofit base
+    ├── network/                            # OkHttp + Retrofit
     │   ├── data/                           # Network wire models
     │   │   ├── NetworkItem                 # Network wire model for Item
     │   │   ├── NetworkItemsPage            # Network wire model for page of Items and cursor
@@ -77,7 +77,7 @@ project-root/
     │   │   └── RetrofitAppApi              # Implementation
     │   └── di/
     │       └── NetworkHiltModule           # Hilt dependency injection & lifecycle scope
-    ├── database/                           # Room base, AppDatabase entity graph, and persistence tables
+    ├── database/                           # Room, AppDatabase entity graph, and persistence tables
     │   ├── data/
     │   │   ├── AppDatabase                 # Room Database used by whole app                          
     │   │   ├── ItemEntity                  # Room table for items

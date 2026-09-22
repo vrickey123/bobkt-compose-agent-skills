@@ -4,20 +4,25 @@ The multi-module project structure enforces the six-layer mobile system design a
 
 In addition to enforcing a separation of concerns; benefits include faster build times and large team organizational scale (see [Return Zero Modularization](https://returnzero.dev/study/mobile/design/android-app-template#dd6)).
 
+The module structure follows a "by-the-book" clean architecture that separates
+ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The
+`foo-data` module depends on the `foo-api` domain module. See [Now In Android discussion 1273 ](https://github.com/android/nowinandroid/discussions/1273).
+
 | System Layer                         | Client Layer | Module                 | Examples                                                                                        |
 |--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
 | Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
-| Client Presentation & Business Logic | UI           | `:feature:foo-list`    | `FooListScreen`, `FooListViewModel`                                                             |
-| Client Presentation & Business Logic | Data         | `:feature:foo-list-data` | `OfflineFirstFooItemsRepository`, `NetworkItem`-`FooItem` DTO mappers, Hilt                   |
-| Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
-| Client Presentation & Business Logic | UI           | `:feature:foo-detail`   | `FooDetailScreen`, `FooDetailViewModel`                                                         |
-| Client Presentation & Business Logic | Data         | `:feature:foo-detail-data` | `OfflineFirstFooDetailRepository` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
-| Client Presentation & Business Logic | Domain       | `:feature:foo-detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
+| Client Presentation & Business Logic | UI           | `:feature:foo`         | `FooListScreen`, `FooListViewModel`                                                             |
+| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `OfflineFirstFooItemsRepository`, `NetworkItem`-`FooItem` DTO mappers, Hilt                     |
+| Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | `FooItem` model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
+| Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
+| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `OfflineFirstFooDetailRepository` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
+| Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
 | Core/Common Platform Infrastructure  | Database     | `:core:database`       | `AppDatabase` (Room database), `DAO`s, `FooItemEntity`, `FooDetailEntity`                      |
 | Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
 | Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
-| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
+| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions            
+
 
 ## Component Overview
 

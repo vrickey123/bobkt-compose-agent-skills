@@ -90,30 +90,42 @@ Network, Backend.
   request fails.
 
 ![ReturnZero_App-Template_L3_High-Level-Design.png](arch-mobile-system-design/assets/ReturnZero_App-Template_L3_High-Level-Design.png)
+
 _Source: [Return Zero App Template - High Level Design](https://returnzero.dev/study/mobile/design/android-app-template#design). Highly recommended. Please consider a subscription._
 
 ### Multi-Module Structure
 The multi-module project structure enforces the six-layer mobile system design
 across Android `app` and `library` modules.
 
-The module structure follows a by-the-book clean architecture that separates ui,
-data, and domain with`foo`, `foo-data`, and `foo-api` where `foo-data` depends
-on `foo-api`. See https://github.com/android/nowinandroid/discussions/1273.
+The module structure follows a "by-the-book" clean architecture that separates 
+ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The 
+`foo-data` module depends on the `foo-api` domain module. See [Now In Android discussion 1273 ](https://github.com/android/nowinandroid/discussions/1273).
 
-| System Layer                         | Client Layer | Module                 | Examples                                                                                        |
-|--------------------------------------|--------------|------------------------|-------------------------------------------------------------------------------------------------|
-| Client Presentation & Business Logic | UI           | `:app`                 | `AppNav`                                                                                        |
-| Client Presentation & Business Logic | UI           | `:feature:foo`         | `FooListScreen`, `FooListViewModel`                                                             |
-| Client Presentation & Business Logic | Data         | `:feature:foo-data`    | `OfflineFirstFooItemsRepository`, `NetworkItem`-`FooItem` DTO mappers, Hilt                     |
-| Client Presentation & Business Logic | Domain       | `:feature:foo-api`     | FooItem model, `FooItemRepository` interface, `GetFooItemUseCase`                               |
-| Client Presentation & Business Logic | UI           | `:feature:detail`      | `FooDetailScreen`, `FooDetailViewModel`                                                         |
-| Client Presentation & Business Logic | Data         | `:feature:detail-data` | `OfflineFirstFooDetailRepository` (pattern 2), `NetworkDetail`-`FooDetail` DTO mappers (pattern 2), Hil |
-| Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
-| Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
-| Core/Common Platform Infrastructure  | Database     | `:core:database`       | `AppDatabase` (Room database), `DAO`s, `FooItemEntity`, `FooDetailEntity`                      |
-| Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
-| Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
-| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
+Project's Multi-Module Templates:
+1. [Pattern 1: Shared FooItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
+2. [Pattern 2: Separate FooDetailItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
+
+```
+    project-root/
+    ├── app/                      # Client App
+    │   ├── ui/                   # MainActivity-Compose hook, MainApplication
+    │   ├── navigation/           # AppNavHost
+    │   └── di/
+    ├── feature/                  # Client Presentation & Business Logic
+    │   ├── foo-list/             # `FooListScreen`, `FooListViewModel`
+    │   ├── foo-list-data/        # `OfflineFirstFooItemsRepository`,
+    │   ├── foo-list-api/         # `FooItem`, `interface FooItemsRepository`, `FooItemMapper`
+    │   ├── foo-detail/           
+    │   ├── foo-detail-data/
+    │   └── foo-detail-api/
+    └── core/                     # Core/Common Platform Infrastructure
+        ├── outbox-dispatcher/    # Background processing for user `OutboxAction`s
+        ├── network/              # `RemoteDataSource` (OkHttp, Retrofit), `NetworkFooItem`
+        ├── database/             # Room `AppDatabase`, `DAO`s, `FooItemEntity`
+        ├── ui/                   # Shared Compose UI component library 
+        ├── designsystem/         # Compose theme, design tokens
+        └── utils/
+```
 
 ### Test Strategy
 #### Verification
