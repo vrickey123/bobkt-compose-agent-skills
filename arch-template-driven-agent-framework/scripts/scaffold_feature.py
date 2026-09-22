@@ -78,7 +78,7 @@ def parse_args():
     parser.add_argument(
         "--kotlin",
         default=None,
-        help="Target Kotlin language version (e.g. 2.0.21, 2.3). Defaults to 2.3 for AGP 9+, or 2.0.21 for AGP 8.",
+        help="Target Kotlin language version (e.g. 2.0.21, 2.3.20). Defaults to 2.3.20 for AGP 9+, or 2.0.21 for AGP 8.",
     )
     args = parser.parse_args()
     if not args.core_only:
@@ -485,7 +485,7 @@ def detect_kotlin_version(output_dir: Path, cli_kotlin: str | None = None, is_ag
     """
     Detect Kotlin version from CLI flag or existing gradle/libs.versions.toml.
     Based on official Android requirements table (developer.android.com/build/kotlin-support),
-    Kotlin 2.3 is supported on AGP 9.x+ (9.0.28+), while AGP 8.x defaults to 2.0.21.
+    Kotlin 2.3.20 is supported on AGP 9.x+ (9.0.28+), while AGP 8.x defaults to 2.0.21.
     """
     if cli_kotlin:
         return cli_kotlin.strip()
@@ -497,7 +497,7 @@ def detect_kotlin_version(output_dir: Path, cli_kotlin: str | None = None, is_ag
         if match:
             return match.group(1).strip()
 
-    return "2.3" if is_agp_9_plus else "2.0.21"
+    return "2.3.20" if is_agp_9_plus else "2.0.21"
 
 
 def get_android_library_plugins(
@@ -635,6 +635,7 @@ android {{
 }}
 
 dependencies {{
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -688,6 +689,7 @@ android {{
 }}
 
 dependencies {{
+    implementation(platform(libs.androidx.compose.bom))
     implementation(projects.core.designsystem)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -1103,13 +1105,15 @@ def get_version_catalog_content(
 ) -> str:
     if is_agp_9_plus:
         hilt_ver = "2.59.2"
-        kotlin_ver = kotlin_version or "2.3"
+        kotlin_ver = kotlin_version or "2.3.20"
+        room_ver = "2.7.2"
     else:
         hilt_ver = "2.51.1"
         kotlin_ver = kotlin_version or "2.0.21"
+        room_ver = "2.6.1"
 
     if "2.3" in kotlin_ver:
-        ksp_ver = "2.3.0-1.0.31"
+        ksp_ver = "2.3.12"
     else:
         ksp_ver = "2.0.21-1.0.28"
 
@@ -1122,7 +1126,7 @@ coroutines = "1.9.0"
 datetime = "0.6.1"
 serialization = "1.7.3"
 coil = "2.7.0"
-room = "2.6.1"
+room = "{room_ver}"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
 work = "2.10.0"
@@ -1863,6 +1867,7 @@ android {{
 }}
 
 dependencies {{
+    implementation(platform(libs.androidx.compose.bom))
     implementation(projects.feature.{api_accessor})
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)
@@ -1933,6 +1938,7 @@ android {{
 }}
 
 dependencies {{
+    implementation(platform(libs.androidx.compose.bom))
     implementation(projects.feature.{api_accessor})
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)

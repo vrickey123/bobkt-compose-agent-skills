@@ -264,9 +264,10 @@ According to Google's official [Android Kotlin Support Matrix](https://developer
 - **AGP 9.x+ (specifically 9.0.28+) requires Kotlin 2.3+**.
 - Attempting to compile AGP 9.x+ projects with Kotlin 2.0 results in compiler and plugin version mismatches.
 - Version alignment for AGP 9.x+:
-  - `kotlin = "2.3"`
-  - `ksp = "2.3.0-1.0.31"`
+  - `kotlin = "2.3.20"`
+  - `ksp = "2.3.12"`
   - `hilt = "2.59.2"`
+  - `room = "2.7.2"`
 
 #### Built-in Kotlin Android Support (No `kotlin.android` in Android Modules)
 - **AGP 9.x+**: Native Kotlin support is built directly into `com.android.application` and `com.android.library`. Applying `alias(libs.plugins.kotlin.android)` causes a Gradle configuration collision:
@@ -305,9 +306,10 @@ Modern environments (such as Gradle daemons on Java 25+ or AGP 9.x+) require two
 
 | Configuration / Scope | AGP 8.x (Default) | AGP 9.x+ |
 | :--- | :--- | :--- |
-| **Kotlin Version** | `2.0.21` | `2.3` (per official Google support table) |
-| **KSP Version** | `2.0.21-1.0.28` | `2.3.0-1.0.31` |
+| **Kotlin Version** | `2.0.21` | `2.3.20` (per official Google support table) |
+| **KSP Version** | `2.0.21-1.0.28` | `2.3.12` |
 | **Dagger Hilt Version** | `2.51.1` | `2.59.2+` |
+| **Room Version** | `2.6.1` | `2.7.2` (KSP2 compatibility fix) |
 | **Android Library Modules** (`:core:ui`, `:feature:*`) | `android.library` + `kotlin.android` | `android.library` only (omits `kotlin.android`) |
 | **Pure Kotlin Modules** (`:core:model`, `:feature:*-api`) | `kotlin.jvm` | `kotlin.jvm` |
 | **Hilt in Library Submodules** | `ksp` (+ optional `hilt`) | `ksp(libs.hilt.compiler)` only (omits `hilt` plugin) |
