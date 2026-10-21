@@ -61,7 +61,7 @@ my-skill/
 ```
 
 ### Token Sipping Protocol
-To maximize LLM precision, prevent context rot, and minimize token consumption,
+To minimize token spend, agent sprawl, and architectural drift;
 coding agents query information in strict ascending hierarchy:
 
 ```
