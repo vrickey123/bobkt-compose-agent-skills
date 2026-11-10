@@ -2,7 +2,11 @@
 
 **"Bobcat" Kotlin Compose Agent Skills** is an **_experimental_**, 
 template-driven AI agent skill repository for Android and Kotlin Multiplatform 
-applications.
+applications following the [agentskills.io](https://agentskills.io/home) specification.
+
+Its goal is to minimize **architectural drift** and **token spend** with 
+***modular code templates*** for consistent code generation for any domain in a 
+***multi-module clean architecture***.
 
 The name "bobkt" is a play on ["Uncle Bob" (Robert C. Martin)](https://www.google.com/search?q=uncle+bob+programming),
 the software engineer credited with popularizing clean architecture, and [Kotlin's](https://kotlinlang.org/)
@@ -36,8 +40,11 @@ prompts, and architectural options.
 ---
 
 ## Goal
-Agent skills that can scaffold `foo-list` and `foo-detail` project using code
-templates within a closed system architecture to minimize token spend.
+Agent skills that can scaffold `foo-list` and `foo-detail` project using modular 
+code templates within a closed system architecture. 
+
+Aims to minimize **architectural drift** and **token spend** for consistent code 
+generation for any domain in a **multi-module clean architecture**.
 
 1. **Creation: Template-driven** Kotlin Compose code generation following design 
    pattern
