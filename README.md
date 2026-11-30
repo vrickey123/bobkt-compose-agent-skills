@@ -16,26 +16,16 @@ abbreviation of "kt".
 <p style="text-align: center"><em>A bobcat resting on a Compose UI wireframe — Gemini</em></p>
 
 ## Quick Start: Template-Driven Feature Scaffolding
-Create a new feature by substituting `Foo` abstractions with your domain (e.g.
-`Article`, `Podcast`, `Weather`).
+Create new features, modules, or individual components by substituting `Foo` abstractions with your domain (e.g. `Article`, `Podcast`, `Weather`).
 
-_Pattern 1: List Prompt_
-```
- Scaffold a new 'Article' feature with bobkt templates.
-```
+See **[PROMPT.md](PROMPT.md)** for detailed scaffolding instructions, agent prompts, and architectural options at three granularity levels:
 
-_Pattern 1: Detail Prompt_
-```
- Scaffold a new 'Article Detail' feature with bobkt templates.
-```
-
-_Pattern 2: Detail Prompt_
-```
- Scaffold a new 'Article' detail feature using a detail item model with bobkt templates.
-```
-
-See for **[PROMPT.md](PROMPT.md)**: detailed scaffolding instructions, agent
-prompts, and architectural options.
+1. **[Scaffold Project](PROMPT.md#1-scaffold-project)**: Scaffold a complete multi-module feature triad (List & Detail patterns).
+   > *"Scaffold a new 'Article' feature with bobkt templates."*
+2. **[Scaffold Module](PROMPT.md#2-scaffold-module)**: Build out a specific architectural layer (e.g., `core-database-item-dao`, `ui-screen`).
+   > *"Scaffold a new Room Database entity and DAO for 'Article' using the `core-database-item-dao` skill."*
+3. **[Scaffold Component](PROMPT.md#3-scaffold-component)**: Scaffold single, specific classes using individual asset templates.
+   > *"Scaffold an 'Article' domain model using `FooItemTemplate.md`."*
 
 ---
 
