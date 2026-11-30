@@ -9,7 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.app.MainActivity
-import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.client.RemoteDataSource
 import com.example.core.network.di.NetworkDataSourceModule
 import com.example.core.network.model.NetworkItem
 import com.example.core.network.model.NetworkItemContent

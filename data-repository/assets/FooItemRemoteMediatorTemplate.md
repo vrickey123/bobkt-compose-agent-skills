@@ -11,7 +11,7 @@ import com.example.core.database.dao.FooItemEntityDao
 import com.example.core.database.dao.ItemRemoteKeyDao
 import com.example.core.database.entity.ItemEntity
 import com.example.core.database.entity.ItemRemoteKeyEntity
-import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.client.RemoteDataSource
 import com.example.core.network.model.NetworkItemsPage
 import com.example.feature.foo_list.data.mapper.toEntities
 import retrofit2.HttpException
