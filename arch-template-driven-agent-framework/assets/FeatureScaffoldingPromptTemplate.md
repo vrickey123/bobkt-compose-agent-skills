@@ -118,8 +118,9 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | Target File | Description |
 |:---|:---|
 | `settings.gradle.kts` | Enable `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` and include `:feature:{{$featureNameKebab}}-list-api`, `:feature:{{$featureNameKebab}}-list-data`, `:feature:{{$featureNameKebab}}-list` (or `:feature:{{$featureNameKebab}}-detail` for detail scaffolding), plus `:core:*` modules |
-| `build.gradle.kts` (root) | Root plugin classpath declarations with `apply false` for subprojects (eliminates unresolved plugin DSL errors) |
-| `gradle/libs.versions.toml` | Version Catalog defining all library versions, dependencies, and plugins matching generated code |
+| `build.gradle.kts` (root) | Root plugin classpath declarations with `apply false` following `build-gradle-kts/assets/project_build_gradle_kts_template.md` |
+| `app/build.gradle.kts` | App module dependencies and Compose/Hilt configuration following `build-gradle-kts/assets/app_build_gradle_kts_template.md` |
+| `gradle/libs.versions.toml` | Version Catalog defining dependencies and plugins following `build-gradle-kts/assets/libs_versions_toml_template.md` |
 | `gradle-sync/verification_plan.md` | Verification checklist (including Rule 8 AppNavHost NavGraph registration) and bottom-up compilation execution sequence |
 
 ##### Stage 6 Reference: `gradle/libs.versions.toml` (Merge missing plugins, libraries, and versions)
