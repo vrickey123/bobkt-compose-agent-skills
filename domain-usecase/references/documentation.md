@@ -1,6 +1,6 @@
 # UseCase (Domain)
 
-A `UseCase` is a lightweight, pure Kotlin class, that contains the "business logic", API calls, and data transformations consumed by a `ViewModel`. By abstracting these to `UseCases`, away from `ViewModels` remain focused purely on state reduction and UI events. Additionally, we get an added benefit that `UseCase`s can be verified with rapid, zero-framework JVM unit tests (see [Return Zero Domain Boundary](https://returnzero.dev/study/mobile/design/android-app-template#dd1)).
+A `UseCase` is a lightweight, pure Kotlin class that contains the business logic, validation, and data transformations consumed by a `ViewModel`. By abstracting these to `UseCases`, `ViewModels` remain focused purely on state reduction and UI events. Additionally, `UseCases` can be verified with rapid, zero-framework JVM unit tests (see [Return Zero Domain Boundary](https://returnzero.dev/study/mobile/design/android-app-template#dd1)).
 
 ---
 
@@ -9,7 +9,7 @@ A `UseCase` is a lightweight, pure Kotlin class, that contains the "business log
 | Attribute | Specification |
 | :--- | :--- |
 | **Layer & Scope** | Domain Layer (`:feature:foo-list-api`, `:feature:foo-detail-api`) |
-| **Primary API** | `GetFooItemDetailUseCase`, `GetFooDetailUseCase`, `PerformFooActionUseCase` |
+| **Primary API** | `ObserveFooItemsUseCase`, `ObserveFooItemStaleWhileRevalidateUseCase`, `PerformFooActionUseCase`, `RefreshFooItemsUseCase`, `RefreshFooDetailUseCase` |
 | **Key Collaborators** | `FooItemsRepository`, `FooDetailRepository` |
 
 ---
@@ -18,8 +18,11 @@ A `UseCase` is a lightweight, pure Kotlin class, that contains the "business log
 
 | UseCase / Operator | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `GetFooItemDetailUseCase.invoke()` | `fooId: String` | `Flow<FooItemDetail>` | Cold `Flow` | Combines item observer and comment observer into composite presentation model (Pattern 1). |
-| `GetFooDetailUseCase.invoke()` | `itemId: String` | `Flow<FooDetail?>` | Cold `Flow` | Observes real-time full-content detail domain model with polymorphic insets (Pattern 2). |
+| `ObserveFooItemsUseCase.invoke()` | None | `Flow<List<FooItem>>` | Cold `Flow` | Observes real-time item list from `FooItemsRepository`. |
+| `ObserveFooItemStaleWhileRevalidateUseCase.invoke()` | `itemId: String, isOnline: Boolean` | `Flow<FooItem?>` | Cold `Flow` | Executes stale-while-revalidate caching and refresh strategy. |
+| `GetFooItemDetailUseCase.invoke()` | `itemId: String` | `Flow<FooItemDetail>` | Cold `Flow` | Combines item observer and comment observer into composite presentation model (Pattern 1). |
+| `RefreshFooItemsUseCase.invoke()` | None | `Unit` | `suspend` | Triggers list data refresh from `FooItemsRepository`. |
+| `RefreshFooDetailUseCase.invoke()` | `itemId: String` | `Unit` | `suspend` | Triggers full-content detail data refresh from `FooDetailRepository`. |
 | `PerformFooActionUseCase.invoke()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Unit` | `suspend` | Validates domain invariants and delegates optimistic execution to `FooItemsRepository`. |
 
 ---
@@ -31,7 +34,7 @@ A `UseCase` is a lightweight, pure Kotlin class, that contains the "business log
 | Model Name | Role | Package | Key Fields | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `FooItemDetail` | Presentation Model | `com.example.feature.foo_detail.api.model` | `item: FooItem`, `comments: List<Comment>` | Composite detail container returned by `GetFooItemDetailUseCase` (Pattern 1). |
-| `FooDetail` | Dedicated Domain Model | `com.example.feature.foo_detail.api.model` | `id`, `title`, `content`, `counters`, `actions` | Full-content detail entity returned by `GetFooDetailUseCase` (Pattern 2). |
+| `FooDetail` | Dedicated Domain Model | `com.example.feature.foo_detail.api.model` | `id`, `title`, `content`, `counters`, `actions` | Full-content detail entity returned by `RefreshFooDetailUseCase` (Pattern 2). |
 | `DetailInsetItem` | Inset Hierarchy | `com.example.feature.foo_detail.api.model` | `Paragraph`, `Image`, `Video`, `Header`, `Quote` | Polymorphic editorial blocks forming `FooDetail.content`. |
 | `FooActionKind` | Domain Enum | `com.example.feature.foo_list.api.model` | `LIKE`, `UNLIKE`, `COMMENT`, `SHARE`, `BOOKMARK` | Action kind discriminator passed to `PerformFooActionUseCase`. |
 | `FooItem` | Domain Entity | `com.example.feature.foo_list.api.model` | `id`, `title`, `imageUrl`, `counters`, `actions` | Core business model. |
@@ -41,14 +44,11 @@ A `UseCase` is a lightweight, pure Kotlin class, that contains the "business log
 ## Code Example
 
 ```kotlin
-class GetFooItemDetailUseCase @Inject constructor(
-    private val fooItemsRepository: FooItemsRepository,
+class ObserveFooItemsUseCase @Inject constructor(
+    private val fooItemsRepository: FooItemsRepository
 ) {
-    operator fun invoke(fooId: String): Flow<FooItemDetail> =
-        combine(
-            fooItemsRepository.observeItem(fooId),
-            fooItemsRepository.observeComments(fooId),
-        ) { item, comments -> FooItemDetail(item = item, comments = comments) }
+    operator fun invoke(): Flow<List<FooItem>> =
+        fooItemsRepository.observeItems()
 }
 ```
 
@@ -60,7 +60,7 @@ class GetFooItemDetailUseCase @Inject constructor(
 The Domain tier must contain **zero Android platform imports** (`android.*`, `androidx.*`). UseCases, value objects, and domain models must remain 100% pure Kotlin. This guarantees that all business logic can be unit-tested in plain JVM tests in `<10ms` without Robolectric or emulator overhead.
 
 ### 2. Dedicated UseCases for Divergent Reads
-Every distinct way to query or transform read data (e.g. `GetFooItemsUseCase`, `GetFooItemDetailUseCase`, `SearchFooItemsUseCase`) requires its own dedicated UseCase class.
+Every distinct way to query or transform read data (e.g. `ObserveFooItemsUseCase`, `ObserveFooItemStaleWhileRevalidateUseCase`, `GetFooItemDetailUseCase`) requires its own dedicated UseCase class.
 
 ### 3. Unified Mutation Action Pipeline (`PerformFooActionUseCase`)
 Mutations share the same atomic outbox execution pipeline:
@@ -88,9 +88,12 @@ If a `UseCase` is merely a 1-line pass-through delegating directly to a reposito
 ---
 
 ## Implementation Patterns & Templates
+- [ObserveFooItemsUseCaseTemplate.md](../assets/ObserveFooItemsUseCaseTemplate.md)
+- [ObserveFooItemStaleWhileRevalidateUseCase.md](../assets/ObserveFooItemStaleWhileRevalidateUseCase.md)
 - [PerformFooActionUseCaseTemplate.md](../assets/PerformFooActionUseCaseTemplate.md)
 - [GetFooItemDetailUseCaseTemplate.md](../assets/GetFooItemDetailUseCaseTemplate.md)
-- [GetFooDetailUseCaseTemplate.md](../assets/GetFooDetailUseCaseTemplate.md)
+- [RefreshFooItemsUseCaseTemplate.md](../assets/RefreshFooItemsUseCaseTemplate.md)
+- [RefreshFooDetailUseCaseTemplate.md](../assets/RefreshFooDetailUseCaseTemplate.md)
 
 ---
 

@@ -1753,7 +1753,7 @@ dependencies {
     ]
     if dedicated_detail:
         usecase_templates.append(
-            (repo_root / "domain-usecase/assets/GetFooDetailUseCaseTemplate.md", f"api/usecase/Get{pascal}DetailUseCase.kt")
+            (repo_root / "domain-usecase/assets/RefreshFooDetailUseCaseTemplate.md", f"api/usecase/Refresh{pascal}DetailUseCase.kt")
         )
     else:
         usecase_templates.append(

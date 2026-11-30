@@ -239,14 +239,17 @@ agent.
     - [`ActionStateTemplate.md`](data-model/assets/ActionStateTemplate.md)
     - [`OutboxActionTemplate.md`](data-model/assets/OutboxActionTemplate.md)
     - [`OfflineFirstFooItemsRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md)
+    - [`ObserveFooItemsUseCaseTemplate.md`](domain-usecase/assets/ObserveFooItemsUseCaseTemplate.md)
+    - [`ObserveFooItemStaleWhileRevalidateUseCase.md`](domain-usecase/assets/ObserveFooItemStaleWhileRevalidateUseCase.md)
     - [`PerformFooActionUseCaseTemplate.md`](domain-usecase/assets/PerformFooActionUseCaseTemplate.md)
+    - [`RefreshFooItemsUseCaseTemplate.md`](domain-usecase/assets/RefreshFooItemsUseCaseTemplate.md)
     - [`GetFooItemDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md) (Pattern 1)
   - `:feature:foo-detail-api`
     - [`FooItemDetailTemplate.md`](data-model/assets/FooItemDetailTemplate.md) (Pattern 1)
     - [`FooDetailTemplate.md`](data-model/assets/FooDetailTemplate.md) (Pattern 2)
     - [`DetailInsetItemTemplate.md`](data-model/assets/DetailInsetItemTemplate.md) (Pattern 2)
     - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
-    - [`GetFooDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooDetailUseCaseTemplate.md) (Pattern 2)
+    - [`RefreshFooDetailUseCaseTemplate.md`](domain-usecase/assets/RefreshFooDetailUseCaseTemplate.md) (Pattern 2)
 - `:feature:*-data`
   - `:feature:foo-list-data`
     - [`FooItemEntityTemplate.md`](core-database-item-dao/assets/FooItemEntityTemplate.md)
