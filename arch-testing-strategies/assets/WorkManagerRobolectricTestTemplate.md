@@ -8,7 +8,7 @@ import androidx.work.ListenableWorker
 import androidx.work.testing.TestListenableWorkerBuilder
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
-import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.client.RemoteDataSource
 import com.example.core.network.model.SyncResponse
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest

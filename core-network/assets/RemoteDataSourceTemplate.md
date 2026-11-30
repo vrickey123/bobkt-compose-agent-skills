@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.network.datasource
+package com.example.core.network.client
 
 import com.example.core.network.model.NetworkDetail
 import com.example.core.network.model.NetworkItem

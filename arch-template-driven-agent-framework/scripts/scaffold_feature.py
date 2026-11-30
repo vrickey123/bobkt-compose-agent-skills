@@ -752,7 +752,7 @@ dependencies {{
     write_file(net_dir / "build.gradle.kts", net_gradle)
     print("  [OK] Generated core/network/build.gradle.kts")
 
-    remote_code = """package com.example.core.network.datasource
+    remote_code = """package com.example.core.network.client
 
 import com.example.core.network.model.NetworkDetail
 import com.example.core.network.model.NetworkItem
@@ -774,8 +774,8 @@ interface RemoteDataSource {
     ): NetworkOutboxActionResponse
 }
 """
-    write_file(net_dir / "src/main/kotlin/com/example/core/network/datasource/RemoteDataSource.kt", remote_code)
-    print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/datasource/RemoteDataSource.kt")
+    write_file(net_dir / "src/main/kotlin/com/example/core/network/client/RemoteDataSource.kt", remote_code)
+    print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/client/RemoteDataSource.kt")
 
     net_models_code = """package com.example.core.network.model
 
@@ -1071,7 +1071,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.core.database.dao.OutboxActionDao
-import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.client.RemoteDataSource
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.IOException

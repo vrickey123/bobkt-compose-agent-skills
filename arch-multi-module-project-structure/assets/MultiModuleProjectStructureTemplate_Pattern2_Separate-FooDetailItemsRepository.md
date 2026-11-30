@@ -84,7 +84,7 @@ project-root/
     │   │   ├── NetworkDetailInset          # Network wire model for polymorphic detail insets
     │   │   ├── NetworkOutboxActionRequest  # Network wire model for OutboxAction request
     │   │   └── NetworkOutboxActionResponse # Network wire model for OutboxAction response
-    │   ├── network/
+    │   ├── client/
     │   │   ├── OkHttpClient                # OkHttp client instance
     │   │   ├── RemoteDataSource            # Interface (pure Kotlin)
     │   │   └── RetrofitAppApi              # Implementation

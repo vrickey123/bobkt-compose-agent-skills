@@ -6,7 +6,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.core.database.dao.OutboxActionDao
-import com.example.core.network.datasource.RemoteDataSource
+import com.example.core.network.client.RemoteDataSource
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.IOException
