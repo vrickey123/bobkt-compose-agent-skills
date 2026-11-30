@@ -479,6 +479,27 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                     "AppDatabase file name is not equal to 'fooApp-appdatabase.db'"
                 )
 
+        # Rule 10: Repository L1 & L2 Caching Invariant
+        if ("Repository" in md_file.name or skill_name == "data-repository") and "class OfflineFirst" in content:
+            has_l1 = bool(re.search(r"MutableStateFlow|L1|l1Cache", content))
+            has_l2 = bool(re.search(r"Dao|RoomDatabase|L2|Room", content))
+
+            if not has_l1:
+                result.add_fail(
+                    f"Repository L1 Cache Violation in {md_file.relative_to(root_dir)}: "
+                    "OfflineFirst repository template is missing L1 in-memory cache implementation (e.g., MutableStateFlow)"
+                )
+            else:
+                result.add_pass()
+
+            if not has_l2:
+                result.add_fail(
+                    f"Repository L2 Cache Violation in {md_file.relative_to(root_dir)}: "
+                    "OfflineFirst repository template is missing L2 Room persistence cache implementation (e.g., Dao / RoomDatabase)"
+                )
+            else:
+                result.add_pass()
+
 
 def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
     """Verify Microsoft testing workflow scenarios and acceptance criteria."""
