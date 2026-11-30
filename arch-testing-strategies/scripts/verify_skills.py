@@ -537,6 +537,16 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                     else:
                         result.add_pass()
 
+                    cast_match = re.search(r"\bas\s+[A-Za-z0-9_]*UiState\b", code)
+                    if cast_match:
+                        result.add_fail(
+                            f"ViewModel Type Safety Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                            f"ViewModel uses unsafe type cast '{cast_match.group(0)}'. "
+                            "ViewModels must use explicit type parameter mapping '.map<T, R> { ... }' instead of unsafe 'as UiState' casts."
+                        )
+                    else:
+                        result.add_pass()
+
         # Rule 12: Three-Model Mapper Function Usage Invariant
         if ("Repository" in md_file.name or skill_name == "data-repository") and "class OfflineFirst" in content:
             has_to_domain_mapper = bool(re.search(r"\.toDomain\(\)", content))
