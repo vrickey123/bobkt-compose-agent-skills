@@ -771,8 +771,10 @@ interface RemoteDataSource {
 
     net_models_code = """package com.example.core.network.model
 
+import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
 
+@InternalSerializationApi
 @Serializable
 data class NetworkItem(
     val id: String,
@@ -780,12 +782,14 @@ data class NetworkItem(
     val content: String = ""
 )
 
+@InternalSerializationApi
 @Serializable
 data class NetworkItemsPage(
     val items: List<NetworkItem> = emptyList(),
     val nextCursor: String? = null
 )
 
+@InternalSerializationApi
 @Serializable
 data class NetworkDetail(
     val id: String,
@@ -793,6 +797,7 @@ data class NetworkDetail(
     val body: String = ""
 )
 
+@InternalSerializationApi
 @Serializable
 data class NetworkOutboxActionRequest(
     val actionId: String,
@@ -800,6 +805,7 @@ data class NetworkOutboxActionRequest(
     val payload: String? = null
 )
 
+@InternalSerializationApi
 @Serializable
 data class NetworkOutboxActionResponse(
     val success: Boolean = true

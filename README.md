@@ -82,7 +82,7 @@ Empirical comparisons between template-driven scaffolding (`bobkt`) and unbounde
 
 > [!NOTE]
 > **Single-Feature Script vs Full Infrastructure Scaffolding**:
-> When executing a single isolated feature pass on an already-configured project, the ideal Token Sipping target is **~2,745 tokens**. In full multi-module greenfield scaffolding (building 7 core modules, 4 feature modules, and resolving Gradle/Hilt compilation DAGs), real-world spend scales to **~150k unique tokens**, still delivering **~72%–83% token savings** over unconstrained generation.
+> When executing a single isolated feature pass on an already-configured project, the ideal Token Sipping target is **~2,745 tokens**. In full multi-module greenfield scaffolding (building 7 core modules, 4 feature modules, and resolving Gradle/Hilt compilation DAGs), real-world spend scales to **~150k unique tokens**, still delivering **~72%–83% token savings** over unconstrained generation. See the full **[Weather Project Scaffolding Token Usage & Efficiency Report](../../SCAFFOLDING_TOKEN_REPORT.md)** for detailed metrics.
 
 
 ## System Architecture

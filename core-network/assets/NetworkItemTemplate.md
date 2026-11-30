@@ -2,25 +2,31 @@
 package com.example.core.network.model
 
 import kotlinx.datetime.Instant
+import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
 
+@InternalSerializationApi
 @Serializable
 data class Counters(
     val likes: Long = 0L,
     val comments: Long = 0L
 )
 
+@InternalSerializationApi
 @Serializable
 data class MyActions(
     val liked: Boolean = false
 )
 
+@InternalSerializationApi
 @Serializable
 sealed interface ItemContent {
+    @InternalSerializationApi
     @Serializable
     data class Text(val text: String) : ItemContent
 }
 
+@InternalSerializationApi
 @Serializable
 data class NetworkItem(
     val id: String,
