@@ -1,14 +1,15 @@
-```kotlin
 package com.example.core.database.dao
 
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.cash.turbine.test
 import com.example.core.database.AppDatabase
 import com.example.core.database.entity.ItemEntity
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Instant
 import org.junit.After
@@ -52,28 +53,31 @@ class FooItemEntityDaoRobolectricTest {
 
     @Test
     fun observeItems_emitsEmptyListInitially_thenEmitsUpsertedItems() = runTest {
-        fooItemEntityDao.observeItems().test {
-            // Initially empty
-            assertThat(awaitItem()).isEmpty()
-
-            // Insert single item
-            val item1 = ItemEntity(
-                id = "item-1",
-                authorId = "author-1",
-                createdAt = fixedTimestamp,
-                contentText = "First Post",
-                likesCount = 0,
-                commentsCount = 0,
-                isLiked = false
-            )
-            fooItemEntityDao.upsert(item1)
-
-            // Flow emits updated list
-            val emittedList = awaitItem()
-            assertThat(emittedList).hasSize(1)
-            assertThat(emittedList.first().id).isEqualTo("item-1")
-            assertThat(emittedList.first().contentText).isEqualTo("First Post")
+        val emissions = mutableListOf<List<ItemEntity>>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            fooItemEntityDao.observeItems().collect { emissions.add(it) }
         }
+
+        // Initially empty
+        assertThat(emissions.last()).isEmpty()
+
+        // Insert single item
+        val item1 = ItemEntity(
+            id = "item-1",
+            authorId = "author-1",
+            createdAt = fixedTimestamp,
+            contentText = "First Post",
+            likesCount = 0,
+            commentsCount = 0,
+            isLiked = false
+        )
+        fooItemEntityDao.upsert(item1)
+
+        // Flow emits updated list
+        val emittedList = emissions.last()
+        assertThat(emittedList).hasSize(1)
+        assertThat(emittedList.first().id).isEqualTo("item-1")
+        assertThat(emittedList.first().contentText).isEqualTo("First Post")
     }
 
     @Test
@@ -99,13 +103,11 @@ class FooItemEntityDaoRobolectricTest {
 
         fooItemEntityDao.upsertAll(listOf(earlierItem, laterItem))
 
-        fooItemEntityDao.observeItems().test {
-            val items = awaitItem()
-            assertThat(items).hasSize(2)
-            // Query orders by createdAt DESC
-            assertThat(items[0].id).isEqualTo("item-2")
-            assertThat(items[1].id).isEqualTo("item-1")
-        }
+        val items = fooItemEntityDao.observeItems().first()
+        assertThat(items).hasSize(2)
+        // Query orders by createdAt DESC
+        assertThat(items[0].id).isEqualTo("item-2")
+        assertThat(items[1].id).isEqualTo("item-1")
     }
 
     @Test
@@ -121,12 +123,14 @@ class FooItemEntityDaoRobolectricTest {
         )
         fooItemEntityDao.upsert(item)
 
-        fooItemEntityDao.observeItem("item-99").test {
-            assertThat(awaitItem()?.isLiked).isFalse()
-
-            fooItemEntityDao.toggleLike("item-99", liked = true)
-            assertThat(awaitItem()?.isLiked).isTrue()
+        val emissions = mutableListOf<ItemEntity?>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            fooItemEntityDao.observeItem("item-99").collect { emissions.add(it) }
         }
+
+        assertThat(emissions.last()?.isLiked).isFalse()
+
+        fooItemEntityDao.toggleLike("item-99", liked = true)
+        assertThat(emissions.last()?.isLiked).isTrue()
     }
 }
-```

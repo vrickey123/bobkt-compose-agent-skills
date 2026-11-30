@@ -44,7 +44,7 @@ Scaffold an {{$featureNamePascal}} engagement telemetry interaction test (`Track
 
 #### ViewModel Coroutines & StateFlow Test
 ```markdown
-Scaffold an {{$featureNamePascal}}ListViewModel coroutines and StateFlow test (`{{$featureNamePascal}}ListViewModelTest`) under package `{{$packageRoot}}.ui` using `arch-testing-strategies/assets/ViewModelCoroutinesTestTemplate.md`. Bind `MainDispatcherRule`, execute within `runTest`, and use CashApp Turbine (`viewModel.uiState.test { ... }`) with `advanceUntilIdle()` to assert LCE state transitions and WhileSubscribed(5_000) debounce behavior.
+Scaffold an {{$featureNamePascal}}ListViewModel coroutines and StateFlow test (`{{$featureNamePascal}}ListViewModelTest`) under package `{{$packageRoot}}.ui` using `arch-testing-strategies/assets/ViewModelCoroutinesTestTemplate.md`. Bind `MainDispatcherRule`, execute within `runTest`, and use `kotlinx-coroutines-test` (`backgroundScope` + `UnconfinedTestDispatcher`) with `advanceUntilIdle()` to assert LCE state transitions and WhileSubscribed(5_000) debounce behavior.
 ```
 
 ---

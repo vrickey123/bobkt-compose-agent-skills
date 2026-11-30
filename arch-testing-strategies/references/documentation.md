@@ -7,8 +7,8 @@ Comprehensive architectural specification and test methodology for modern Androi
 | Attribute | Specification |
 |:---|:---|
 | **Layer & Scope** | Architecture / Testing (`src/test` & `src/androidTest` across all modules) |
-| **Primary API** | 5-Layer Test Pyramid + Meszaros Double Taxonomy + MockK + Turbine + Robolectric + Paparazzi |
-| **Key Collaborators** | JUnit 4, Google Truth, MockK, Coroutines Test, Turbine, Robolectric, Paparazzi, Hilt Testing |
+| **Primary API** | 5-Layer Test Pyramid + Meszaros Double Taxonomy + MockK + Coroutines Test + Robolectric + Paparazzi |
+| **Key Collaborators** | JUnit 4, Google Truth, MockK, Coroutines Test, Robolectric, Paparazzi, Hilt Testing |
 
 ## Public API: Test Drivers & Framework Contracts
 
@@ -19,7 +19,7 @@ Comprehensive architectural specification and test methodology for modern Androi
 | **`coVerify { ... }`** | `ordering: Ordering = Ordering.UNORDERED`, `exactly: Int = -1`, `verifyBlock: suspend () -> Unit` | `Unit` | Coroutine Scope | Verifies that suspending calls occurred on MockK mocks matching the specified occurrence count. |
 | **`slot<T>()` & `capture(slot)`** | None | `CapturingSlot<T>` | Thread-Safe | Idiomatic Kotlin argument captor capturing method parameters during invocation verification. |
 | **`runTest`** | `context: CoroutineContext = EmptyCoroutineContext`, `testBody: suspend TestScope.() -> Unit` | `TestResult` (JVM Unit / Robolectric) | `StandardTestDispatcher` (Virtual Clock) | Executes suspending tests with auto-skipping `delay()`, virtual time advancement, and uncaught coroutine exception tracking. |
-| **`flow.test { ... }`** | `validate: suspend ReceiveTurbine<T>.() -> Unit` | `Unit` (Turbine Scope) | Current test scheduler | Captures cold/hot Flow emissions sequentially; asserts items via `awaitItem()`, `expectNoEvents()`, and `awaitComplete()`. |
+| **`backgroundScope`** | `TestScope.backgroundScope: CoroutineScope` | `CoroutineScope` | `UnconfinedTestDispatcher` | CoroutineScope cancelled at test completion; paired with `UnconfinedTestDispatcher` to collect `StateFlow` / `Flow` emissions synchronously. |
 | **`MainDispatcherRule`** | `val testDispatcher: TestDispatcher = StandardTestDispatcher()` | `TestWatcher` (JUnit 4 Rule) | Main thread replacement | Swaps `Dispatchers.Main` with a `TestDispatcher` before test execution and resets to platform Main after `@After`. |
 | **`createComposeRule()`** | None | `ComposeContentTestRule` | Compose Recomposer Sync | Standalone Compose test rule for headless composables; exposes `setContent { ... }` and semantics matchers on JVM/device. |
 | **`createAndroidComposeRule<A>()`** | Activity class: `Class<A>` | `AndroidComposeTestRule<ActivityScenarioRule<A>, A>` | Activity Lifecycle Sync | Hosts composable within a real `ComponentActivity` or `MainActivity`; used for screen-level and navigation integration tests. |
@@ -47,7 +47,7 @@ Comprehensive architectural specification and test methodology for modern Androi
 | Layer | Primary Target | Execution Environment | Typical Duration | Frameworks & Libraries | Assertion Scope |
 |:---|:---|:---|:---|:---|:---|
 | **Layer 1: Pure JVM Unit** | Domain Logic & Mappers | Plain JVM (`src/test`) | `< 10 ms` | JUnit 4, Google Truth, AssertK | Pure business rules, UseCase validation, Two-way DTO mappers. |
-| **Layer 2: ViewModel Coroutines** | ViewModels & StateFlows | Plain JVM (`src/test`) | `< 50 ms` | `kotlinx-coroutines-test`, Turbine, `MainDispatcherRule` | `StateFlow<UiState>` emission sequences, `WhileSubscribed(5_000)` debounce, LCE state transitions. |
+| **Layer 2: ViewModel Coroutines** | ViewModels & StateFlows | Plain JVM (`src/test`) | `< 50 ms` | `kotlinx-coroutines-test`, `MainDispatcherRule` | `StateFlow<UiState>` emission sequences, `WhileSubscribed(5_000)` debounce, LCE state transitions. |
 | **Layer 3: Robolectric Storage** | SQLite & Workers | Shadowed Android JVM (`src/test`) | `50 – 200 ms` | Robolectric (API 34), Room in-memory, WorkManager Test Driver | Room DAOs, SQLite foreign keys, database migrations, Outbox sync workers. |
 | **Layer 4: Compose UI & Snapshot** | Visuals & Semantics | JVM (Paparazzi) or Device | `100 – 500 ms` | Paparazzi (LayoutLib) / `createComposeRule` | Golden image pixel regression, dark/light theme parity, semantics tree node clicks. |
 | **Layer 5: Instrumentation E2E** | Full Navigation & Activity | Emulator / GMD (`src/androidTest`) | `2 – 15 seconds` | AndroidX Test, Android Test Orchestrator, Hilt | Real `MainActivity`, navigation back-stack, system dialogs, inter-module graph integration. |
@@ -91,7 +91,7 @@ Comprehensive architectural specification and test methodology for modern Androi
 - [MockkInteractionUnitTestTemplate.md](../assets/MockkInteractionUnitTestTemplate.md) - Layer 1 MockK interaction test for telemetry and side-effects.
 - [MainDispatcherRuleTemplate.md](../assets/MainDispatcherRuleTemplate.md) - Reusable JUnit 4 test watcher swapping `Dispatchers.Main` with `StandardTestDispatcher`.
 - [FakeFooItemsRepositoryTemplate.md](../assets/FakeFooItemsRepositoryTemplate.md) - Working in-memory fake repository backed by `MutableStateFlow`.
-- [ViewModelCoroutinesTestTemplate.md](../assets/ViewModelCoroutinesTestTemplate.md) - Layer 2 ViewModel coroutines, virtual clock, and Turbine state tests.
+- [ViewModelCoroutinesTestTemplate.md](../assets/ViewModelCoroutinesTestTemplate.md) - Layer 2 ViewModel coroutines, virtual clock, and backgroundScope StateFlow tests.
 - [RoomDaoRobolectricTestTemplate.md](../assets/RoomDaoRobolectricTestTemplate.md) - Layer 3 headless in-memory Room SQLite DAO queries and Flow observation.
 - [WorkManagerRobolectricTestTemplate.md](../assets/WorkManagerRobolectricTestTemplate.md) - Layer 3 background outbox worker execution using `TestListenableWorkerBuilder`.
 - [ComposeUiTestTemplate.md](../assets/ComposeUiTestTemplate.md) - Layer 4 headless UI test verifying semantics nodes, accessibility, and clicks.
@@ -115,7 +115,7 @@ Comprehensive architectural specification and test methodology for modern Androi
 
 - [MockK Kotlin Mocking Library](https://github.com/mockk/mockk) | [Return Zero Testing Guide](https://returnzero.dev/study/mobile/design/android-app-template#testing)
 - [Android Official Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies) | [Return Zero Build Systems](https://returnzero.dev/study/mobile/design/android-app-template#build-systems)
-- [Kotlinx Coroutines Test Guide](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/) | [CashApp Turbine](https://github.com/cashapp/turbine)
+- [Kotlinx Coroutines Test Guide](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
 - [CashApp Paparazzi Library](https://github.com/cashapp/paparazzi) | [Robolectric JVM Android Shadows](https://robolectric.org/)
 
 ## Dependencies (Version Catalog)
@@ -126,7 +126,6 @@ junit4 = "4.13.2"
 truth = "1.4.2"
 mockk = "1.13.12"
 kotlinx-coroutines = "1.9.0"
-turbine = "1.1.0"
 robolectric = "4.13"
 paparazzi = "1.3.4"
 androidx-test = "1.6.1"
@@ -140,7 +139,6 @@ test-truth = { module = "com.google.truth:truth", version.ref = "truth" }
 test-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 test-mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
-test-turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 # Layer 3: Robolectric Local Storage
 test-robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 test-room = { module = "androidx.room:room-testing", version.ref = "room" }
