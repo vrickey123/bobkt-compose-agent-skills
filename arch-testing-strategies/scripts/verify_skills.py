@@ -632,6 +632,101 @@ def verify_readme_templates(root_dir: Path, result: VerificationResult, verbose:
             result.add_pass()
 
 
+def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that all Feature, Core, and Hilt DI dependencies are added
+    to each module's build.gradle.kts file across app, feature, and core modules.
+    """
+    if verbose:
+        print("  [GRADLE] Checking build.gradle.kts dependencies across all modules...")
+
+    search_dirs = [root_dir]
+    if len(root_dir.parents) >= 2:
+        proj_root = root_dir.parents[1]
+        if (proj_root / "settings.gradle.kts").exists():
+            search_dirs.append(proj_root)
+    if (Path.cwd() / "settings.gradle.kts").exists() and Path.cwd() not in search_dirs:
+        search_dirs.append(Path.cwd())
+
+    seen_files = set()
+    for s_dir in search_dirs:
+        for g_file in s_dir.rglob("build.gradle.kts"):
+            if g_file in seen_files:
+                continue
+            seen_files.add(g_file)
+
+            rel_path = str(g_file.relative_to(s_dir))
+            if g_file == s_dir / "build.gradle.kts" or "build/" in rel_path or ".gradle/" in rel_path or ".artifacts" in rel_path:
+                continue
+
+            content = g_file.read_text(encoding="utf-8", errors="replace")
+
+            # 1. App Module (app/build.gradle.kts)
+            if g_file.parent.name == "app":
+                if not (re.search(r'project\(\":feature:', content) or "projects.feature." in content):
+                    result.add_fail(f"{rel_path}: Missing Feature module dependency (e.g. project(\":feature:...\"))")
+                else:
+                    result.add_pass()
+
+                if not (re.search(r'project\(\":core:', content) or "projects.core." in content):
+                    result.add_fail(f"{rel_path}: Missing Core module dependency (e.g. project(\":core:...\"))")
+                else:
+                    result.add_pass()
+
+                if not ("hilt" in content and ("ksp" in content or "hilt.android" in content or "hilt.compiler" in content)):
+                    result.add_fail(f"{rel_path}: Missing Hilt DI dependency or KSP compiler plugin")
+                else:
+                    result.add_pass()
+
+            # 2. Feature UI Modules (e.g. feature/weather-list/build.gradle.kts)
+            elif "feature/" in rel_path and not rel_path.endswith("-api/build.gradle.kts") and not rel_path.endswith("-data/build.gradle.kts"):
+                if not (re.search(r'project\(\":feature:[^\"]+-api\"\)', content) or ("projects.feature." in content and "Api" in content)):
+                    result.add_fail(f"{rel_path}: Missing Feature API dependency (e.g. projects.feature.*Api)")
+                else:
+                    result.add_pass()
+
+                if not ("projects.core.ui" in content or "projects.core.designsystem" in content or 'project(":core:ui")' in content or 'project(":core:designsystem")' in content):
+                    result.add_fail(f"{rel_path}: Missing Core UI / Designsystem dependency")
+                else:
+                    result.add_pass()
+
+                if not ("hilt" in content and ("hilt.android" in content or "hilt.compiler" in content or "hiltNavigationCompose" in content)):
+                    result.add_fail(f"{rel_path}: Missing Hilt DI dependency")
+                else:
+                    result.add_pass()
+
+            # 3. Feature Data Modules (e.g. feature/weather-data/build.gradle.kts)
+            elif rel_path.endswith("-data/build.gradle.kts"):
+                if not (re.search(r'project\(\":feature:[^\"]+-api\"\)', content) or ("projects.feature." in content and "Api" in content)):
+                    result.add_fail(f"{rel_path}: Missing Feature API dependency (e.g. projects.feature.*Api)")
+                else:
+                    result.add_pass()
+
+                if not ("projects.core.network" in content or "projects.core.database" in content or 'project(":core:network")' in content or 'project(":core:database")' in content):
+                    result.add_fail(f"{rel_path}: Missing Core Network or Database dependency")
+                else:
+                    result.add_pass()
+
+                if not ("hilt" in content and ("hilt.android" in content or "hilt.compiler" in content)):
+                    result.add_fail(f"{rel_path}: Missing Hilt DI dependency")
+                else:
+                    result.add_pass()
+
+        # 4. Feature API Modules (e.g. feature/weather-api/build.gradle.kts)
+            elif rel_path.endswith("-api/build.gradle.kts"):
+                if re.search(r'project\(\":feature:[^\"]+-data\"\)', content) or ("projects.feature." in content and "Data" in content):
+                    result.add_fail(f"{rel_path}: Feature API module illegally depends on Data layer")
+                else:
+                    result.add_pass()
+
+        # 5. Core Infrastructure Modules (e.g. core/network, core/database, core/outbox-dispatcher)
+            elif rel_path.startswith("core/") and not rel_path.startswith("core/utils") and not rel_path.startswith("core/model") and not rel_path.startswith("core/designsystem") and not rel_path.startswith("core/ui"):
+                if not ("hilt" in content and ("hilt.android" in content or "hilt.compiler" in content)):
+                    result.add_fail(f"{rel_path}: Missing Hilt DI dependency")
+                else:
+                    result.add_pass()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Comprehensive Skill Assertion Testing & Automated Verification"
@@ -644,6 +739,7 @@ def main():
     parser.add_argument("--scenarios", action="store_true", help="Verify Microsoft testing scenarios & acceptance criteria")
     parser.add_argument("--prompts", action="store_true", help="Verify prompt scaffolding patterns across PROMPT.md, assets, and scenarios")
     parser.add_argument("--readme", action="store_true", help="Verify README.md Template Classes & Composables lists all templates with links")
+    parser.add_argument("--gradle", action="store_true", help="Verify build.gradle.kts module dependencies for Feature, Core, and Hilt DI")
     parser.add_argument("--skill", type=str, help="Target specific skill directory")
     parser.add_argument("--verbose", action="store_true", help="Verbose execution logging")
 
@@ -669,7 +765,7 @@ def main():
 
     print(f"Found {len(skills)} active skill modules.\n")
 
-    run_all = args.all and not (args.spec or args.links or args.syntax or args.rules or args.scenarios or args.prompts or args.readme)
+    run_all = args.all and not (args.spec or args.links or args.syntax or args.rules or args.scenarios or args.prompts or args.readme or args.gradle)
 
     result = VerificationResult()
 
@@ -701,6 +797,11 @@ def main():
         if args.verbose:
             print(f"{BLUE}Checking root README.md template links...{RESET}")
         verify_readme_templates(workspace_root, result, args.verbose)
+
+    if run_all or args.gradle:
+        if args.verbose:
+            print(f"{BLUE}Checking build.gradle.kts module dependencies...{RESET}")
+        verify_module_gradle_dependencies(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
 

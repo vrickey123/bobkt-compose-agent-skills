@@ -149,7 +149,6 @@ rootProject.name = "App"
 include(":app")
 
 // Core Platform Modules
-include(":core:model")
 include(":core:concurrency")
 include(":core:utils")
 include(":core:network")
