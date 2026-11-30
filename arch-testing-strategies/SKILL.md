@@ -22,7 +22,7 @@ metadata:
 | Class / Concept | Purpose & Responsibility |
 | :--- | :--- |
 | Layer 1: JVM Unit Tests | Pure Kotlin business logic, UseCases, and Three-Model mappers (<10ms). |
-| Layer 2: ViewModel Coroutines | StateFlow emissions, `WhileSubscribed(5_000)`, `StandardTestDispatcher`, and Turbine (<50ms). |
+| Layer 2: ViewModel Coroutines | StateFlow emissions, `WhileSubscribed(5_000)`, `StandardTestDispatcher`, and `kotlinx-coroutines-test` (<50ms). |
 | Layer 3: Robolectric Storage | Headless in-memory Room SQLite DAOs and WorkManager background sync (50-200ms). |
 | Layer 4: Compose UI & Paparazzi | Golden screenshot pixel-diff and Compose semantics tree interaction on the JVM (100-500ms). |
 | Layer 5: Instrumentation E2E | Real device / GMD navigation flows with Hilt `@TestInstallIn` and process orchestrator. |
@@ -43,7 +43,7 @@ metadata:
 - [UseCaseUnitTestTemplate.md](assets/UseCaseUnitTestTemplate.md): Layer 1 pure JVM unit test for domain interactors.
 - [MapperUnitTestTemplate.md](assets/MapperUnitTestTemplate.md): Layer 1 pure JVM unit test for Three-Model mappers.
 - [MockkInteractionUnitTestTemplate.md](assets/MockkInteractionUnitTestTemplate.md): Layer 1 MockK interaction test for telemetry and side-effects.
-- [ViewModelCoroutinesTestTemplate.md](assets/ViewModelCoroutinesTestTemplate.md): Layer 2 ViewModel coroutines and Turbine state tests.
+- [ViewModelCoroutinesTestTemplate.md](assets/ViewModelCoroutinesTestTemplate.md): Layer 2 ViewModel coroutines and `kotlinx-coroutines-test` state tests.
 - [MainDispatcherRuleTemplate.md](assets/MainDispatcherRuleTemplate.md): Reusable JUnit 4 test rule for Coroutine dispatchers.
 - [FakeFooItemsRepositoryTemplate.md](assets/FakeFooItemsRepositoryTemplate.md): Stateful fake repository backed by `MutableStateFlow`.
 - [RoomDaoRobolectricTestTemplate.md](assets/RoomDaoRobolectricTestTemplate.md): Layer 3 Robolectric test for Room SQLite DAO.

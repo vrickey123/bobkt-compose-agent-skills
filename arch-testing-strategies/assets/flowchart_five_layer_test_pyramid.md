@@ -31,7 +31,7 @@ flowchart TD
     subgraph L2 ["Layer 2: ViewModel & Coroutine State Tests • < 50 ms / Test"]
         direction TB
         L2_Env["Environment: Plain JVM • src/test"]
-        L2_Tools["Tools: kotlinx-coroutines-test (runTest), Turbine (flow.test), MainDispatcherRule, Fake Repository"]
+        L2_Tools["Tools: kotlinx-coroutines-test (runTest, backgroundScope), MainDispatcherRule, Fake Repository"]
         L2_Target["Verified: StateFlow<UiState> emission, WhileSubscribed(5_000) debounce/cancellation, LCE transitions"]
         L2_Env --- L2_Tools --- L2_Target
     end
