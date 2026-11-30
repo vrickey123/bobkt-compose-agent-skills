@@ -4,9 +4,9 @@ Guide for scaffolding new features and 5-layer test suites by substituting `Foo`
 
 ---
 
-## 1. AI Coding Agent Invocation (Claude Code, Antigravity, Copilot, AutoGen)
+## 1. Scaffold Project
 
-Prompt your coding agent to activate [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md):
+Prompt your coding agent to activate [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md) to scaffold a complete multi-module feature triad:
 
 * **Pattern 1: Shared Item Model (Default)**:
 Uses [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
@@ -36,7 +36,45 @@ the [Architecture Verification Checklist](arch-template-driven-agent-framework/a
 
 ---
 
-## 2. CLI Scaffolding Engine
+## 2. Scaffold Module
+
+When building out or modifying a project incrementally, prompt your agent to scaffold a specific architectural module by targeting its skill directory.
+
+| Target Module | Skill Directory | Example Prompt |
+|:---|:---|:---|
+| **Core Database** | `core-database-item-dao` | Scaffold a new Room Database entity and DAO for 'Article' using the `core-database-item-dao` skill. |
+| **Core Network** | `core-network` | Scaffold Retrofit services and wire models for 'Article' using the `core-network` skill. |
+| **Domain UseCase** | `domain-usecase` | Scaffold business logic use cases for 'Article' using the `domain-usecase` skill. |
+| **Data Repository** | `data-repository` | Scaffold an offline-first repository for 'Article' using the `data-repository` skill. |
+| **UI Screen** | `ui-screen` | Scaffold a Jetpack Compose screen for 'Article' using the `ui-screen` skill. |
+| **UI ViewModel** | `ui-viewmodel` | Scaffold a StateFlow-backed ViewModel for 'Article' using the `ui-viewmodel` skill. |
+| **Outbox Sync** | `core-outbox-dispatcher` | Scaffold WorkManager background sync logic for 'Article' using the `core-outbox-dispatcher` skill. |
+
+---
+
+## 3. Scaffold Component
+
+When you only need to scaffold a single specific class or entity, prompt your agent to use an individual component template.
+
+| Target Component | Asset Template | Example Prompt |
+|:---|:---|:---|
+| **Domain Model** | `FooItemTemplate.md` | Scaffold an 'Article' domain model using `FooItemTemplate.md`. |
+| **Domain UseCase** | `PerformFooActionUseCaseTemplate.md` | Scaffold a 'TrackArticleEngagementUseCase' using `PerformFooActionUseCaseTemplate.md`. |
+| **Data Repository** | `OfflineFirstFooItemsRepositoryTemplate.md` | Scaffold an 'OfflineFirstArticleRepository' using `OfflineFirstFooItemsRepositoryTemplate.md`. |
+| **Network Model** | `NetworkItemTemplate.md` | Scaffold a 'NetworkArticle' wire model using `NetworkItemTemplate.md`. |
+| **Remote DataSource** | `RemoteDataSourceTemplate.md` | Scaffold an 'ArticleRemoteDataSource' interface using `RemoteDataSourceTemplate.md`. |
+| **Room Entity** | `FooItemEntityTemplate.md` | Scaffold an 'ArticleEntity' using `FooItemEntityTemplate.md`. |
+| **Room DAO** | `FooItemEntityDaoTemplate.md` | Scaffold an 'ArticleEntityDao' using `FooItemEntityDaoTemplate.md`. |
+| **UI Screen** | `FooListScreenTemplate.md` | Scaffold an 'ArticleListScreen' composable using `FooListScreenTemplate.md`. |
+| **UI ViewModel** | `FooListViewModelTemplate.md` | Scaffold an 'ArticleListViewModel' using `FooListViewModelTemplate.md`. |
+| **UI State** | `FooUiStateTemplate.md` | Scaffold an 'ArticleUiState' using `FooUiStateTemplate.md`. |
+| **Hilt DI Module** | `FooItemsRepositoryHiltModuleTemplate.md` | Scaffold an 'ArticleRepositoryHiltModule' using `FooItemsRepositoryHiltModuleTemplate.md`. |
+
+*(Any template from the `assets/` directories across `bobkt-compose-agent-skills` can be scaffolded by referencing its exact filename in your prompt.)*
+
+---
+
+## 4. CLI Scaffolding Engine
 
 Run the automated Python generator to scaffold the feature triad directly:
 
@@ -81,7 +119,7 @@ Run the automated Python generator to scaffold the feature triad directly:
 
 ---
 
-## 3. Detail Architecture: Shared Item (Default) vs. Dedicated Detail
+## 5. Detail Architecture: Shared Item (Default) vs. Dedicated Detail
 
 When scaffolding a feature containing list and detail views, `bobkt` provides two architectural patterns:
 
@@ -101,7 +139,7 @@ When scaffolding a feature containing list and detail views, `bobkt` provides tw
 
 ---
 
-## 4. Template-Driven Test Scaffolding Across the 5-Layer Pyramid
+## 6. Template-Driven Test Scaffolding Across the 5-Layer Pyramid
 
 Prompt your coding agent to scaffold tests across official Android testing categories grounded in [`TestScaffoldingPromptTemplate.md`](arch-testing-strategies/assets/TestScaffoldingPromptTemplate.md):
 
