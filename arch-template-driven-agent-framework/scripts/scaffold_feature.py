@@ -458,6 +458,25 @@ def write_file(path: Path, content: str):
     path.write_text(content, encoding="utf-8")
 
 
+def detect_app_package(app_dir: Path) -> str:
+    app_gradle = app_dir / "build.gradle.kts"
+    if app_gradle.exists():
+        content = app_gradle.read_text(encoding="utf-8")
+        match = re.search(r'namespace\s*=\s*["\']([^"\']+)["\']', content)
+        if match:
+            return match.group(1).strip()
+        match = re.search(r'applicationId\s*=\s*["\']([^"\']+)["\']', content)
+        if match:
+            return match.group(1).strip()
+    manifest = app_dir / "src/main/AndroidManifest.xml"
+    if manifest.exists():
+        content = manifest.read_text(encoding="utf-8")
+        match = re.search(r'package\s*=\s*["\']([^"\']+)["\']', content)
+        if match:
+            return match.group(1).strip()
+    return "com.example.app"
+
+
 def detect_agp_version(output_dir: Path, cli_agp: str | None = None) -> tuple[str, bool]:
     """
     Detect AGP version from CLI flag or existing gradle/libs.versions.toml.
@@ -593,33 +612,6 @@ import kotlinx.coroutines.flow.catch
 """
     write_file(utils_dir / "src/main/kotlin/com/example/core/utils/catchDomainError.kt", catch_code)
     print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/catchDomainError.kt")
-
-    # 2. :core:model
-    model_dir = core_base / "model"
-    model_gradle = """plugins {
-    alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.kotlin.serialization)
-}
-
-dependencies {
-    implementation(projects.core.utils)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
-    implementation(libs.kotlinx.serialization.json)
-}
-"""
-    write_file(model_dir / "build.gradle.kts", model_gradle)
-    print("  [OK] Generated core/model/build.gradle.kts")
-
-    domain_model_code = """package com.example.core.model
-
-/**
- * Common domain contract interface for core domain entities.
- */
-interface DomainModel
-"""
-    write_file(model_dir / "src/main/kotlin/com/example/core/model/DomainModel.kt", domain_model_code)
-    print("  [OK] Generated core/model/src/main/kotlin/com/example/core/model/DomainModel.kt")
 
     # 3. :core:designsystem
     ds_dir = core_base / "designsystem"
@@ -2059,13 +2051,28 @@ dependencies {{
     # =========================================================================
     # Stage 5: App Module Integration (:app)
     # =========================================================================
-    print("[STAGE 5] Generating App Module Integration Snippets (:app)...")
-    app_integration_dir = output_dir / "app-integration"
+    print("[STAGE 5] Generating App Module Integration (:app)...")
+    app_dir = output_dir / "app"
     data_accessor = to_camel_accessor(kebab, "data")
     list_ui_accessor = to_camel_accessor(kebab, "list")
     detail_ui_accessor = to_camel_accessor(kebab, "detail")
 
-    nav_graph = f"""package com.example.app.navigation
+    if app_dir.is_dir() and (app_dir / "src/main").is_dir():
+        app_pkg = detect_app_package(app_dir)
+        app_src = (
+            app_dir / "src/main/kotlin"
+            if (app_dir / "src/main/kotlin").is_dir()
+            else app_dir / "src/main/java"
+        )
+        app_pkg_path = app_pkg.replace(".", "/")
+        app_nav_dir = app_src / app_pkg_path / "navigation"
+        app_pkg_prefix = f"package {app_pkg}.navigation"
+        print(f"  [OK] Pre-existing :app module detected at app/. Target package: '{app_pkg}'")
+    else:
+        app_nav_dir = output_dir / "app-integration"
+        app_pkg_prefix = "package com.example.app.navigation"
+
+    nav_graph = f"""{app_pkg_prefix}
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -2088,24 +2095,9 @@ fun NavGraphBuilder.{kebab}NavGraph(
     }}
 }}
 """
-    write_file(app_integration_dir / f"{pascal}NavGraph.kt", nav_graph)
+    write_file(app_nav_dir / f"{pascal}NavGraph.kt", nav_graph)
 
-    main_activity_tmpl = repo_root / "arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md"
-    if main_activity_tmpl.exists():
-        activity_code = extract_code_block(main_activity_tmpl.read_text(encoding="utf-8"))
-        write_file(app_integration_dir / "MainActivity.kt", activity_code)
-        print("  [OK] Generated app-integration/MainActivity.kt")
-
-    app_deps = f"""// Add to app/build.gradle.kts dependencies block:
-dependencies {{
-    implementation(projects.feature.{list_ui_accessor})
-    implementation(projects.feature.{detail_ui_accessor})
-    implementation(projects.feature.{data_accessor})
-}}
-"""
-    write_file(app_integration_dir / "app_build_dependencies.txt", app_deps)
-
-    app_nav_host = f"""package com.example.app.navigation
+    app_nav_host = f"""{app_pkg_prefix}
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
@@ -2142,10 +2134,44 @@ fun AppNavHost(controller: NavHostController) {{
     }}
 }}
 """
-    write_file(app_integration_dir / "AppNavHost.kt", app_nav_host)
-    print(f"  [OK] Generated app-integration/{pascal}NavGraph.kt")
-    print("  [OK] Generated app-integration/AppNavHost.kt (NavHostNestedNavGraphTemplate)")
-    print("  [OK] Generated app-integration/app_build_dependencies.txt")
+    write_file(app_nav_dir / "AppNavHost.kt", app_nav_host)
+
+    if not app_dir.is_dir():
+        main_activity_tmpl = repo_root / "arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md"
+        if main_activity_tmpl.exists():
+            activity_code = extract_code_block(main_activity_tmpl.read_text(encoding="utf-8"))
+            write_file(app_nav_dir / "MainActivity.kt", activity_code)
+            print("  [OK] Generated app-integration/MainActivity.kt")
+
+        app_deps = f"""// Add to app/build.gradle.kts dependencies block:
+dependencies {{
+    implementation(projects.feature.{list_ui_accessor})
+    implementation(projects.feature.{detail_ui_accessor})
+    implementation(projects.feature.{data_accessor})
+}}
+"""
+        write_file(app_nav_dir / "app_build_dependencies.txt", app_deps)
+        print("  [OK] Generated app-integration/app_build_dependencies.txt")
+    else:
+        app_gradle = app_dir / "build.gradle.kts"
+        if app_gradle.exists():
+            existing_gradle = app_gradle.read_text(encoding="utf-8")
+            feature_deps = [
+                f'implementation(projects.feature.{list_ui_accessor})',
+                f'implementation(projects.feature.{data_accessor})',
+            ]
+            updated = False
+            for dep in feature_deps:
+                if dep not in existing_gradle and f'":feature:{kebab}' not in existing_gradle:
+                    if "dependencies {" in existing_gradle:
+                        existing_gradle = existing_gradle.replace("dependencies {", f"dependencies {{\n    {dep}")
+                        updated = True
+            if updated:
+                write_file(app_gradle, existing_gradle)
+                print("  [OK] Updated app/build.gradle.kts with feature module dependencies")
+
+    print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/{pascal}NavGraph.kt")
+    print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/AppNavHost.kt")
     print("  [OK] Stage 5 App integration completed.\n")
 
     # =========================================================================
@@ -2155,7 +2181,6 @@ fun AppNavHost(controller: NavHostController) {{
     all_modules = []
     if should_scaffold_core:
         all_modules.extend([
-            ":core:model",
             ":core:utils",
             ":core:network",
             ":core:database",
@@ -2164,7 +2189,7 @@ fun AppNavHost(controller: NavHostController) {{
             ":core:designsystem",
         ])
     else:
-        for c in [":core:model", ":core:utils", ":core:network", ":core:database", ":core:outbox-dispatcher", ":core:ui", ":core:designsystem"]:
+        for c in [":core:utils", ":core:network", ":core:database", ":core:outbox-dispatcher", ":core:ui", ":core:designsystem"]:
             c_path = output_dir / c.strip(":").replace(":", "/") / "build.gradle.kts"
             if c_path.exists():
                 all_modules.append(c)

@@ -20,7 +20,7 @@ flowchart TD
     Planner -->|Dispatches Bottom-Up Stages| Scaffolder["Scaffolder Agent<br/>(Instantiates Layers Bottom-Up)"]
 
     subgraph Stage1 ["Stage 1: Core Modules (:core:*)"]
-        CoreInfra[":core:model, :core:common, :core:database, :core:network, :core:ui"]
+        CoreInfra[":core:concurrency, :core:database, :core:network, :core:ui"]
     end
 
     subgraph Stage2 ["Stage 2: Feature-API Module (:feature:*-api)"]
