@@ -370,4 +370,12 @@ agent.
   - Multi-Module Project Structure Trees
     - [`MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) (Pattern 1)
     - [`MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) (Pattern 2)
+- `build-gradle-kts`
+  - Build Script & Version Catalog Templates
+    - [`libs_versions_toml_template.md`](build-gradle-kts/assets/libs_versions_toml_template.md)
+    - [`app_build_gradle_kts_template.md`](build-gradle-kts/assets/app_build_gradle_kts_template.md)
+    - [`project_build_gradle_kts_template.md`](build-gradle-kts/assets/project_build_gradle_kts_template.md)
+- `arch-mobile-system-design`
+  - System Design Docs
+    - [`ReturnZero_App-Template_First-Principles.md`](arch-mobile-system-design/assets/ReturnZero_App-Template_First-Principles.md)
 
