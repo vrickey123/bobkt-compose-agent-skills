@@ -500,6 +500,18 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
             else:
                 result.add_pass()
 
+        # Rule 12: Three-Model Mapper Function Usage Invariant
+        if ("Repository" in md_file.name or skill_name == "data-repository") and "class OfflineFirst" in content:
+            has_to_domain_mapper = bool(re.search(r"\.toDomain\(\)", content))
+
+            if not has_to_domain_mapper:
+                result.add_fail(
+                    f"Repository Mapper Violation in {md_file.relative_to(root_dir)}: "
+                    "OfflineFirst repository template is missing '.toDomain()' mapper function call for parsing entities/wire models into domain models"
+                )
+            else:
+                result.add_pass()
+
 
 def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
     """Verify Microsoft testing workflow scenarios and acceptance criteria."""
