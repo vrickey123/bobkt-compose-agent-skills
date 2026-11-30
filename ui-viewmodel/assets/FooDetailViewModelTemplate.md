@@ -5,7 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.feature.foo_detail.api.model.FooItemDetail
-import com.example.feature.foo_detail.api.usecase.GetFooDetailUseCase
+import com.example.feature.foo_detail.api.usecase.GetFooItemDetailUseCase
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,7 +26,7 @@ sealed interface FooDetailUiState {
 @HiltViewModel
 class FooDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    getFooDetailUseCase: GetFooDetailUseCase,
+    getFooItemDetailUseCase: GetFooItemDetailUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase
 ) : ViewModel() {
 
@@ -35,7 +35,7 @@ class FooDetailViewModel @Inject constructor(
         "itemId navigation argument missing"
     }
 
-    val uiState: StateFlow<FooDetailUiState> = getFooDetailUseCase(itemId)
+    val uiState: StateFlow<FooDetailUiState> = getFooItemDetailUseCase(itemId)
         .map<FooItemDetail, FooDetailUiState> { fooItemDetail ->
             FooDetailUiState.Success(fooItemDetail = fooItemDetail)
         }

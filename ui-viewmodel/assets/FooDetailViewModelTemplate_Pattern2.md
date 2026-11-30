@@ -5,8 +5,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.feature.foo_detail.api.model.FooDetail
-import com.example.feature.foo_detail.api.usecase.GetFooDetailUseCase
+import com.example.feature.foo_detail.api.usecase.RefreshFooDetailUseCase
 import com.example.feature.foo_list.api.model.FooActionKind
+import com.example.feature.foo_list.api.usecase.ObserveFooItemStaleWhileRevalidateUseCase
 import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,12 +26,13 @@ sealed interface FooDetailPattern2UiState {
 
 /**
  * ViewModel for Pattern 2 (Dedicated Detail Model - vrickey123 specification).
- * Consumes itemId from SavedStateHandle, observes GetFooDetailUseCase emitting rich polymorphic insets.
+ * Consumes itemId from SavedStateHandle, observes stale-while-revalidate detail stream emitting rich polymorphic insets.
  */
 @HiltViewModel
 class FooDetailPattern2ViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val getFooDetailUseCase: GetFooDetailUseCase,
+    observeFooItemStaleWhileRevalidateUseCase: ObserveFooItemStaleWhileRevalidateUseCase,
+    private val refreshFooDetailUseCase: RefreshFooDetailUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase
 ) : ViewModel() {
 
@@ -38,9 +40,9 @@ class FooDetailPattern2ViewModel @Inject constructor(
         "itemId navigation argument missing"
     }
 
-    val uiState: StateFlow<FooDetailPattern2UiState> = getFooDetailUseCase(itemId)
-        .map<FooDetail?, FooDetailPattern2UiState> { detail ->
-            if (detail != null) {
+    val uiState: StateFlow<FooDetailPattern2UiState> = observeFooItemStaleWhileRevalidateUseCase(itemId = itemId, isOnline = true)
+        .map<Any?, FooDetailPattern2UiState> { detail ->
+            if (detail is FooDetail) {
                 FooDetailPattern2UiState.Success(detail = detail)
             } else {
                 FooDetailPattern2UiState.Loading
@@ -63,7 +65,7 @@ class FooDetailPattern2ViewModel @Inject constructor(
 
     fun onRetry() {
         viewModelScope.launch {
-            getFooDetailUseCase.refresh(itemId)
+            refreshFooDetailUseCase(itemId)
         }
     }
 }

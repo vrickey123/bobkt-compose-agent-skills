@@ -10,7 +10,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- |
 | **Layer & Scope** | State Management (`:feature:foo-list`, `:feature:foo-detail`) |
 | **Primary API** | `FooListViewModel`, `FooDetailViewModel`, `FooDetailPattern2ViewModel` |
-| **Key Collaborators** | `FooItemsRepository`, `FooDetailRepository`, `NetworkObserver`, `SavedStateHandle` |
+| **Key Collaborators** | `ObserveFooItemsUseCase`, `RefreshFooItemsUseCase`, `RefreshFooDetailUseCase`, `PerformFooActionUseCase`, `NetworkObserver`, `SavedStateHandle` |
 
 ---
 
@@ -20,7 +20,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- | :--- | :--- | :--- |
 | `uiState` (`FooListViewModel`) | None | `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes current list LCE state; configured with `SharingStarted.WhileSubscribed(5_000)` to preserve state across rotation. |
 | `isOffline` (`FooListViewModel`) | None | `StateFlow<Boolean>` | Hot `StateFlow` (`viewModelScope`) | Exposes active connectivity state for non-blocking offline banner (Return Zero DD4). |
-| `onRefresh()` (`FooListViewModel`) | None | `Unit` | `viewModelScope.launch` | Triggers head-page refresh from `FooItemsRepository`; toggles transient `isRefreshing` state. |
+| `onRefresh()` (`FooListViewModel`) | None | `Unit` | `viewModelScope.launch` | Triggers head-page refresh via `RefreshFooItemsUseCase`; toggles transient `isRefreshing` state. |
 | `onLikeClicked()` (`FooListViewModel`) | `itemId: String` | `Unit` | `viewModelScope.launch` | Dispatches optimistic mutation (<16ms) via `PerformFooActionUseCase`. |
 | `uiState` (`FooDetailViewModel`) | None | `StateFlow<FooDetailUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes detail presentation model stream (`FooItemDetail`) combining item and comments (Pattern 1). |
 | `uiState` (`FooDetailPattern2ViewModel`) | None | `StateFlow<FooDetailPattern2UiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes full-content detail model stream (`FooDetail`) with polymorphic insets (Pattern 2). |
@@ -36,7 +36,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListUiState.Loading.isRefreshing` | `Boolean` | Required | `false` | True when pull-to-refresh swipe indicator is active. |
-| `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Cached domain items emitted from Room via `FooItemsRepository.observeItems()`. |
+| `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Cached domain items emitted from Room via `ObserveFooItemsUseCase()`. |
 | `FooListUiState.Error.message` | `String` | Required | — | Error description to surface in retry container. |
 
 ### `FooDetailUiState` (`UI State`)
@@ -64,7 +64,8 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 ```kotlin
 @HiltViewModel
 class FooListViewModel @Inject constructor(
-    private val fooItemsRepository: FooItemsRepository,
+    observeFooItemsUseCase: ObserveFooItemsUseCase,
+    private val refreshFooItemsUseCase: RefreshFooItemsUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase,
     networkObserver: NetworkObserver
 ) : ViewModel() {
@@ -72,16 +73,22 @@ class FooListViewModel @Inject constructor(
     private val isRefreshing = MutableStateFlow(false)
 
     val uiState: StateFlow<FooListUiState> = combine(
-        fooItemsRepository.observeItems(),
+        observeFooItemsUseCase(),
         isRefreshing
     ) { items, refreshing ->
         if (refreshing) FooListUiState.Loading(isRefreshing = true)
-        else FooListUiState.Success(items = items)
+        else FooListUiState.Success(items = items ?: emptyList())
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = FooListUiState.Loading(isRefreshing = false)
     )
+
+    fun onRefresh() {
+        viewModelScope.launch {
+            refreshFooItemsUseCase()
+        }
+    }
 
     fun onLikeClicked(itemId: String) {
         viewModelScope.launch {
