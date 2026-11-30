@@ -384,12 +384,35 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
         content = md_file.read_text(encoding="utf-8", errors="replace")
         code_blocks = extract_code_blocks(content)
 
-        # Rule 1: Layer 1 Domain UseCase & Mapper Pure JVM Isolation
-        if "UseCase" in md_file.name and ("api" in content or "src/test" in content):
-            if re.search(r"^\s*import\s+android\.", content, re.MULTILINE):
-                result.add_fail(f"Clean Architecture Violation in {md_file.relative_to(root_dir)}: Domain UseCase template imports android.*")
+        # Rule 1: Layer 1 Domain UseCase Pure JVM Isolation & Statelessness
+        if "UseCase" in md_file.name or skill_name == "domain-usecase":
+            # 1. Zero Android Platform Imports
+            if re.search(r"^\s*import\s+(android\.|androidx\.)", content, re.MULTILINE):
+                result.add_fail(
+                    f"Clean Architecture Violation in {md_file.relative_to(root_dir)}: "
+                    "Domain UseCase template contains Android platform imports (android.* or androidx.*). UseCases must be pure Kotlin."
+                )
             else:
                 result.add_pass()
+
+            # 2. Statelessness Invariant (No mutable var fields or mutable state streams inside UseCase)
+            for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+                if "class " in code and "UseCase" in code:
+                    if re.search(r"^\s*(private\s+)?var\s+", code, re.MULTILINE):
+                        result.add_fail(
+                            f"Statelessness Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                            "Domain UseCase class declares mutable 'var' field. UseCases must be stateless."
+                        )
+                    else:
+                        result.add_pass()
+
+                    if re.search(r"MutableStateFlow|MutableLiveData", code):
+                        result.add_fail(
+                            f"Statelessness Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                            "Domain UseCase holds mutable state stream (MutableStateFlow/MutableLiveData). UseCases must be stateless."
+                        )
+                    else:
+                        result.add_pass()
 
         # Rule 2: Layer 2 ViewModel Coroutines Test Dispatcher
         if "ViewModelCoroutinesTest" in md_file.name or ("ViewModel" in md_file.name and "runTest" in content):
