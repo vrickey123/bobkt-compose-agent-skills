@@ -523,6 +523,20 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
             else:
                 result.add_pass()
 
+        # Rule 13: ViewModel UseCase Boundary Invariant (No Direct Repository Calls for Observe / Refresh)
+        if ("ViewModel" in md_file.name or skill_name == "ui-viewmodel") and not md_file.name.endswith("Test.md"):
+            for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+                if "class " in code and "ViewModel" in code:
+                    repo_call_match = re.search(r"\b[a-zA-Z0-9_]*Repository\s*\.\s*(observe|refresh)", code)
+                    if repo_call_match:
+                        result.add_fail(
+                            f"ViewModel UseCase Boundary Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                            f"ViewModel directly invokes repository method '{repo_call_match.group(0)}'. "
+                            "ViewModels must consume UseCases (e.g., ObserveFooItemsUseCase, RefreshFooItemsUseCase) for observe and refresh operations."
+                        )
+                    else:
+                        result.add_pass()
+
         # Rule 12: Three-Model Mapper Function Usage Invariant
         if ("Repository" in md_file.name or skill_name == "data-repository") and "class OfflineFirst" in content:
             has_to_domain_mapper = bool(re.search(r"\.toDomain\(\)", content))
