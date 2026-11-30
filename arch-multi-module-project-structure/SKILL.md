@@ -22,7 +22,7 @@ metadata:
 | :--- | :--- |
 | Feature Triad | Three modules per feature: `:feature:*-api` (contracts), `:feature:*-data` (storage & wire), and `:feature:*-list` / `:feature:*-detail` (UI). |
 | ABI Isolation | Changes to implementation details in `-data` or UI do not trigger recompiles in dependent modules. |
-| Leaf Core Modules | Horizontal infrastructure (`:core:network`, `:core:database`, `:core:ui`, `:core:utils`) with zero feature dependencies. |
+| Leaf Core Modules | Horizontal infrastructure (`:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, `:core:utils`) with zero feature dependencies. |
 | Dependency Inversion | `:feature:*-data` depends on `:feature:*-api` to implement repositories bound via Hilt. |
 | Prompt Routing | Default to Pattern 1 (Shared Item Model); opt-in to Pattern 2 (Dedicated Detail Model) only with explicit phrase. |
 
@@ -44,17 +44,19 @@ graph TD
     FeatureListData --> CoreDatabase[":core:database"]
     FeatureListData --> CoreNetwork[":core:network"]
     FeatureListData --> CoreOutbox[":core:outbox"]
+    FeatureListData --> CoreConcurrency[":core:concurrency"]
     
     CoreDatabase --> CoreUtils[":core:utils"]
     CoreNetwork --> CoreUtils[":core:utils"]
     CoreUi --> CoreUtils
+    CoreConcurrency --> CoreUtils
 ```
 
 ## Core Rules & Guardrails
 
 1. **Feature Module Triad**: Every feature is partitioned into `:feature:name-list` (or `:feature:name-detail` for UI), `:feature:name-data` (repositories + data sources + Hilt), and `:feature:name-api` (contracts + models).
 2. **Decoupled Feature Boundaries**: Feature implementation modules do not import horizontal UI or data modules directly; inter-feature communication routes exclusively through public `:feature:*-api` contracts.
-3. **Core Modules as Leaf Nodes**: `:core:network`, `:core:database`, `:core:ui`, and `:core:utils` are infrastructure leaves with zero dependencies on feature modules.
+3. **Core Modules as Leaf Nodes**: `:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, and `:core:utils` are infrastructure leaves with zero dependencies on feature modules.
 4. **Pure Kotlin API Boundaries**: `:feature:*-api` modules contain zero Android framework dependencies (`android.*`, Compose, Room, Retrofit).
 
 ## Code Templates & Assets

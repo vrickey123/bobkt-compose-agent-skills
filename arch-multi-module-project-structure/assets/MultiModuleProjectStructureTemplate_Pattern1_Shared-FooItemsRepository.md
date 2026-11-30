@@ -56,6 +56,9 @@ project-root/
 │           └── usecase/
 │               └── GetFooItemDetailUseCase # Public domain use case (pure Kotlin) that maps FooItems + comments
 └── core/
+    ├── concurrency/                        # Coroutine dispatchers and ApplicationScope DI module
+    │   └── di/
+    │       └── CoroutinesHiltModule        # Qualified CoroutineDispatcher providers (@IoDispatcher, @DefaultDispatcher, @ApplicationScope)
     ├── outbox-dispatcher/                  # Background sync orchestration and outbox domain logic
     │   ├── OutboxDispatcher                # Public kick() API to trigger background processing
     │   ├── data/                           

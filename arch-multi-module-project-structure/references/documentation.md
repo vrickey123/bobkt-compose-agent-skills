@@ -19,9 +19,10 @@ ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The
 | Client Presentation & Business Logic | Domain       | `:feature:detail-api`  | `FooDetailRepository` (pattern 2), `GetDetailUseCase`                                           |
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
 | Core/Common Platform Infrastructure  | Database     | `:core:database`       | `AppDatabase` (Room database), `DAO`s, `FooItemEntity`, `FooDetailEntity`                      |
+| Core/Common Platform Infrastructure  | Concurrency  | `:core:concurrency`    | `CoroutinesHiltModule` (`@IoDispatcher`, `@DefaultDispatcher`, `@ApplicationScope`)              |
 | Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
 | Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
-| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions            
+| Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
 
 
 ## Component Overview
@@ -30,7 +31,7 @@ ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The
 |:---|:---|
 | **Layer & Scope** | Architecture / Modularization (`:app`, `:feature:*:api`, `:feature:*:data`, `:feature:*`, `:core:*`) |
 | **Primary API** | Feature Triads (`:api`, `:data`, UI) + Leaf `:core:*` modules with ABI isolation |
-| **Key Collaborators** | `:feature:foo-list-api`, `:feature:foo-detail-api`, `:core:network`, `:core:database`, `:core:ui`, `:core:utils` |
+| **Key Collaborators** | `:feature:foo-list-api`, `:feature:foo-detail-api`, `:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, `:core:utils` |
 
 ## Public API & Dependency Boundaries
 
@@ -89,7 +90,7 @@ Cross-feature communication routes strictly through the target's `-api` module. 
 | **Direct Feature-to-Feature Coupling** (`:feature:foo-detail` -> `:feature:foo-list`) | Introduces tight coupling between presentation modules and risks circular dependency cycles. | Extract shared models and contracts to `:feature:foo-list-api` and depend solely on the API contract. |
 | **Monolithic `:domain` Module** | Causes a massive recompilation cascade across all modules whenever any entity or use case changes. | Distribute domain models and contracts into fine-grained `:feature:*-api` modules per bounded context. |
 | **Android Framework Leakage in API Modules** | Pollutes domain purity, impedes fast JVM unit testing, and breaks modular isolation. | Keep `:feature:*-api` pure Kotlin (`jvm`) or strictly free of `android.*` packages. |
-| **Core Module Dumping Ground** (`:core:common`) | Unstructured grab-bag modules accumulate high coupling and cause excessive recompilation. | Break core into focused functional leaf modules (`:core:network`, `:core:database`, `:core:ui`, `:core:utils`). |
+| **Core Module Dumping Ground** (`:core:common`) | Unstructured grab-bag modules accumulate high coupling and cause excessive recompilation. | Break core into focused functional leaf modules (`:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, `:core:utils`). |
 | **Passing Complex Entities in Navigation** | Passing Parcelable / serialized object graphs causes `TransactionTooLargeException` and state staleness. | Pass only primitive IDs (`itemId: String`) and observe the authoritative entity from the repository via ViewModel. |
 
 ## Implementation Patterns & Templates
@@ -149,6 +150,7 @@ include(":app")
 
 // Core Platform Modules
 include(":core:model")
+include(":core:concurrency")
 include(":core:utils")
 include(":core:network")
 include(":core:database")

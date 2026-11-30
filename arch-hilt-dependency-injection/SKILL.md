@@ -35,7 +35,7 @@ metadata:
 - [DatabaseHiltModuleTemplate.md](assets/DatabaseHiltModuleTemplate.md): Room database and DAO provider module.
 - [FooItemsRepositoryHiltModuleTemplate.md](assets/FooItemsRepositoryHiltModuleTemplate.md): Single source of truth repository @Binds module.
 - [FooDetailHiltModuleTemplate.md](assets/FooDetailHiltModuleTemplate.md): Pattern 2 dedicated detail repository @Binds module.
-- [CoroutinesHiltModuleTemplate.md](assets/CoroutinesHiltModuleTemplate.md): Qualified CoroutineDispatcher providers.
+- [CoroutinesHiltModuleTemplate.md](assets/CoroutinesHiltModuleTemplate.md): Qualified CoroutineDispatcher providers in `:core:concurrency`.
 - [AndroidEntryPointTemplate_MainActivity.md](assets/AndroidEntryPointTemplate_MainActivity.md): Single-activity Hilt AndroidEntryPoint hosting root AppNav.
 - [AppAndroidEntryPointTemplate_MainActivity.md](assets/AppAndroidEntryPointTemplate_MainActivity.md): App-level entry point Activity hosting AppNav.
 

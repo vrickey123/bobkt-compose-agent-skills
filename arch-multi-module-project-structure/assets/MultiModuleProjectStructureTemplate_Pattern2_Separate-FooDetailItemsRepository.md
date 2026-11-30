@@ -64,6 +64,9 @@ project-root/
 │   │       └── usecase/
 │   │           └── GetFooDetailUseCase     # UseCase fetching full content payload (pure Kotlin)
 └── core/
+    ├── concurrency/                        # Coroutine dispatchers and ApplicationScope DI module
+    │   └── di/
+    │       └── CoroutinesHiltModule        # Qualified CoroutineDispatcher providers (@IoDispatcher, @DefaultDispatcher, @ApplicationScope)
     ├── outbox-dispatcher/                  # Background sync orchestration and outbox domain logic
     │   ├── OutboxDispatcher                # Public kick() API to trigger background processing
     │   ├── data/                           

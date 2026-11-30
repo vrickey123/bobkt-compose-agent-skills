@@ -85,7 +85,7 @@ Classes that cannot be constructor-annotated (Retrofit, Room databases, OkHttp) 
 ## Implementation Patterns & Templates
 - [AndroidEntryPointTemplate_MainActivity.md](../assets/AndroidEntryPointTemplate_MainActivity.md)
 - [AppAndroidEntryPointTemplate_MainActivity.md](../assets/AppAndroidEntryPointTemplate_MainActivity.md)
-- [CoroutinesHiltModuleTemplate.md](../assets/CoroutinesHiltModuleTemplate.md)
+- [CoroutinesHiltModuleTemplate.md](../assets/CoroutinesHiltModuleTemplate.md) - Qualified CoroutineDispatcher providers in `:core:concurrency`.
 - [DatabaseHiltModuleTemplate.md](../assets/DatabaseHiltModuleTemplate.md)
 - [FooItemsRepositoryHiltModuleTemplate.md](../assets/FooItemsRepositoryHiltModuleTemplate.md)
 - [FooDetailHiltModuleTemplate.md](../assets/FooDetailHiltModuleTemplate.md)
