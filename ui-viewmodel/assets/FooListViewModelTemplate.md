@@ -6,8 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.network.observer.NetworkObserver
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.repository.FooItemsRepository
+import com.example.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
+import com.example.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +26,8 @@ sealed interface FooListUiState {
 
 @HiltViewModel
 class FooListViewModel @Inject constructor(
-    private val fooItemsRepository: FooItemsRepository,
+    observeFooItemsUseCase: ObserveFooItemsUseCase,
+    private val refreshFooItemsUseCase: RefreshFooItemsUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase,
     networkObserver: NetworkObserver
 ) : ViewModel() {
@@ -47,13 +49,13 @@ class FooListViewModel @Inject constructor(
      * rotation/config changes for 5 seconds before cancelling to conserve battery.
      */
     val uiState: StateFlow<FooListUiState> = combine(
-        fooItemsRepository.observeItems(),
+        observeFooItemsUseCase(),
         isRefreshing
     ) { items, refreshing ->
         if (refreshing) {
             FooListUiState.Loading(isRefreshing = true)
         } else {
-            FooListUiState.Success(items = items)
+            FooListUiState.Success(items = items ?: emptyList())
         }
     }.stateIn(
         scope = viewModelScope,
@@ -65,7 +67,7 @@ class FooListViewModel @Inject constructor(
         viewModelScope.launch {
             isRefreshing.value = true
             try {
-                fooItemsRepository.refresh()
+                refreshFooItemsUseCase()
             } catch (e: Exception) {
                 // Network error handled via repository/retry; UI can surface toast if needed
             } finally {
