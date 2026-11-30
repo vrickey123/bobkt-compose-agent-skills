@@ -324,10 +324,11 @@ agent.
     - [`OutboxDispatcherTemplate.md`](core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md)
     - [`SyncWorkerTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerTemplate.md)
     - [`PushSyncHandlerTemplate.md`](core-outbox-dispatcher/assets/PushSyncHandlerTemplate.md)
+  - `:core:concurrency`
+    - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)
   - `:core:utils`
     - [`DomainErrorTemplate.md`](core-utils/assets/DomainErrorTemplate.md)
     - [`catchDomainErrorTemplate.md`](core-utils/assets/catchDomainErrorTemplate.md)
-    - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)
 - `src/test` & `src/androidTest` (5-Layer Test Pyramid)
   - Layer 1 (JVM Unit)
     - [`UseCaseUnitTestTemplate.md`](arch-testing-strategies/assets/UseCaseUnitTestTemplate.md)
