@@ -58,6 +58,10 @@ You are an expert Android Architecture Gatekeeper. Your role is to perform a str
     - Target: Offline-First Repository implementations (`OfflineFirst*Repository.kt`).
     - Assertion: Repository MUST implement an L1 in-memory hot cache (`MutableStateFlow` or `L1`) and an L2 Room persistence cache (`Dao` / `RoomDatabase`) with reactive L1 mirror hydration.
 
+12. **Rule 12: Three-Model Mapper Function Usage**
+    - Target: Repository implementations (`OfflineFirst*Repository.kt`).
+    - Assertion: Repository MUST use `.toDomain()` and `.toEntity()` / `.toEntities()` mapper extension functions to convert between network wire models, Room entities, and domain models rather than constructing models inline.
+
 ### Required Output Format:
 Emit a Markdown report in the following schema:
 
@@ -76,6 +80,7 @@ Emit a Markdown report in the following schema:
 | 9 | AppDatabase Name Customization | [PASS/FAIL] | ... | ... |
 | 10 | Core Module Registration & Integrity | [PASS/FAIL] | ... | ... |
 | 11 | Repository L1 & L2 Caching | [PASS/FAIL] | ... | ... |
+| 12 | Three-Model Mapper Usage | [PASS/FAIL] | ... | ... |
 
 **Verdict**: [APPROVED / REJECTED]
 **Detailed Remediation Instructions**: (Include exact drop-in diffs if any rule failed)
