@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.network.auth
+package com.example.fooapp.core.network.auth
 
 import javax.inject.Inject
 import javax.inject.Singleton

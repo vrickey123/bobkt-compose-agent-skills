@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_detail
+package com.example.fooapp.feature.foo_detail
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.example.core.ui.component.EngagementRow
-import com.example.core.ui.component.ErrorState
-import com.example.feature.foo_detail.api.model.DetailInsetItem
-import com.example.feature.foo_detail.api.model.FooDetail
+import com.example.fooapp.core.ui.component.EngagementRow
+import com.example.fooapp.core.ui.component.ErrorState
+import com.example.fooapp.feature.foo_detail.api.model.DetailInsetItem
+import com.example.fooapp.feature.foo_detail.api.model.FooDetail
 
 @Composable
 fun FooDetailPattern2Route(

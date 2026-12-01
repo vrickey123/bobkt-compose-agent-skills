@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.feature.foo_detail.api.model
+package com.example.fooapp.feature.foo_detail.api.model
 
-import com.example.feature.foo_list.api.model.FooActions
-import com.example.feature.foo_list.api.model.FooCounters
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import kotlinx.datetime.Instant
 
 /**

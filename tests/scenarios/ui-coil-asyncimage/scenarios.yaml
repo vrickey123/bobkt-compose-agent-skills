@@ -23,7 +23,7 @@ scenarios:
       - asyncimage
       - compose
     mock_response: |
-      package com.example.ui.image
+      package com.example.fooapp.core.ui.image
 
       import androidx.compose.runtime.Composable
       import androidx.compose.ui.Modifier

@@ -1,12 +1,12 @@
 ```kotlin
-package com.example.feature.auth.ui
+package com.example.fooapp.feature.auth.ui
 
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.core.ui.error.toStringRes
-import com.example.core.utils.Result
-import com.example.feature.auth.api.repository.AuthRepository
+import com.example.fooapp.core.ui.error.toStringRes
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.auth.api.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

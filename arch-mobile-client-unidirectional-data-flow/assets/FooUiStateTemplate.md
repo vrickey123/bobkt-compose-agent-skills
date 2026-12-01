@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.feature.foo_list.ui
+package com.example.fooapp.feature.foo_list.ui
 
 import androidx.annotation.StringRes
-import com.example.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.model.FooItem
 
 sealed interface FooListUiState {
     data object Loading : FooListUiState

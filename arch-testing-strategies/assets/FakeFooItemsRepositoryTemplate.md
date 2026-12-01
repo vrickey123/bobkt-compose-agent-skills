@@ -1,12 +1,12 @@
 ```kotlin
-package com.example.feature.foo_list.api.repository.fake
+package com.example.fooapp.feature.foo_list.api.repository.fake
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_list.api.model.Comment
-import com.example.feature.foo_list.api.model.FooActionKind
-import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.repository.FooItemsRepository
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_list.api.model.Comment
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.repository.FooItemsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

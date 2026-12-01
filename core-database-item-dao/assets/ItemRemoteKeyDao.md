@@ -1,11 +1,11 @@
 ```kotlin
-package com.example.core.database.dao
+package com.example.fooapp.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.example.core.database.entity.ItemRemoteKeyEntity
+import com.example.fooapp.core.database.entity.ItemRemoteKeyEntity
 
 @Dao
 interface ItemRemoteKeyDao {

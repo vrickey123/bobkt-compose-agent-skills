@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.concurrency.di
+package com.example.fooapp.core.concurrency.di
 
 import dagger.Module
 import dagger.Provides

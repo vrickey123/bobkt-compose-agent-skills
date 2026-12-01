@@ -1,11 +1,11 @@
 ```kotlin
-package com.example.core.database.dao
+package com.example.fooapp.core.database.dao
 
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.core.database.entity.ItemEntity
+import com.example.fooapp.core.database.entity.ItemEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

@@ -2,13 +2,13 @@
 // =========================================================================
 // 1. Domain Interface (:feature:foo-list-api)
 // =========================================================================
-package com.example.feature.foo_list.api.repository
+package com.example.fooapp.feature.foo_list.api.repository
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_list.api.model.Comment
-import com.example.feature.foo_list.api.model.FooActionKind
-import com.example.feature.foo_list.api.model.FooItem
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_list.api.model.Comment
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.model.FooItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -27,24 +27,24 @@ interface FooItemsRepository {
 // =========================================================================
 // 2. Data Implementation (:feature:foo-list-data)
 // =========================================================================
-package com.example.feature.foo_list.data.repository
+package com.example.fooapp.feature.foo_list.data.repository
 
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
-import com.example.core.database.dao.FooItemEntityDao
-import com.example.core.database.dao.OutboxActionDao
-import com.example.core.database.entity.OutboxActionEntity
-import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.util.safeRemoteCall
-import com.example.core.outbox.OutboxDispatcher
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_list.api.model.Comment
-import com.example.feature.foo_list.api.model.FooActionKind
-import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.repository.FooItemsRepository
-import com.example.feature.foo_list.data.mapper.toDomain
-import com.example.feature.foo_list.data.mapper.toEntities
+import com.example.fooapp.core.database.dao.FooItemEntityDao
+import com.example.fooapp.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
+import com.example.fooapp.core.network.util.safeRemoteCall
+import com.example.fooapp.core.outbox.OutboxDispatcher
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_list.api.model.Comment
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.repository.FooItemsRepository
+import com.example.fooapp.feature.foo_list.data.mapper.toDomain
+import com.example.fooapp.feature.foo_list.data.mapper.toEntities
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

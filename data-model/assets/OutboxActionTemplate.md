@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.api.model
+package com.example.fooapp.feature.foo_list.api.model
 
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant

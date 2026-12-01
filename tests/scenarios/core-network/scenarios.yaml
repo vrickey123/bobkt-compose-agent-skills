@@ -22,14 +22,14 @@ scenarios:
       - network
       - datasource
     mock_response: |
-      package com.example.core.network.client
+      package com.example.fooapp.core.network.client
 
       import io.ktor.client.HttpClient
       import io.ktor.client.call.body
       import io.ktor.client.request.get
       import javax.inject.Inject
       import javax.inject.Singleton
-      import com.example.core.network.model.NetworkDetail
+      import com.example.fooapp.core.network.model.NetworkDetail
 
       @Singleton
       class KtorFooDetailRemoteDataSource @Inject constructor(

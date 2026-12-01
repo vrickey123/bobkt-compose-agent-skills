@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.api.model
+package com.example.fooapp.feature.foo_list.api.model
 
 data class Comment(
     val id: String,

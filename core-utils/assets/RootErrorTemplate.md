@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.utils
+package com.example.fooapp.core.utils
 
 /**
  * Root marker interface for all typed domain errors across feature and core modules.

@@ -1,10 +1,10 @@
 ```kotlin
-package com.example.feature.foo_detail.api.usecase
+package com.example.fooapp.feature.foo_detail.api.usecase
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_detail.api.model.FooItemDetail
-import com.example.feature.foo_list.api.repository.FooItemsRepository
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_detail.api.model.FooItemDetail
+import com.example.fooapp.feature.foo_list.api.repository.FooItemsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject

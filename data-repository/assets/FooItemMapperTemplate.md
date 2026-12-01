@@ -1,13 +1,13 @@
 ```kotlin
-package com.example.feature.foo_list.data.mapper
+package com.example.fooapp.feature.foo_list.data.mapper
 
-import com.example.core.network.model.NetworkItem
-import com.example.core.network.model.NetworkItemsPage
-import com.example.core.database.entity.ItemEntity
-import com.example.feature.foo_list.api.model.FooActions
-import com.example.feature.foo_list.api.model.FooCounters
-import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.model.FooItemContent
+import com.example.fooapp.core.network.model.NetworkItem
+import com.example.fooapp.core.network.model.NetworkItemsPage
+import com.example.fooapp.core.database.entity.ItemEntity
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
+import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import kotlinx.datetime.Instant
 
 /**

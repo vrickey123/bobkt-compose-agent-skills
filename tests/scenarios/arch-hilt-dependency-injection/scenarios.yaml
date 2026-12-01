@@ -23,15 +23,15 @@ scenarios:
       - di
       - dagger
     mock_response: |
-      package com.example.feature.foo_detail.di
+      package com.example.fooapp.feature.foo_detail.di
 
       import dagger.Binds
       import dagger.Module
       import dagger.hilt.InstallIn
       import dagger.hilt.components.SingletonComponent
       import javax.inject.Singleton
-      import com.example.feature.foo_detail.api.repository.FooDetailRepository
-      import com.example.feature.foo_detail.data.OfflineFirstFooDetailRepository
+      import com.example.fooapp.feature.foo_detail.api.repository.FooDetailRepository
+      import com.example.fooapp.feature.foo_detail.data.OfflineFirstFooDetailRepository
 
       @Module
       @InstallIn(SingletonComponent::class)

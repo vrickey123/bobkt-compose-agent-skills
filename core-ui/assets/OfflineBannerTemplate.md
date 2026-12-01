@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.ui.component
+package com.example.fooapp.core.ui.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

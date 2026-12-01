@@ -1,13 +1,13 @@
 ```kotlin
-package com.example.feature.foo_list
+package com.example.fooapp.feature.foo_list
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.core.ui.R
-import com.example.feature.foo_list.api.model.FooActions
-import com.example.feature.foo_list.api.model.FooCounters
-import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.model.FooItemContent
+import com.example.fooapp.core.ui.R
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
+import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import kotlinx.datetime.Clock
 
 @Preview(name = "Foo List Screen - Loading", showBackground = true)

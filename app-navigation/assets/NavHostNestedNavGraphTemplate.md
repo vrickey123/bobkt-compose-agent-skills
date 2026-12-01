@@ -1,12 +1,12 @@
 ```kotlin
-package com.example.app.navigation
+package com.example.fooapp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
-import com.example.feature.foo_list.FooListRoute
+import com.example.fooapp.feature.foo_list.FooListRoute
 import kotlinx.serialization.Serializable
 
 @Serializable data object OnboardingGraph

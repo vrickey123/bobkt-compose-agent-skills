@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.ui.image
+package com.example.fooapp.core.ui.image
 
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth

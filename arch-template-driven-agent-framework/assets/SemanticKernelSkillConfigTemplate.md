@@ -35,8 +35,8 @@ This asset defines the standardized configuration files enabling Microsoft Seman
       },
       {
         "name": "packageRoot",
-        "description": "Root package name for the feature (e.g., com.example.feature.article)",
-        "defaultValue": "com.example.feature.article"
+        "description": "Root package name for the feature (e.g., com.example.fooapp.feature.article)",
+        "defaultValue": "com.example.fooapp.feature.article"
       },
       {
         "name": "fieldsJson",

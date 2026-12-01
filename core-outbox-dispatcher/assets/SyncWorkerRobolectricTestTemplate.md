@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.outbox.worker
+package com.example.fooapp.core.outbox.worker
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -8,9 +8,9 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
-import com.example.core.database.dao.OutboxActionDao
-import com.example.core.database.entity.OutboxActionEntity
-import com.example.core.network.client.RemoteDataSource
+import com.example.fooapp.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.network.client.RemoteDataSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before

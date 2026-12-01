@@ -23,13 +23,13 @@ scenarios:
       - dao
       - database
     mock_response: |
-      package com.example.core.database.dao
+      package com.example.fooapp.core.database.dao
 
       import androidx.room.Dao
       import androidx.room.Query
       import androidx.room.Upsert
       import kotlinx.coroutines.flow.Flow
-      import com.example.core.database.entity.FooDetailEntity
+      import com.example.fooapp.core.database.entity.FooDetailEntity
 
       @Dao
       interface FooDetailEntityDao {
@@ -63,12 +63,12 @@ scenarios:
       - hilt
       - database
     mock_response: |
-      package com.example.core.database.di
+      package com.example.fooapp.core.database.di
 
       import android.content.Context
       import androidx.room.Room
       import androidx.room.RoomDatabase
-      import com.example.core.database.AppDatabase
+      import com.example.fooapp.core.database.AppDatabase
       import dagger.Module
       import dagger.Provides
       import dagger.hilt.InstallIn

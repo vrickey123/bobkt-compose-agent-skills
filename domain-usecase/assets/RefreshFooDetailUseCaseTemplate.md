@@ -1,9 +1,9 @@
 ```kotlin
-package com.example.feature.foo_detail.api.usecase
+package com.example.fooapp.feature.foo_detail.api.usecase
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_detail.api.repository.FooDetailRepository
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_detail.api.repository.FooDetailRepository
 import javax.inject.Inject
 
 /**

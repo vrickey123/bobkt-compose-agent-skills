@@ -23,7 +23,7 @@ scenarios:
       - offline-first
       - data
     mock_response: |
-      package com.example.feature.foo_detail.data
+      package com.example.fooapp.feature.foo_detail.data
 
       import javax.inject.Inject
       import javax.inject.Singleton
@@ -31,11 +31,11 @@ scenarios:
       import kotlinx.coroutines.withContext
       import kotlinx.coroutines.flow.Flow
       import kotlinx.coroutines.flow.map
-      import com.example.feature.foo_detail.api.model.FooDetail
-      import com.example.feature.foo_detail.api.repository.FooDetailRepository
-      import com.example.feature.foo_detail.data.datasource.FooDetailRemoteDataSource
-      import com.example.feature.foo_detail.data.local.FooDetailEntityDao
-      import com.example.core.di.IoDispatcher
+      import com.example.fooapp.feature.foo_detail.api.model.FooDetail
+      import com.example.fooapp.feature.foo_detail.api.repository.FooDetailRepository
+      import com.example.fooapp.feature.foo_detail.data.datasource.FooDetailRemoteDataSource
+      import com.example.fooapp.feature.foo_detail.data.local.FooDetailEntityDao
+      import com.example.fooapp.core.di.IoDispatcher
 
       @Singleton
       class OfflineFirstFooDetailRepository @Inject constructor(

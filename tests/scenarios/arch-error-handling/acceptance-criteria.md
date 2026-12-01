@@ -10,10 +10,10 @@
 ### 1.1 Result & Error Hierarchy Imports
 #### ✅ CORRECT: Typed Error & Coroutine Cancellation Imports
 ```kotlin
-package com.example.core.network.util
+package com.example.fooapp.core.network.util
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
 import kotlinx.coroutines.CancellationException
 ```
 

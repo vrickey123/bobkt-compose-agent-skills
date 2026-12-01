@@ -10,7 +10,7 @@
 ### 1.1 State & Event Declarations
 #### ✅ CORRECT: Immutable State Hierarchy
 ```kotlin
-package com.example.feature.udf
+package com.example.fooapp.feature.udf
 
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow

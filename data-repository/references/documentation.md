@@ -34,16 +34,16 @@ The `FooItemsRepository` is the single source of truth that coordinates whether 
 
 | Model | Layer | Package | Persistence / Wire | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `NetworkItem` | Network | `com.example.core.network.model` | JSON over HTTP | Server API wire contract as shipped today. |
-| `ItemEntity` | Local Storage | `com.example.core.database.model` | SQLite Table (`items`) | Normalized schema surviving migrations with indexing on `createdAt`. |
-| `FooItem` | Domain | `com.example.feature.foo_list.api.model` | In-Memory Immutable | Clean domain model consumed by ViewModels and Compose UI. |
+| `NetworkItem` | Network | `com.example.fooapp.core.network.model` | JSON over HTTP | Server API wire contract as shipped today. |
+| `ItemEntity` | Local Storage | `com.example.fooapp.core.database.model` | SQLite Table (`items`) | Normalized schema surviving migrations with indexing on `createdAt`. |
+| `FooItem` | Domain | `com.example.fooapp.feature.foo_list.api.model` | In-Memory Immutable | Clean domain model consumed by ViewModels and Compose UI. |
 
 ---
 
 ## Code Example
 
 ```kotlin
-package com.example.feature.foo_list.api.repository
+package com.example.fooapp.feature.foo_list.api.repository
 
 interface FooItemsRepository {
     fun observeItems(): Flow<Result<List<FooItem>, DataError.Local>>

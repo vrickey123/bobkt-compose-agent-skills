@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.feature.foo_detail.data.di
+package com.example.fooapp.feature.foo_detail.data.di
 
-import com.example.feature.foo_detail.api.repository.FooDetailRepository
-import com.example.feature.foo_detail.data.repository.OfflineFirstFooDetailRepository
+import com.example.fooapp.feature.foo_detail.api.repository.FooDetailRepository
+import com.example.fooapp.feature.foo_detail.data.repository.OfflineFirstFooDetailRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

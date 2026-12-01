@@ -23,7 +23,7 @@ scenarios:
       - worker
       - outbox
     mock_response: |
-      package com.example.core.outbox
+      package com.example.fooapp.core.outbox
 
       import android.content.Context
       import androidx.hilt.work.HiltWorker
@@ -32,7 +32,7 @@ scenarios:
       import androidx.work.WorkerParameters
       import dagger.assisted.Assisted
       import dagger.assisted.AssistedInject
-      import com.example.core.database.outbox.OutboxEventDao
+      import com.example.fooapp.core.database.outbox.OutboxEventDao
 
       @HiltWorker
       class OutboxSyncWorker @AssistedInject constructor(

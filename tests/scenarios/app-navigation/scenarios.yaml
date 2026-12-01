@@ -21,14 +21,14 @@ scenarios:
       - compose
       - routes
     mock_response: |
-      package com.example.app.navigation
+      package com.example.fooapp.navigation
 
       import androidx.navigation.NavGraphBuilder
       import androidx.navigation.NavHostController
       import androidx.navigation.compose.composable
       import androidx.navigation.toRoute
       import kotlinx.serialization.Serializable
-      import com.example.feature.foo_detail.FooDetailRoute
+      import com.example.fooapp.feature.foo_detail.FooDetailRoute
 
       @Serializable
       data class FooDetailRoute(val itemId: String)

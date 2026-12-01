@@ -82,7 +82,7 @@ Run the automated Python generator to scaffold the feature triad directly:
   ```bash
   python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
     --name Article \
-    --package com.example.feature.article \
+    --package com.example.fooapp.feature.article \
     --output ./output
   ```
 
@@ -90,7 +90,7 @@ Run the automated Python generator to scaffold the feature triad directly:
   ```bash
   python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
     --name Article \
-    --package com.example.feature.article \
+    --package com.example.fooapp.feature.article \
     --output ./output \
     --dedicated-detail
   ```
@@ -99,7 +99,7 @@ Run the automated Python generator to scaffold the feature triad directly:
   ```bash
   python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
     --name Article \
-    --package com.example.feature.article \
+    --package com.example.fooapp.feature.article \
     --output ./output \
     --scaffold-core
   ```

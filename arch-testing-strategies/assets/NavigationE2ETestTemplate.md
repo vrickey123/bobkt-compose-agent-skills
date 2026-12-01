@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.app.test.e2e
+package com.example.fooapp.test.e2e
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -8,12 +8,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.app.MainActivity
-import com.example.core.network.client.RemoteDataSource
-import com.example.core.network.di.NetworkDataSourceModule
-import com.example.core.network.model.NetworkItem
-import com.example.core.network.model.NetworkItemContent
-import com.example.core.network.model.NetworkItemsPage
+import com.example.fooapp.MainActivity
+import com.example.fooapp.core.network.client.RemoteDataSource
+import com.example.fooapp.core.network.di.NetworkDataSourceModule
+import com.example.fooapp.core.network.model.NetworkItem
+import com.example.fooapp.core.network.model.NetworkItemContent
+import com.example.fooapp.core.network.model.NetworkItemsPage
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

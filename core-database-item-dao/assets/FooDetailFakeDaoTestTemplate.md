@@ -1,7 +1,7 @@
 ```kotlin
-package com.example.core.database.dao
+package com.example.fooapp.core.database.dao
 
-import com.example.core.database.entity.DetailEntity
+import com.example.fooapp.core.database.entity.DetailEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first

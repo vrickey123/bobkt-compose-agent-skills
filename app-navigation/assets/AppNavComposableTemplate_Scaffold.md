@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.app.navigation
+package com.example.fooapp.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -11,8 +11,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.feature.foo_detail.FooDetailRoute
-import com.example.feature.foo_list.FooListRoute
+import com.example.fooapp.feature.foo_detail.FooDetailRoute
+import com.example.fooapp.feature.foo_list.FooListRoute
 import kotlinx.serialization.Serializable
 
 @Serializable

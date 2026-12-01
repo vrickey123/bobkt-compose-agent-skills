@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.ui
+package com.example.fooapp.feature.foo_list.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,10 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.core.ui.component.EmptyState
-import com.example.core.ui.component.OfflineBanner
-import com.example.feature.foo_list.FooListItemCard
-import com.example.feature.foo_list.api.model.FooItem
+import com.example.fooapp.core.ui.component.EmptyState
+import com.example.fooapp.core.ui.component.OfflineBanner
+import com.example.fooapp.feature.foo_list.FooListItemCard
+import com.example.fooapp.feature.foo_list.api.model.FooItem
 
 /**
  * Stateful Route Composable for Stale-While-Revalidate + Pull-to-Refresh list screens.

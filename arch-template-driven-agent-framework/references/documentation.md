@@ -6,7 +6,7 @@ High-level architectural specification and multi-agent orchestration framework f
 
 | Attribute | Specification |
 |:---|:---|
-| **Layer & Scope** | Tooling / Agent Orchestration (`com.example.*`) |
+| **Layer & Scope** | Tooling / Agent Orchestration (`com.example.fooapp.*`) |
 | **Primary API** | 3 Agent Personas (`Planner`, `Scaffolder`, `Verifier`) + 6-Stage Bottom-Up Scaffolding DAG |
 | **Key Collaborators** | All 22 Android skills, `assets/*Template.md` templates, Version Catalog (`libs.versions.toml`) |
 
@@ -27,7 +27,7 @@ High-level architectural specification and multi-agent orchestration framework f
 |:---|:---|:---|
 | `featureNamePascal` | `String` | PascalCase entity name for classes (e.g., `Article`, `Podcast`). |
 | `featureNameKebab` | `String` | kebab-case name for Gradle modules (e.g., `article`, `podcast`). |
-| `packageRoot` | `String` | Root package under which all triad sub-packages are scaffolded (`com.example.feature.*`). |
+| `packageRoot` | `String` | Root package under which all triad sub-packages are scaffolded (`com.example.fooapp.feature.*`). |
 | `fields` | `List<FieldSpec>` | Domain-specific entity fields to inject into the `*Item` model. |
 | `hasRichDetail` | `Boolean` | When `true`, scaffolds Pattern 2 (`DetailInsetItem`); else Pattern 1 (`FooItemDetail`). |
 

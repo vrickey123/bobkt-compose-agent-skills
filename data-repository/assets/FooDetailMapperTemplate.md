@@ -1,13 +1,13 @@
 ```kotlin
-package com.example.feature.foo_detail.data.mapper
+package com.example.fooapp.feature.foo_detail.data.mapper
 
-import com.example.core.database.entity.DetailEntity
-import com.example.core.network.model.NetworkDetail
-import com.example.core.network.model.NetworkDetailInset
-import com.example.feature.foo_detail.api.model.DetailInsetItem
-import com.example.feature.foo_detail.api.model.FooDetail
-import com.example.feature.foo_list.api.model.FooActions
-import com.example.feature.foo_list.api.model.FooCounters
+import com.example.fooapp.core.database.entity.DetailEntity
+import com.example.fooapp.core.network.model.NetworkDetail
+import com.example.fooapp.core.network.model.NetworkDetailInset
+import com.example.fooapp.feature.foo_detail.api.model.DetailInsetItem
+import com.example.fooapp.feature.foo_detail.api.model.FooDetail
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import kotlinx.datetime.Instant
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

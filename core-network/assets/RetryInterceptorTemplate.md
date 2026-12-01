@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.network.interceptor
+package com.example.fooapp.core.network.interceptor
 
 import okhttp3.Interceptor
 import okhttp3.Request

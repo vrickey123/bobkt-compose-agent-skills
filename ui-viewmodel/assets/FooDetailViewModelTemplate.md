@@ -1,17 +1,17 @@
 ```kotlin
-package com.example.feature.foo_detail.ui
+package com.example.fooapp.feature.foo_detail.ui
 
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.core.ui.error.toStringRes
-import com.example.core.utils.Result
-import com.example.feature.foo_detail.api.model.FooItemDetail
-import com.example.feature.foo_detail.api.usecase.GetFooItemDetailUseCase
-import com.example.feature.foo_list.api.model.FooActionKind
-import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
-import com.example.feature.foo_list.api.usecase.RefreshFooItemsUseCase
+import com.example.fooapp.core.ui.error.toStringRes
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_detail.api.model.FooItemDetail
+import com.example.fooapp.feature.foo_detail.api.usecase.GetFooItemDetailUseCase
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
+import com.example.fooapp.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.app.navigation
+package com.example.fooapp.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination

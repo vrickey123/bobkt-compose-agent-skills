@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.data.repository
+package com.example.fooapp.feature.foo_list.data.repository
 
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
@@ -7,13 +7,13 @@ import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
-import com.example.core.database.dao.FooItemEntityDao
-import com.example.core.database.dao.ItemRemoteKeyDao
-import com.example.core.database.entity.ItemEntity
-import com.example.core.database.entity.ItemRemoteKeyEntity
-import com.example.core.network.client.RemoteDataSource
-import com.example.core.network.model.NetworkItemsPage
-import com.example.feature.foo_list.data.mapper.toEntities
+import com.example.fooapp.core.database.dao.FooItemEntityDao
+import com.example.fooapp.core.database.dao.ItemRemoteKeyDao
+import com.example.fooapp.core.database.entity.ItemEntity
+import com.example.fooapp.core.database.entity.ItemRemoteKeyEntity
+import com.example.fooapp.core.network.client.RemoteDataSource
+import com.example.fooapp.core.network.model.NetworkItemsPage
+import com.example.fooapp.feature.foo_list.data.mapper.toEntities
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject

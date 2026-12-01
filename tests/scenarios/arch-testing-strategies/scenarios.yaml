@@ -23,14 +23,14 @@ scenarios:
       - coroutines
       - viewmodel
     mock_response: |
-      package com.example.feature.foo_detail
+      package com.example.fooapp.feature.foo_detail
 
       import org.junit.Assert.assertEquals
       import org.junit.Rule
       import org.junit.Test
       import kotlinx.coroutines.test.runTest
       import kotlinx.coroutines.test.advanceUntilIdle
-      import com.example.testing.MainDispatcherRule
+      import com.example.fooapp.core.testing.MainDispatcherRule
 
       class FooDetailViewModelTest {
           @get:Rule
@@ -64,7 +64,7 @@ scenarios:
       - hilt
       - integration
     mock_response: |
-      package com.example.feature.foo_detail
+      package com.example.fooapp.feature.foo_detail
 
       import dagger.hilt.android.testing.HiltAndroidRule
       import dagger.hilt.android.testing.HiltAndroidTest

@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.testing.rule
+package com.example.fooapp.core.testing.rule
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher

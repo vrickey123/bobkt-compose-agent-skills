@@ -9,7 +9,7 @@ Brief 1-2 sentence description of the component's single responsibility and arch
 | :--- | :--- |
 | **Architectural Layer** | UI / Domain / Data / Local Storage / Network / Infrastructure |
 | **Component Name** | `ExampleComponent` |
-| **Package / Module** | `com.example.feature.item` (`:feature:item` or `:core:database`) |
+| **Package / Module** | `com.example.fooapp.feature.item` (`:feature:item` or `:core:database`) |
 | **Android Imports** | **No** (Pure Kotlin) / **Yes** (`androidx.compose.*`, `androidx.room.*`) |
 | **Hilt Injection Scope** | `@Singleton` / `@ViewModelScoped` / `@ActivityRetainedScoped` / Unscoped |
 | **Key Collaborators** | `FooItemEntityDao`, `RemoteDataSource`, `OutboxDispatcher` |

@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.outbox
+package com.example.fooapp.core.outbox
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
@@ -8,8 +8,8 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.example.core.utils.Result as DomainResult
-import com.example.feature.foo_list.api.repository.FooItemsRepository
+import com.example.fooapp.core.utils.Result as DomainResult
+import com.example.fooapp.feature.foo_list.api.repository.FooItemsRepository
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dagger.assisted.Assisted
