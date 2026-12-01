@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.core.ui.theme.AppTheme
 import com.example.feature.foo_list.FooListScreen
 import com.example.feature.foo_list.FooListUiState
@@ -13,20 +14,24 @@ import com.example.feature.foo_list.api.model.FooActions
 import com.example.feature.foo_list.api.model.FooCounters
 import com.example.feature.foo_list.api.model.FooItem
 import com.example.feature.foo_list.api.model.FooItemContent
+import com.example.feature.foo_list.ui.FooListItemCard
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
- * Layer 4: Compose UI & Semantics Test (Return Zero 5-Layer Test Pyramid).
+ * Layer 4: Instrumented Compose UI & Semantics Test (src/androidTest).
+ * Follows official Android Compose UI Testing documentation:
+ * https://developer.android.com/develop/ui/compose/testing
  *
  * Invariants:
- * - Execution Environment: JVM (with Robolectric Compose) or connected device (src/androidTest).
- * - Execution Time: 100–500ms.
- * - Test Rule: Uses [createComposeRule] (headless) without launching a heavyweight Activity.
- * - Shift-Left Discipline: Focuses purely on Composable rendering correctness, semantics tree
- *   accessibility properties, and user event dispatching without hitting ViewModels or real data layers.
+ * - Execution Directory: src/androidTest/kotlin/
+ * - Execution Environment: Real device, emulator, or Gradle Managed Device (GMD).
+ * - Test Runner: @RunWith(AndroidJUnit4::class) with [createComposeRule] or [createAndroidComposeRule].
+ * - Focus: Verifies Composable rendering, semantics tree accessibility nodes, and user interaction dispatching.
  */
+@RunWith(AndroidJUnit4::class)
 class FooListItemCardComposeTest {
 
     @get:Rule
