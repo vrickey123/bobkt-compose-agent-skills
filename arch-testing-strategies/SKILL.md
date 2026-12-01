@@ -21,11 +21,11 @@ metadata:
 
 | Class / Concept | Purpose & Responsibility |
 | :--- | :--- |
-| Layer 1: JVM Unit Tests | Pure Kotlin business logic, UseCases, and Three-Model mappers (<10ms). |
-| Layer 2: ViewModel Coroutines | StateFlow emissions, `WhileSubscribed(5_000)`, `StandardTestDispatcher`, and `kotlinx-coroutines-test` (<50ms). |
-| Layer 3: Robolectric Storage | Headless in-memory Room SQLite DAOs and WorkManager background sync (50-200ms). |
-| Layer 4: Compose UI & Paparazzi | Golden screenshot pixel-diff and Compose semantics tree interaction on the JVM (100-500ms). |
-| Layer 5: Instrumentation E2E | Real device / GMD navigation flows with Hilt `@TestInstallIn` and process orchestrator. |
+| Layer 1: JVM Unit Tests | Pure Kotlin business logic, UseCases, and Three-Model mappers in `src/test` (<10ms). |
+| Layer 2: ViewModel Coroutines | StateFlow emissions, `WhileSubscribed(5_000)`, `StandardTestDispatcher`, and `kotlinx-coroutines-test` in `src/test` (<50ms). |
+| Layer 3: Storage & Workers | Headless Room SQLite DAOs and WorkManager background sync using Robolectric (`src/test`) or Fake DAOs. |
+| Layer 4: Compose UI & Paparazzi | Golden screenshot pixel-diff on JVM (Paparazzi) or Instrumented Compose UI tests in `src/androidTest`. |
+| Layer 5: Instrumentation E2E | Real device / GMD navigation flows with Hilt `@TestInstallIn` in `src/androidTest`. |
 | Test Doubles Taxonomy | Stateful Fakes (preferred for state/Flows) and MockK (mandatory for interaction verification). |
 
 ## Core Rules & Guardrails
@@ -35,6 +35,8 @@ metadata:
 3. **Injectable Dispatchers (Layer 2)**: Never hardcode dispatchers; inject and bind `StandardTestDispatcher` via `MainDispatcherRule`.
 4. **Fakes for State, MockK for Interactions**: Prefer stateful `MutableStateFlow` Fakes for repositories; use MockK for telemetry and side-effects.
 5. **Hilt Rule Ordering (Layer 5)**: In instrumentation tests, `HiltAndroidRule(this)` must have `order = 0` before `createAndroidComposeRule` (`order = 1`).
+6. **Directory Placement for Compose UI Tests (`src/androidTest`)**: Instrumented Compose UI & Semantics tests (`createComposeRule`, `createAndroidComposeRule`) MUST be located in `src/androidTest/kotlin/` using `@RunWith(AndroidJUnit4::class)` per official Android Compose testing documentation.
+7. **Directory Placement for JVM Unit Tests (`src/test`)**: Pure Kotlin UseCases, Mappers, ViewModels, and Fake DAOs / Fake Data Sources MUST be located in `src/test/kotlin/` using plain JUnit 4 / `kotlinx-coroutines-test` for instant (<10ms) execution.
 
 ## Code Templates & Assets
 
@@ -48,9 +50,9 @@ metadata:
 - [FakeFooItemsRepositoryTemplate.md](assets/FakeFooItemsRepositoryTemplate.md): Stateful fake repository backed by `MutableStateFlow`.
 - [RoomDaoRobolectricTestTemplate.md](assets/RoomDaoRobolectricTestTemplate.md): Layer 3 Robolectric test for Room SQLite DAO.
 - [WorkManagerRobolectricTestTemplate.md](assets/WorkManagerRobolectricTestTemplate.md): Layer 3 Robolectric test for background outbox workers.
-- [ComposeUiTestTemplate.md](assets/ComposeUiTestTemplate.md): Layer 4 Compose semantics and node interaction test.
+- [ComposeUiTestTemplate.md](assets/ComposeUiTestTemplate.md): Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
 - [ScreenshotPaparazziTestTemplate.md](assets/ScreenshotPaparazziTestTemplate.md): Layer 4 JVM golden screenshot pixel-diff test.
-- [NavigationE2ETestTemplate.md](assets/NavigationE2ETestTemplate.md): Layer 5 Hilt-instrumented navigation integration test.
+- [NavigationE2ETestTemplate.md](assets/NavigationE2ETestTemplate.md): Layer 5 Hilt-instrumented navigation integration test in `src/androidTest`.
 
 ## Executable Scripts
 
@@ -66,3 +68,4 @@ metadata:
 
 - "5-layer test pyramid", "MainDispatcherRule", "Robolectric Room test"
 - "Paparazzi screenshot test", "MockK unit test", "shift-left testing"
+- "src/androidTest Compose UI test", "ComposeUiTestTemplate"
