@@ -264,6 +264,8 @@ agent.
   - `:feature:foo-detail-data`
     - [`DetailEntityTemplate.md`](core-database-item-dao/assets/DetailEntityTemplate.md) (Pattern 2)
     - [`FooDetailEntityDaoTemplate.md`](core-database-item-dao/assets/FooDetailEntityDaoTemplate.md) (Pattern 2)
+    - [`FooDetailDaoRobolectricTestTemplate.md`](core-database-item-dao/assets/FooDetailDaoRobolectricTestTemplate.md) (Pattern 2)
+    - [`FooDetailFakeDaoTestTemplate.md`](core-database-item-dao/assets/FooDetailFakeDaoTestTemplate.md) (Pattern 2)
     - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
     - [`FooDetailMapperTemplate.md`](data-repository/assets/FooDetailMapperTemplate.md) (Pattern 2)
     - [`FooDetailHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md) (Pattern 2)
@@ -297,6 +299,8 @@ agent.
   - `:core:network`
     - [`RemoteDataSourceTemplate.md`](core-network/assets/RemoteDataSourceTemplate.md)
     - [`RemoteDataSourceHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/RemoteDataSourceHiltModuleTemplate.md)
+    - [`RetrofitRemoteDataSourceMockWebServerTestTemplate.md`](core-network/assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md)
+    - [`FakeRemoteDataSourceTestTemplate.md`](core-network/assets/FakeRemoteDataSourceTestTemplate.md)
     - [`NetworkItemTemplate.md`](core-network/assets/NetworkItemTemplate.md)
     - [`NetworkItemsPageTemplate.md`](core-network/assets/NetworkItemsPageTemplate.md)
     - [`NetworkOutboxActionRequestTemplate.md`](core-network/assets/NetworkOutboxActionRequestTemplate.md)
@@ -316,6 +320,8 @@ agent.
   - `:core:outbox`
     - [`OutboxDispatcherTemplate.md`](core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md)
     - [`SyncWorkerTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerTemplate.md)
+    - [`SyncWorkerRobolectricTestTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerRobolectricTestTemplate.md)
+    - [`SyncWorkerFakeTestTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerFakeTestTemplate.md)
     - [`PushSyncHandlerTemplate.md`](core-outbox-dispatcher/assets/PushSyncHandlerTemplate.md)
   - `:core:concurrency`
     - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)

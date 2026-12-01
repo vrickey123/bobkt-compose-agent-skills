@@ -30,10 +30,15 @@ metadata:
 3. **Idempotency Key Header**: State-modifying POST requests must send `Idempotency-Key: <uuid>`.
 4. **Non-Blocking Connectivity**: `NetworkObserver` drives UI banners without suppressing cached L2 reads.
 5. **Pattern 1 Default**: Default to `RemoteDataSourceTemplate.md`; use `NetworkDetailTemplate.md` only when requested.
+6. **Networking Testing Strategy Selection**:
+   - Use **`RetrofitRemoteDataSourceMockWebServerTestTemplate.md`** (MockWebServer HTTP server) when verifying Retrofit annotations (`@GET`, `@Query`), OkHttp interceptors, HTTP status codes (200, 401, 503), or `kotlinx.serialization` JSON converter parsing.
+   - Use **`FakeRemoteDataSourceTestTemplate.md`** (Pure Kotlin Fake RemoteDataSource) when performing fast (<10ms) zero-overhead unit testing of Repositories and UseCases on the host JVM.
 
 ## Code Templates & Assets
 - [RemoteDataSourceTemplate.md](assets/RemoteDataSourceTemplate.md): Retrofit API interface and remote data source.
 - [NetworkDetailTemplate.md](assets/NetworkDetailTemplate.md): Pattern 2 full-content detail wire model.
+- [RetrofitRemoteDataSourceMockWebServerTestTemplate.md](assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md): MockWebServer test template for Retrofit client & interceptor verification.
+- [FakeRemoteDataSourceTestTemplate.md](assets/FakeRemoteDataSourceTestTemplate.md): Pure Kotlin fake test template for fast repository/usecase unit testing.
 - [RetryInterceptorTemplate.md](assets/RetryInterceptorTemplate.md): OkHttp retry interceptor with full jitter backoff.
 - [AuthTokenInterceptorTemplate.md](assets/AuthTokenInterceptorTemplate.md): OkHttp Bearer token authentication injector.
 - [AuthTokenManagerTemplate.md](assets/AuthTokenManagerTemplate.md): Token manager contract and default in-memory provider.
