@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,13 +58,14 @@ sealed interface FooListUiState {
 }
 
 @HiltViewModel
-class FooListViewModel @Inject constructor(
+class FooListPullToRefreshViewModel @Inject constructor(
     observeFooItemsUseCase: ObserveFooItemsUseCase,
     private val refreshFooItemsUseCase: RefreshFooItemsUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase,
-    networkObserver: NetworkObserver
+    private val networkObserver: NetworkObserver
 ) : ViewModel() {
 
+    private var initialRefresh = true
     private val isRefreshing = MutableStateFlow(false)
     private val userMessage = MutableStateFlow<UserMessage?>(null)
 
@@ -117,11 +120,20 @@ class FooListViewModel @Inject constructor(
             }
             is Result.Error -> FooListUiState.Empty
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = FooListUiState.Empty
-    )
+    }
+        .onStart {
+            if (initialRefresh) {
+                initialRefresh = false
+                if (networkObserver.isOnline.first()) {
+                    onRefresh()
+                }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = FooListUiState.Empty
+        )
 
     fun onRefresh() {
         viewModelScope.launch {
