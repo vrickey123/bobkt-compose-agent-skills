@@ -311,7 +311,7 @@ agent.
     - [`AuthTokenInterceptorTemplate.md`](core-network/assets/AuthTokenInterceptorTemplate.md)
     - [`AuthTokenManagerTemplate.md`](core-network/assets/AuthTokenManagerTemplate.md)
     - [`TokenAuthenticatorTemplate.md`](core-network/assets/TokenAuthenticatorTemplate.md)
-    - [`runNetworkCatchingTemplate.md`](core-network/assets/runNetworkCatchingTemplate.md)
+    - [`NetworkResultTemplate.md`](core-network/assets/NetworkResultTemplate.md)
     - [`NetworkHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
   - `:core:database`
     - [`AppDatabaseTemplate.md`](core-database-item-dao/assets/AppDatabaseTemplate.md)

@@ -105,7 +105,7 @@ interface RemoteDataSource {
 ### 1. Three-Tiered Error Ownership
 Errors are expected states, partitioned cleanly across layers:
 - **OkHttp / Network Layer**: Handles transient failures (5xx server errors, `SocketTimeoutException`) using interceptors with exponential backoff.
-- **Repository Layer**: Catches non-transient 4xx HTTP exceptions, mapping them into typed `DomainError` sealed types.
+- **Repository Layer**: Catches non-transient 4xx HTTP exceptions via `safeNetworkCall`, mapping them into typed `DataError.Network` sealed values inside `Result`.
 - **UI Layer**: Renders domain errors non-blockingly via banners or retry containers.
 
 ### 2. Leaking Wire Models is Prohibited
@@ -120,7 +120,7 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 
 | Anti-Pattern | Why It Fails | Canonical Remediation |
 | :--- | :--- | :--- |
-| **Retrying 4xx HTTP Errors** | 4xx errors (e.g. 400 Bad Request, 404 Not Found) indicate permanent client errors; retrying wastes bandwidth and radio power. | Fail fast on 4xx; map directly to `DomainError`. |
+| **Retrying 4xx HTTP Errors** | 4xx errors (e.g. 400 Bad Request, 404 Not Found) indicate permanent client errors; retrying wastes bandwidth and radio power. | Fail fast on 4xx; map directly to `DataError.Network`. |
 | **Exposing Retrofit Annotations to Domain** | Couples domain use cases to Retrofit and network serialization formats. | Hide Retrofit behind pure Kotlin `RemoteDataSource` interface. |
 | **Spawning Multiple OkHttpClients** | Allocates duplicate thread pools and disables HTTP/2 connection pooling. | Inject singleton `OkHttpClient` across network and image loaders. |
 
@@ -133,7 +133,7 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 - [RemoteDataSourceTemplate.md](../assets/RemoteDataSourceTemplate.md)
 - [NetworkDetailTemplate.md](../assets/NetworkDetailTemplate.md)
 - [RetryInterceptorTemplate.md](../assets/RetryInterceptorTemplate.md)
-- [runNetworkCatchingTemplate.md](../assets/runNetworkCatchingTemplate.md)
+- [NetworkResultTemplate.md](../assets/NetworkResultTemplate.md)
 - [NetworkObserverTemplate.md](../assets/NetworkObserverTemplate.md)
 - [NetworkHiltModuleTemplate.md](../../arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
 

@@ -18,13 +18,13 @@ The `FooItemsRepository` is the single source of truth that coordinates whether 
 
 | Function / Property | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `observeItems()` | None | `Flow<List<FooItem>>` | Cold `Flow` (`Dispatchers.IO`) | Emits real-time reactive list of items mirrored from Room L2 database. |
-| `observeItem()` | `itemId: String` | `Flow<FooItem?>` | Cold `Flow` (`Dispatchers.IO`) | Emits updates for a single entity by ID. |
-| `observeComments()` | `itemId: String` | `Flow<List<Comment>>` | Cold `Flow` (`Dispatchers.IO`) | Emits reactive comment stream for the specified item. |
-| `observeDetail()` | `itemId: String` | `Flow<FooDetail?>` | Cold `Flow` (`Dispatchers.IO`) | Emits real-time full-content detail domain model with insets from `details` table (Pattern 2). |
-| `refresh()` | None | `Unit` | `suspend` (`Dispatchers.IO`) | Fetches head page from network, replaces head in Room within transaction, and rehydrates cache. |
-| `refreshDetail()` | `itemId: String` | `Unit` | `suspend` (`Dispatchers.IO`) | Fetches authoritative full-content detail from network and upserts into `details` table (Pattern 2). |
-| `performAction()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Unit` | `suspend` (`Dispatchers.IO`) | Atomically mutates L2 cache, inserts outbox row, and triggers `outboxDispatcher.kick()` in <16ms. |
+| `observeItems()` | None | `Flow<Result<List<FooItem>, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits real-time reactive list of items mirrored from Room L2 database. |
+| `observeItem()` | `itemId: String` | `Flow<Result<FooItem, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits updates for a single entity by ID (`NOT_FOUND` if missing). |
+| `observeComments()` | `itemId: String` | `Flow<Result<List<Comment>, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits reactive comment stream for the specified item. |
+| `observeDetail()` | `itemId: String` | `Flow<Result<FooDetail, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits real-time full-content detail domain model with insets from `details` table (Pattern 2). |
+| `refresh()` | None | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Fetches head page from network via `safeNetworkCall`, replaces head in Room, and rehydrates cache. |
+| `refreshDetail()` | `itemId: String` | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Fetches authoritative full-content detail from network and upserts into `details` table (Pattern 2). |
+| `performAction()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Atomically mutates L2 cache, inserts outbox row, and triggers `outboxDispatcher.kick()` in <16ms. |
 
 ---
 
@@ -46,11 +46,11 @@ The `FooItemsRepository` is the single source of truth that coordinates whether 
 package com.example.feature.foo_list.api.repository
 
 interface FooItemsRepository {
-    fun observeItems(): Flow<List<FooItem>>
-    fun observeItem(itemId: String): Flow<FooItem?>
-    fun observeComments(itemId: String): Flow<List<Comment>>
-    suspend fun refresh()
-    suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null)
+    fun observeItems(): Flow<Result<List<FooItem>, DataError.Local>>
+    fun observeItem(itemId: String): Flow<Result<FooItem, DataError.Local>>
+    fun observeComments(itemId: String): Flow<Result<List<Comment>, DataError.Local>>
+    suspend fun refresh(): Result<Unit, DataError.Network>
+    suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null): Result<Unit, DataError.Network>
 }
 ```
 

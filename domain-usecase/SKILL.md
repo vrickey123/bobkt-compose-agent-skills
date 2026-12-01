@@ -32,6 +32,7 @@ metadata:
 3. **No Direct SQLite/DAO Access**: All persistence is mediated through abstract repository interfaces in `-api`.
 4. **Thin Orchestration**: Limit logic to parameter validation and repository orchestration; avoid fat logic.
 5. **Pattern 1 Default**: Default to `RefreshFooItemsUseCaseTemplate.md`; use `Pattern 2` (`RefreshFooDetailUseCaseTemplate.md`) only when requested.
+6. **Domain UseCase Mapping Isolation**: UseCases must never import or map Network DTOs (`Network*`) or Room Entities (`*Entity`). All data mapping happens exclusively inside the Data layer (Repository).
 
 ## Code Templates & Assets
 - [ObserveFooItemsUseCaseTemplate.md](assets/ObserveFooItemsUseCaseTemplate.md): Real-time item list stream observer.
