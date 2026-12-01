@@ -274,6 +274,7 @@ agent.
     - [`AuthRepositoryTemplate.md`](data-repository/assets/AuthRepositoryTemplate.md)
 - `:feature:*`
   - `:feature:foo-list`
+    - [`FooListViewModelTemplate.md`](ui-viewmodel/assets/FooListViewModelTemplate.md)
     - [`FooListPullToRefreshViewModelTemplate.md`](ui-viewmodel/assets/FooListPullToRefreshViewModelTemplate.md)
     - [`FooUiStateTemplate.md`](arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md)
     - [`FooListScreenTemplate.md`](ui-screen/assets/FooListScreenTemplate.md)
