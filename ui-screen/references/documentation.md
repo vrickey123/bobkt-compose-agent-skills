@@ -90,9 +90,11 @@ Lists rendered within screens must provide stable item keys (`key = { it.id }`) 
 
 ## Implementation Patterns & Templates
 - [FooListScreenTemplate.md](../assets/FooListScreenTemplate.md)
+- [FooListScreenStaleWhileRevalidateTemplate.md](../assets/FooListScreenStaleWhileRevalidateTemplate.md)
 - [FooDetailScreenTemplate.md](../assets/FooDetailScreenTemplate.md)
 - [FooDetailScreenTemplate_Pattern2.md](../assets/FooDetailScreenTemplate_Pattern2.md)
 - [FooScreenPreviewsTemplate.md](../assets/FooScreenPreviewsTemplate.md)
+- [FooScreenPreviewsStaleWhileRevalidateTemplate.md](../assets/FooScreenPreviewsStaleWhileRevalidateTemplate.md)
 
 ## References
 - [ui_hierarchy.md](ui_hierarchy.md)

@@ -48,7 +48,6 @@ fun FooDetailPattern2Route(
         uiState = uiState,
         onBackClick = onBackClick,
         onLikeClick = viewModel::onLikeClicked,
-        onRetry = viewModel::onRetry,
         modifier = modifier
     )
 }
@@ -63,8 +62,8 @@ fun FooDetailPattern2Screen(
     uiState: FooDetailPattern2UiState,
     onBackClick: () -> Unit,
     onLikeClick: () -> Unit,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {}
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(

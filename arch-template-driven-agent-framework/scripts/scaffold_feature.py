@@ -1984,7 +1984,7 @@ dependencies {{
         print(f"  [OK] Generated feature/{kebab}-list/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")
 
     # ViewModel
-    vm_tmpl = repo_root / "ui-viewmodel/assets/FooListViewModelTemplate.md"
+    vm_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md"
     if vm_tmpl.exists():
         code = extract_code_block(vm_tmpl.read_text(encoding="utf-8"))
         subbed = substitute_template(code, pascal, snake, kebab, package)

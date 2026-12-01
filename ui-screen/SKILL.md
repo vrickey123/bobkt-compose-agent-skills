@@ -34,9 +34,11 @@ metadata:
 
 ## Code Templates & Assets
 - [FooListScreenTemplate.md](assets/FooListScreenTemplate.md): Feed/list screen with pull-to-refresh and LazyColumn.
+- [FooListScreenStaleWhileRevalidateTemplate.md](assets/FooListScreenStaleWhileRevalidateTemplate.md): Discriminated stale-while-revalidate list screen (`Live`, `Cached`, `Offline`, `Empty`) with state-driven snackbar.
 - [FooDetailScreenTemplate.md](assets/FooDetailScreenTemplate.md): Pattern 1 shared-model detail screen.
 - [FooDetailScreenTemplate_Pattern2.md](assets/FooDetailScreenTemplate_Pattern2.md): Pattern 2 dedicated full-content detail screen with insets.
 - [FooScreenPreviewsTemplate.md](assets/FooScreenPreviewsTemplate.md): Comprehensive @Preview providers across all LCE states.
+- [FooScreenPreviewsStaleWhileRevalidateTemplate.md](assets/FooScreenPreviewsStaleWhileRevalidateTemplate.md): @Preview providers for `Live`, `Cached`, `Offline`, and `Empty` states.
 - [UI Hierarchy Specification](references/ui_hierarchy.md): Canonical 6-tier mobile layout breakdown.
 
 ## References

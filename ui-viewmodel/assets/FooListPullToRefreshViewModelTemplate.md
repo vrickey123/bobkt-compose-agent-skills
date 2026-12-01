@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.core.network.observer.NetworkObserver
+import com.example.core.ui.R
 import com.example.core.ui.error.toStringRes
 import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.FooActionKind
@@ -17,18 +18,41 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
+data class UserMessage(
+    val id: Long = UUID.randomUUID().mostSignificantBits,
+    @StringRes val messageResId: Int
+)
+
+/**
+ * Discriminated freshness & connectivity state (Return Zero Stale-While-Revalidate).
+ * Avoids showing a loading spinner while offline when cached items are available.
+ */
 sealed interface FooListUiState {
-    data class Loading(val isRefreshing: Boolean = false) : FooListUiState
-    data class Success(
+    data class Live(
         val items: List<FooItem>,
-        @StringRes val syncErrorRes: Int? = null
+        val snackbarMessage: UserMessage? = null
     ) : FooListUiState
-    data class Error(@StringRes val messageRes: Int) : FooListUiState
+
+    data class Cached(
+        val items: List<FooItem>,
+        val refreshing: Boolean
+    ) : FooListUiState
+
+    data class Offline(
+        val items: List<FooItem>,
+        val snackbarMessage: UserMessage? = null
+    ) : FooListUiState
+
+    data object Empty : FooListUiState
 }
 
 @HiltViewModel
@@ -40,9 +64,9 @@ class FooListViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val isRefreshing = MutableStateFlow(false)
-    private val syncError = MutableStateFlow<Int?>(null)
+    private val userMessage = MutableStateFlow<UserMessage?>(null)
 
-    // Drives top-level non-blocking offline banner (Return Zero DD4)
+    // Drives offline handling (Return Zero DD4)
     val isOffline: StateFlow<Boolean> = networkObserver.isOnline
         .map { isOnline -> !isOnline }
         .stateIn(
@@ -51,45 +75,63 @@ class FooListViewModel @Inject constructor(
             initialValue = false
         )
 
+    init {
+        // Emit a new UserMessage when transitioning offline; clear it when back online
+        networkObserver.isOnline
+            .map { isOnline -> !isOnline }
+            .onEach { offline ->
+                userMessage.value = if (offline) {
+                    UserMessage(messageResId = R.string.error_no_internet)
+                } else {
+                    null
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
     /**
-     * Hot StateFlow holding the screen state.
+     * Hot StateFlow holding the discriminated stale-while-revalidate screen state.
      * SharingStarted.WhileSubscribed(5_000) keeps upstream cold Room Flow active across
      * rotation/config changes for 5 seconds before cancelling to conserve battery.
      */
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItemsUseCase(),
         isRefreshing,
-        syncError
-    ) { dbResult, refreshing, transientSyncError ->
-        when {
-            refreshing && dbResult !is Result.Success -> FooListUiState.Loading(isRefreshing = true)
-            dbResult is Result.Success -> FooListUiState.Success(
-                items = dbResult.data,
-                syncErrorRes = transientSyncError
-            )
-            dbResult is Result.Error -> FooListUiState.Error(
-                messageRes = dbResult.error.toStringRes()
-            )
-            else -> FooListUiState.Loading(isRefreshing = refreshing)
+        isOffline,
+        userMessage
+    ) { result, refreshing, offline, message ->
+        when (result) {
+            is Result.Success -> when {
+                offline -> FooListUiState.Offline(
+                    items = result.data,
+                    snackbarMessage = message
+                )
+                refreshing -> FooListUiState.Cached(
+                    items = result.data,
+                    refreshing = true
+                )
+                else -> FooListUiState.Live(
+                    items = result.data,
+                    snackbarMessage = message
+                )
+            }
+            is Result.Error -> FooListUiState.Empty
         }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = FooListUiState.Loading(isRefreshing = false)
+        initialValue = FooListUiState.Empty
     )
 
     fun onRefresh() {
         viewModelScope.launch {
             isRefreshing.value = true
-            syncError.value = null
             try {
+                // Returns typed Result; map any DataError.Network to localized UserMessage
                 when (val result = refreshFooItemsUseCase()) {
-                    is Result.Success -> {
-                        // Room Flow emits updated items automatically
-                    }
+                    is Result.Success -> Unit
                     is Result.Error -> {
-                        // Keep cached items visible and surface non-blocking error resource
-                        syncError.value = result.error.toStringRes()
+                        userMessage.value = UserMessage(messageResId = result.error.toStringRes())
                     }
                 }
             } finally {
@@ -104,8 +146,17 @@ class FooListViewModel @Inject constructor(
             // Optimistic update executes in <16ms via Repository + Outbox (DD3)
             when (val result = performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)) {
                 is Result.Success -> Unit
-                is Result.Error -> syncError.value = result.error.toStringRes()
+                is Result.Error -> {
+                    userMessage.value = UserMessage(messageResId = result.error.toStringRes())
+                }
             }
+        }
+    }
+
+    // Called by the UI after SnackbarHostState.showSnackbar() completes
+    fun onSnackbarMessageShown(messageId: Long) {
+        userMessage.update { current ->
+            if (current?.id == messageId) null else current
         }
     }
 }

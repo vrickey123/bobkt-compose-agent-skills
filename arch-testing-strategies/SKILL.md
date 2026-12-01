@@ -47,11 +47,13 @@ metadata:
 - [MapperUnitTestTemplate.md](assets/MapperUnitTestTemplate.md): Layer 1 pure JVM unit test for Three-Model mappers.
 - [MockkInteractionUnitTestTemplate.md](assets/MockkInteractionUnitTestTemplate.md): Layer 1 MockK interaction test for telemetry and side-effects.
 - [ViewModelCoroutinesTestTemplate.md](assets/ViewModelCoroutinesTestTemplate.md): Layer 2 ViewModel coroutines and `kotlinx-coroutines-test` state tests.
+- [ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md](assets/ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md): Layer 2 ViewModel tests for discriminated `Live`/`Cached`/`Offline`/`Empty` pull-to-refresh states.
 - [MainDispatcherRuleTemplate.md](assets/MainDispatcherRuleTemplate.md): Reusable JUnit 4 test rule for Coroutine dispatchers.
 - [FakeFooItemsRepositoryTemplate.md](assets/FakeFooItemsRepositoryTemplate.md): Stateful fake repository backed by `MutableStateFlow`.
 - [RoomDaoRobolectricTestTemplate.md](assets/RoomDaoRobolectricTestTemplate.md): Layer 3 Robolectric test for Room SQLite DAO.
 - [WorkManagerRobolectricTestTemplate.md](assets/WorkManagerRobolectricTestTemplate.md): Layer 3 Robolectric test for background outbox workers.
 - [ComposeUiTestTemplate.md](assets/ComposeUiTestTemplate.md): Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
+- [ComposeUiTestStaleWhileRevalidateTemplate.md](assets/ComposeUiTestStaleWhileRevalidateTemplate.md): Layer 4 instrumented Compose UI test for `FooListStaleWhileRevalidateScreen`.
 - [NavigationE2ETestTemplate.md](assets/NavigationE2ETestTemplate.md): Layer 5 Hilt-instrumented navigation integration test in `src/androidTest`.
 
 ## Executable Scripts

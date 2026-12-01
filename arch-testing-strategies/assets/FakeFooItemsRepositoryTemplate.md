@@ -32,6 +32,7 @@ class FakeFooItemsRepository : FooItemsRepository {
 
     var refreshResult: Result<Unit, DataError.Network> = Result.Success(Unit)
     var actionResult: Result<Unit, DataError.Network> = Result.Success(Unit)
+    var onRefreshHook: (suspend () -> Unit)? = null
     var refreshCallCount: Int = 0
         private set
 
@@ -58,6 +59,7 @@ class FakeFooItemsRepository : FooItemsRepository {
 
     override suspend fun refresh(): Result<Unit, DataError.Network> {
         refreshCallCount++
+        onRefreshHook?.invoke()
         return refreshResult
     }
 
@@ -126,6 +128,7 @@ class FakeFooItemsRepository : FooItemsRepository {
         performedActions.clear()
         refreshResult = Result.Success(Unit)
         actionResult = Result.Success(Unit)
+        onRefreshHook = null
         refreshCallCount = 0
     }
 }
