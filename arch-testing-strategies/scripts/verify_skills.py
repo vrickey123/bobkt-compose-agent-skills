@@ -823,6 +823,49 @@ def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult
                     result.add_pass()
 
 
+def verify_project_remote_datasource_endpoints(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that RemoteDataSource interface in the project only declares API endpoints that are actually
+    consumed by at least one Repository or UseCase in the project (prohibiting copy-pasted dead template endpoints).
+    """
+    if verbose:
+        print("  [REMOTE-DATASOURCE] Checking RemoteDataSource endpoints usage across project...")
+
+    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    remote_ds_files = list(proj_root.rglob("RemoteDataSource.kt"))
+
+    for r_file in remote_ds_files:
+        if "build/" in str(r_file) or ".gradle/" in str(r_file) or "agents/skills" in str(r_file):
+            continue
+
+        rel_path = str(r_file.relative_to(proj_root))
+        content = r_file.read_text(encoding="utf-8", errors="replace")
+
+        # Parse declared interface methods: suspend fun <methodName>(
+        declared_methods = re.findall(r"suspend\s+fun\s+([a-zA-Z0-9_]+)\s*\(", content)
+
+        # Gather all project Kotlin source files excluding RemoteDataSource.kt and RetrofitRemoteDataSource.kt
+        other_kt_files = [
+            f for f in proj_root.rglob("*.kt")
+            if "build/" not in str(f)
+            and ".gradle/" not in str(f)
+            and "agents/skills" not in str(f)
+            and f.name not in ("RemoteDataSource.kt", "RetrofitRemoteDataSource.kt")
+        ]
+
+        all_other_code = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in other_kt_files)
+
+        for method in declared_methods:
+            if re.search(r"\b" + re.escape(method) + r"\b", all_other_code):
+                result.add_pass()
+            else:
+                result.add_fail(
+                    f"Dead RemoteDataSource Endpoint Violation in {rel_path}: "
+                    f"RemoteDataSource declares endpoint method '{method}()' which is never consumed by any Repository or UseCase in the project. "
+                    "Remove unused template methods so RemoteDataSource contains only endpoints corresponding to real API calls."
+                )
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Comprehensive Skill Assertion Testing & Automated Verification"
@@ -898,6 +941,7 @@ def main():
         if args.verbose:
             print(f"{BLUE}Checking build.gradle.kts module dependencies...{RESET}")
         verify_module_gradle_dependencies(workspace_root, result, args.verbose)
+        verify_project_remote_datasource_endpoints(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
 
