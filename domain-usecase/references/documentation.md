@@ -89,7 +89,7 @@ If a `UseCase` is merely a 1-line pass-through delegating directly to a reposito
 
 ## Implementation Patterns & Templates
 - [ObserveFooItemsUseCaseTemplate.md](../assets/ObserveFooItemsUseCaseTemplate.md)
-- [ObserveFooItemStaleWhileRevalidateUseCase.md](../assets/ObserveFooItemStaleWhileRevalidateUseCase.md)
+- [ObserveFooItemStaleWhileRevalidateUseCaseTemplate.md](../assets/ObserveFooItemStaleWhileRevalidateUseCaseTemplate.md)
 - [PerformFooActionUseCaseTemplate.md](../assets/PerformFooActionUseCaseTemplate.md)
 - [GetFooItemDetailUseCaseTemplate.md](../assets/GetFooItemDetailUseCaseTemplate.md)
 - [RefreshFooItemsUseCaseTemplate.md](../assets/RefreshFooItemsUseCaseTemplate.md)
