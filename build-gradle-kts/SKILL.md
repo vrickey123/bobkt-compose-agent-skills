@@ -32,6 +32,7 @@ metadata:
 4. **Plugin Classpath Isolation**: Root `build.gradle.kts` must declare subproject plugins with `apply false`.
 5. **Target Compatibility**: Align Java compatibility (`JavaVersion.VERSION_11` / `JavaVersion.VERSION_17`) and SDK versions (`compileSdk`, `targetSdk`, `minSdk`).
 6. **Hilt & Compose Wiring**: Enable `compose = true` in `buildFeatures` and configure `hilt.compiler` / `hilt.android`.
+7. **Namespace & Package Naming Convention**: Fallback to `com.example.fooapp` for greenfield template fallbacks (`namespace = "com.example.fooapp"`). When an `:app` module exists or the user specifies a company and app name (e.g. `com.<company>.<appname>`), derive all feature and core module namespaces under that root domain: `com.<company>.<appname>.core.<module>` and `com.<company>.<appname>.feature.<feature>.<layer>`.
 
 ## Cross-Compatible Version Fallback Matrix
 

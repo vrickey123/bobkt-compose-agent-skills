@@ -58,6 +58,7 @@ graph TD
 2. **Decoupled Feature Boundaries**: Feature implementation modules do not import horizontal UI or data modules directly; inter-feature communication routes exclusively through public `:feature:*-api` contracts.
 3. **Core Modules as Leaf Nodes**: `:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, and `:core:utils` are infrastructure leaves with zero dependencies on feature modules.
 4. **Pure Kotlin API Boundaries**: `:feature:*-api` modules contain zero Android framework dependencies (`android.*`, Compose, Room, Retrofit).
+5. **Package & Namespace Naming Convention**: Fallback defaults to `com.example.fooapp` (`com.example.fooapp.core.<module>` and `com.example.fooapp.feature.<feature>.<layer>`). When an `:app` module exists or the user specifies a company and app name (e.g., `com.<company>.<appname>`), derive all feature and core module namespaces under that root domain: `com.<company>.<appname>.core.<module>` and `com.<company>.<appname>.feature.<feature>.<layer>`.
 
 ## Code Templates & Assets
 

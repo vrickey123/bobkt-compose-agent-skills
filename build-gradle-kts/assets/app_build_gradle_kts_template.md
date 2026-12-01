@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.appname"
+    namespace = "com.example.fooapp"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.appname"
+        applicationId = "com.example.fooapp"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
