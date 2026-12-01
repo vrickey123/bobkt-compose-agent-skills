@@ -1,0 +1,13 @@
+```kotlin
+package com.example.core.utils
+
+/**
+ * Custom Result wrapper enforcing strongly-typed domain errors.
+ * Replaces kotlin.Result to guarantee callers handle specific error variants
+ * at compile time via exhaustive `when` blocks instead of generic Throwables.
+ */
+sealed interface Result<out D, out E : RootError> {
+    data class Success<out D>(val data: D) : Result<D, Nothing>
+    data class Error<out E : RootError>(val error: E) : Result<Nothing, E>
+}
+```

@@ -31,6 +31,7 @@ metadata:
 3. **Atomic Outbox Mutations**: Apply local database update and enqueue `OutboxActionEntity` in one atomic transaction.
 4. **Opaque Cursor Pagination**: Drive pagination strictly via `RemoteMediator` and Room `PagingSource`.
 5. **Pattern 1 Default**: Default to `OfflineFirstFooItemsRepositoryTemplate.md`; use `OfflineFirstFooDetailRepositoryTemplate.md` only when requested.
+6. **Repository Exception Modeling**: One-shot and refresh repository methods MUST NOT return `Result<T>`. Instead, wrap HTTP calls, catch infrastructure errors, and throw strongly-typed `DomainException(DomainError)` mapped via `Throwable.toDomainException()`.
 
 ## Code Templates & Assets
 - [OfflineFirstFooItemsRepositoryTemplate.md](assets/OfflineFirstFooItemsRepositoryTemplate.md): Single source of truth repository interface and implementation.
@@ -40,6 +41,7 @@ metadata:
 - [FooItemRemoteMediatorTemplate.md](assets/FooItemRemoteMediatorTemplate.md): Paging 3 Room RemoteMediator with cursor tracking.
 
 ## References
+- [Repository Error Modeling](references/error_modeling.md)
 - [Repository Reference Documentation](references/documentation.md)
 - [Return Zero Deep Dive 02: Read Path](https://returnzero.dev/study/mobile/design/android-app-template#dd2)
 - [Return Zero Deep Dive 03: Write Path](https://returnzero.dev/study/mobile/design/android-app-template#dd3)

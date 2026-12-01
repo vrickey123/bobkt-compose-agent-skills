@@ -30,6 +30,7 @@ import org.junit.Test
  *   to collect StateFlow emissions and assert state transitions without asynchronous timing races.
  * - WhileSubscribed(5_000) Invariant: Collecting via backgroundScope keeps upstream
  *   SharingStarted.WhileSubscribed active for the duration of the test method.
+ * - Complete UiState Test Coverage: Must include test cases covering Loading, Success, and Error states.
  */
 class FooListViewModelTest {
 
@@ -75,6 +76,21 @@ class FooListViewModelTest {
         val successState = states.last() as FooListUiState.Success
         assertThat(successState.items).hasSize(2)
         assertThat(successState.items.map { it.id }).containsExactly("item-1", "item-2")
+    }
+
+    @Test
+    fun uiState_whenRepositoryThrowsError_emitsErrorState() = runTest {
+        val states = mutableListOf<FooListUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect { states.add(it) }
+        }
+
+        // Simulate repository error
+        fakeRepository.emitError(RuntimeException("Failed to load feed"))
+        advanceUntilIdle()
+
+        val errorState = states.last() as FooListUiState.Error
+        assertThat(errorState.message).contains("Failed to load feed")
     }
 
     @Test
@@ -149,3 +165,4 @@ class FooListViewModelTest {
         }
     }
 }
+```

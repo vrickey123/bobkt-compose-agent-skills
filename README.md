@@ -326,8 +326,8 @@ agent.
   - `:core:concurrency`
     - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)
   - `:core:utils`
-    - [`DomainErrorTemplate.md`](core-utils/assets/DomainErrorTemplate.md)
-    - [`catchDomainErrorTemplate.md`](core-utils/assets/catchDomainErrorTemplate.md)
+    - [`DataErrorTemplate.md`](core-utils/assets/DataErrorTemplate.md)
+    - [`ResultTemplate.md`](core-utils/assets/ResultTemplate.md)
 - `src/test` & `src/androidTest` (5-Layer Test Pyramid)
   - Layer 1 (JVM Unit)
     - [`UseCaseUnitTestTemplate.md`](arch-testing-strategies/assets/UseCaseUnitTestTemplate.md)
