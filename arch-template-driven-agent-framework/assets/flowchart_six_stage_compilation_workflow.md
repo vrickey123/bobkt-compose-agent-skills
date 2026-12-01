@@ -9,7 +9,7 @@ flowchart TD
         C_DB[":core:database\n(AppDatabase, OutboxActionDao, DatabaseHiltModule)"]
         C_Net[":core:network\n(RemoteDataSource, NetworkObserver, safeNetworkCall)"]
         C_Outbox[":core:outbox-dispatcher\n(OutboxDispatcher, SyncWorker)"]
-        C_UI[":core:ui / :core:designsystem\n(Material3 Tokens, EngagementRow, OfflineBanner)"]
+        C_UI[":core:ui / :core:design-system\n(Material3 Tokens, EngagementRow, OfflineBanner)"]
     end
 
     %% =========================================================================

@@ -37,8 +37,8 @@ metadata:
 ## Code Templates & Assets
 - [RemoteDataSourceTemplate.md](assets/RemoteDataSourceTemplate.md): Retrofit API interface and remote data source.
 - [NetworkDetailTemplate.md](assets/NetworkDetailTemplate.md): Pattern 2 full-content detail wire model.
-- [RetrofitRemoteDataSourceMockWebServerTestTemplate.md](assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md): MockWebServer test template for Retrofit client & interceptor verification.
-- [FakeRemoteDataSourceTestTemplate.md](assets/FakeRemoteDataSourceTestTemplate.md): Pure Kotlin fake test template for fast repository/usecase unit testing.
+- [RetrofitRemoteDataSourceMockWebServerTestTemplate.md](../arch-testing-strategies/assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md): MockWebServer test template for Retrofit client & interceptor verification.
+- [FakeRemoteDataSourceTestTemplate.md](../arch-testing-strategies/assets/FakeRemoteDataSourceTestTemplate.md): Pure Kotlin fake test template for fast repository/usecase unit testing.
 - [RetryInterceptorTemplate.md](assets/RetryInterceptorTemplate.md): OkHttp retry interceptor with full jitter backoff.
 - [AuthTokenInterceptorTemplate.md](assets/AuthTokenInterceptorTemplate.md): OkHttp Bearer token authentication injector.
 - [AuthTokenManagerTemplate.md](assets/AuthTokenManagerTemplate.md): Token manager contract and default in-memory provider.

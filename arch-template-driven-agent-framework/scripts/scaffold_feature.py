@@ -625,13 +625,13 @@ dependencies {
     write_file(utils_dir / "src/main/kotlin/com/example/fooapp/core/utils/Result.kt", res_code)
     print("  [OK] Generated core/utils/src/main/kotlin/com/example/fooapp/core/utils/Result.kt")
 
-    # 3. :core:designsystem
-    ds_dir = core_base / "designsystem"
+    # 3. :core:design-system
+    ds_dir = core_base / "design-system"
     ds_plugins = get_android_library_plugins(is_agp_9_plus=is_agp_9_plus, use_compose=True)
     ds_gradle = f"""{ds_plugins}
 
 android {{
-    namespace = "com.example.fooapp.core.designsystem"
+    namespace = "com.example.fooapp.core.design_system"
     compileSdk = 35
 
     defaultConfig {{
@@ -651,9 +651,9 @@ dependencies {{
 }}
 """
     write_file(ds_dir / "build.gradle.kts", ds_gradle)
-    print("  [OK] Generated core/designsystem/build.gradle.kts")
+    print("  [OK] Generated core/design-system/build.gradle.kts")
 
-    theme_code = """package com.example.fooapp.core.designsystem.theme
+    theme_code = """package com.example.fooapp.core.design_system.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -676,8 +676,8 @@ fun AppTheme(
     )
 }
 """
-    write_file(ds_dir / "src/main/kotlin/com/example/fooapp/core/designsystem/theme/Theme.kt", theme_code)
-    print("  [OK] Generated core/designsystem/src/main/kotlin/com/example/fooapp/core/designsystem/theme/Theme.kt")
+    write_file(ds_dir / "src/main/kotlin/com/example/fooapp/core/design_system/theme/Theme.kt", theme_code)
+    print("  [OK] Generated core/design-system/src/main/kotlin/com/example/fooapp/core/design_system/theme/Theme.kt")
 
     # 4. :core:ui
     ui_dir = core_base / "ui"
@@ -699,7 +699,7 @@ android {{
 
 dependencies {{
     implementation(platform(libs.androidx.compose.bom))
-    implementation(projects.core.designsystem)
+    implementation(projects.core.designSystem)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -1644,7 +1644,7 @@ def main():
             ":core:database",
             ":core:outbox-dispatcher",
             ":core:ui",
-            ":core:designsystem",
+            ":core:design-system",
         ]
         for core in core_modules:
             rel_path = core.strip(":").replace(":", "/")
@@ -1661,7 +1661,7 @@ def main():
             ":core:database",
             ":core:outbox-dispatcher",
             ":core:ui",
-            ":core:designsystem",
+            ":core:design-system",
         ]
         generate_gradle_sync_artifacts(
             output_dir=output_dir,
@@ -1959,7 +1959,7 @@ dependencies {{
     implementation(platform(libs.androidx.compose.bom))
     implementation(projects.feature.{api_accessor})
     implementation(projects.core.ui)
-    implementation(projects.core.designsystem)
+    implementation(projects.core.designSystem)
     implementation(projects.core.network)
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -2024,7 +2024,7 @@ dependencies {{
     implementation(platform(libs.androidx.compose.bom))
     implementation(projects.feature.{api_accessor})
     implementation(projects.core.ui)
-    implementation(projects.core.designsystem)
+    implementation(projects.core.designSystem)
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.compose.material3)
@@ -2200,10 +2200,10 @@ dependencies {{
             ":core:database",
             ":core:outbox-dispatcher",
             ":core:ui",
-            ":core:designsystem",
+            ":core:design-system",
         ])
     else:
-        for c in [":core:utils", ":core:network", ":core:database", ":core:outbox-dispatcher", ":core:ui", ":core:designsystem"]:
+        for c in [":core:utils", ":core:network", ":core:database", ":core:outbox-dispatcher", ":core:ui", ":core:design-system"]:
             c_path = output_dir / c.strip(":").replace(":", "/") / "build.gradle.kts"
             if c_path.exists():
                 all_modules.append(c)

@@ -11,18 +11,25 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import com.example.fooapp.core.database.dao.OutboxActionDao
 import com.example.fooapp.core.database.entity.OutboxActionEntity
 import com.example.fooapp.core.network.client.RemoteDataSource
+import com.example.fooapp.core.network.model.SyncResponse
+import com.example.fooapp.core.outbox.SyncWorker
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 /**
- * Layer 3: Robolectric WorkManager Test for @HiltWorker SyncWorker.
+ * Layer 3: Robolectric WorkManager Test for `@HiltWorker` [SyncWorker].
  *
- * When to Use: Use when verifying WorkManager job scheduling parameters,
- * worker constraints, or full Android Context integration using [TestListenableWorkerBuilder].
+ * Invariants:
+ * - Execution Environment: Shadowed Android JVM (`src/test` via Robolectric).
+ * - Execution Time: 50–150ms per test method.
+ * - Test Harness: Uses [TestListenableWorkerBuilder] from `androidx.work:work-testing`.
+ * - Shift-Left Discipline: Validates asynchronous background outbox synchronization,
+ *   retry policies, and database draining without booting an Android emulator.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(manifest = Config.NONE)
@@ -47,11 +54,13 @@ class SyncWorkerRobolectricTest {
 
         val result = worker.doWork()
 
-        assertEquals(ListenableWorker.Result.success(), result)
+        assertThat(result).isEqualTo(ListenableWorker.Result.success())
+        assertThat(fakeApi.syncCallsCount).isEqualTo(0)
     }
 
     @Test
-    fun doWork_whenOutboxHasItems_drainsOutboxAndReturnsSuccess() = runTest {
+    fun doWork_whenSyncSucceeds_drainsOutboxAndReturnsSuccess() = runTest {
+        // Enqueue 2 pending offline actions in fake DAO
         fakeDao.entities.add(
             OutboxActionEntity(
                 id = "op-1",
@@ -60,6 +69,17 @@ class SyncWorkerRobolectricTest {
                 payload = null
             )
         )
+        fakeDao.entities.add(
+            OutboxActionEntity(
+                id = "op-2",
+                itemId = "item-1",
+                kind = "COMMENT",
+                payload = "Nice post"
+            )
+        )
+
+        // Remote server acknowledges both operations
+        fakeApi.ackOpIds = listOf("op-1", "op-2")
 
         val worker = TestListenableWorkerBuilder<SyncWorker>(context)
             .setWorkerFactory(TestWorkerFactory(fakeDao, fakeApi))
@@ -67,10 +87,37 @@ class SyncWorkerRobolectricTest {
 
         val result = worker.doWork()
 
-        assertEquals(ListenableWorker.Result.success(), result)
-        assertEquals(0, fakeDao.entities.size)
+        assertThat(result).isEqualTo(ListenableWorker.Result.success())
+        assertThat(fakeDao.entities).isEmpty()
+        assertThat(fakeApi.syncCallsCount).isEqualTo(1)
     }
 
+    @Test
+    fun doWork_whenNetworkThrowsIOException_returnsRetryWithoutDrainingOutbox() = runTest {
+        fakeDao.entities.add(
+            OutboxActionEntity(
+                id = "op-1",
+                itemId = "item-1",
+                kind = "LIKE",
+                payload = null
+            )
+        )
+        fakeApi.shouldThrowNetworkError = true
+
+        val worker = TestListenableWorkerBuilder<SyncWorker>(context)
+            .setWorkerFactory(TestWorkerFactory(fakeDao, fakeApi))
+            .build()
+
+        val result = worker.doWork()
+
+        assertThat(result).isEqualTo(ListenableWorker.Result.retry())
+        // Outbox entity remains queued for next scheduled sync retry
+        assertThat(fakeDao.entities).hasSize(1)
+    }
+
+    // -------------------------------------------------------------------------
+    // Test Doubles for DAO and Network
+    // -------------------------------------------------------------------------
     private class FakeOutboxActionDao : OutboxActionDao {
         val entities = mutableListOf<OutboxActionEntity>()
 
@@ -88,7 +135,15 @@ class SyncWorkerRobolectricTest {
     }
 
     private class FakeRemoteDataSource : RemoteDataSource {
-        var shouldThrowError = false
+        var ackOpIds: List<String> = emptyList()
+        var shouldThrowNetworkError: Boolean = false
+        var syncCallsCount: Int = 0
+
+        override suspend fun sync(request: Any): SyncResponse {
+            syncCallsCount++
+            if (shouldThrowNetworkError) throw IOException("Simulated 503 Service Unavailable")
+            return SyncResponse(acked = ackOpIds)
+        }
     }
 
     private class TestWorkerFactory(

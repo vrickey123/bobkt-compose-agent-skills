@@ -33,7 +33,7 @@ Jetpack Compose layouts in this library adhere to a strict 8-tier hierarchy:
 5. **Content**: Section container structuring screen body layout.
 6. **List (Optional)**: Performant lazy scrolling container (`LazyColumn` / `LazyRow`) with stable keys.
 7. **Component**: Reusable, domain-agnostic UI widgets and cards (buttons, avatars, badges).
-8. **Token**: Atomic primitives from `:core:designsystem` (colors, typography, spacing, shapes).
+8. **Token**: Atomic primitives from `:core:design-system` (colors, typography, spacing, shapes).
 
 For full details and Mermaid diagrams, see [ui_hierarchy.md](ui_hierarchy.md).
 

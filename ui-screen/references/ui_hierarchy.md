@@ -35,7 +35,7 @@ graph TD
     end
 
     subgraph Level_8["Level 8: Token (Foundations)"]
-        Tokens["Design System Primitives (:core:designsystem)<br/>• ColorScheme (Primary, Surface, Error)<br/>• Typography (TitleMedium, BodyLarge)<br/>• Spacing (8.dp, 16.dp) & Shapes"]
+        Tokens["Design System Primitives (:core:design-system)<br/>• ColorScheme (Primary, Surface, Error)<br/>• Typography (TitleMedium, BodyLarge)<br/>• Spacing (8.dp, 16.dp) & Shapes"]
     end
 
     App --> Route
@@ -92,8 +92,8 @@ graph TD
   * `FeedItemCard(item: Item, onClick: () -> Unit)`.
 
 ### Tier 8: Token (Foundations)
-* **Responsibility:** The atomic visual language of the application defined in `:core:designsystem`.
-* **Zero Hardcoding Rule:** Always reference tokens from `:core:designsystem`:
+* **Responsibility:** The atomic visual language of the application defined in `:core:design-system`.
+* **Zero Hardcoding Rule:** Always reference tokens from `:core:design-system`:
   * **Color:** `MaterialTheme.colorScheme.*`
   * **Typography:** `MaterialTheme.typography.*`
   * **Spacing:** Centralized spacing tokens (e.g. `Spacing.small = 8.dp`, `Spacing.medium = 16.dp`).

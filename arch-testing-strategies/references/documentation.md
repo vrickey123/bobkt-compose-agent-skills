@@ -84,7 +84,7 @@ For Compose Preview Screenshot testing, refer to the official Android documentat
 
 - [flowchart_five_layer_test_pyramid.md](../assets/flowchart_five_layer_test_pyramid.md) - Mermaid visualization of the 5-layer test pyramid.
 - [TestScaffoldingPromptTemplate.md](../assets/TestScaffoldingPromptTemplate.md) - Standardized prompt templates for scaffolding tests across all 5 pyramid layers.
-- [UseCaseUnitTestTemplate.md](../assets/UseCaseUnitTestTemplate.md) - Layer 1 pure JVM unit test for domain interactors.
+- [PerformActionUseCaseUnitTestTemplate.md](../assets/PerformActionUseCaseUnitTestTemplate.md) - Layer 1 pure JVM unit test for domain interactors.
 - [MapperUnitTestTemplate.md](../assets/MapperUnitTestTemplate.md) - Layer 1 pure JVM unit test for Three-Model mappers.
 - [MockkInteractionUnitTestTemplate.md](../assets/MockkInteractionUnitTestTemplate.md) - Layer 1 MockK interaction test for telemetry and side-effects.
 - [MainDispatcherRuleTemplate.md](../assets/MainDispatcherRuleTemplate.md) - Reusable JUnit 4 test watcher swapping `Dispatchers.Main` with `StandardTestDispatcher`.
@@ -92,9 +92,15 @@ For Compose Preview Screenshot testing, refer to the official Android documentat
 - [ViewModelCoroutinesTestTemplate.md](../assets/ViewModelCoroutinesTestTemplate.md) - Layer 2 ViewModel coroutines, virtual clock, and backgroundScope StateFlow tests.
 - [ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md](../assets/ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md) - Layer 2 ViewModel tests for discriminated `Live`/`Cached`/`Offline`/`Empty` pull-to-refresh states.
 - [RoomDaoRobolectricTestTemplate.md](../assets/RoomDaoRobolectricTestTemplate.md) - Layer 3 headless in-memory Room SQLite DAO queries and Flow observation.
-- [WorkManagerRobolectricTestTemplate.md](../assets/WorkManagerRobolectricTestTemplate.md) - Layer 3 background outbox worker execution using `TestListenableWorkerBuilder`.
+- [FooDetailDaoRobolectricTestTemplate.md](../assets/FooDetailDaoRobolectricTestTemplate.md) - Layer 3 Robolectric Room in-memory SQLite DAO test for Pattern 2 detail queries.
+- [FooDetailFakeDaoTestTemplate.md](../assets/FooDetailFakeDaoTestTemplate.md) - Layer 1 fast (<10ms) pure Kotlin Fake DAO unit test.
+- [SyncWorkerRobolectricTestTemplate.md](../assets/SyncWorkerRobolectricTestTemplate.md) - Layer 3 Robolectric WorkManager harness test for `@HiltWorker` outbox draining and retry policies using `TestListenableWorkerBuilder`.
+- [SyncWorkerFakeTestTemplate.md](../assets/SyncWorkerFakeTestTemplate.md) - Layer 1 fast pure Kotlin fake test for outbox action draining.
+- [RetrofitRemoteDataSourceMockWebServerTestTemplate.md](../assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md) - Layer 1/3 MockWebServer HTTP test for Retrofit client, status codes, and interceptors.
+- [FakeRemoteDataSourceTestTemplate.md](../assets/FakeRemoteDataSourceTestTemplate.md) - Layer 1 pure Kotlin Fake `RemoteDataSource` unit test template.
 - [ComposeUiTestTemplate.md](../assets/ComposeUiTestTemplate.md) - Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
 - [ComposeUiTestStaleWhileRevalidateTemplate.md](../assets/ComposeUiTestStaleWhileRevalidateTemplate.md) - Layer 4 instrumented Compose UI test for `FooListStaleWhileRevalidateScreen`.
+- [AppThemeComposeTestTemplate.md](../assets/AppThemeComposeTestTemplate.md) - Layer 4 instrumented Compose UI test verifying `AppTheme` dark/light `ColorScheme` selection.
 - [NavigationE2ETestTemplate.md](../assets/NavigationE2ETestTemplate.md) - Layer 5 end-to-end integration test with `MainActivity`, `@TestInstallIn`, and rule ordering.
 
 ## Automated Verification Scripts

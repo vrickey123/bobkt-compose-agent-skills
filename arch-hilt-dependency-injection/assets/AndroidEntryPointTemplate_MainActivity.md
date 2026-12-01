@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.fooapp.navigation.AppNav
-import com.example.fooapp.core.designsystem.theme.AppTheme
+import com.example.fooapp.core.design_system.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**

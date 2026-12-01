@@ -136,7 +136,7 @@ Project's Multi-Module Templates:
         ├── network/              # RemoteDataSource (OkHttp, Retrofit), NetworkFooItem
         ├── database/             # Room `AppDatabase, DAOs, FooItemEntity
         ├── ui/                   # Shared Compose UI component library 
-        ├── designsystem/         # Compose theme, design tokens
+        ├── design-system/        # Compose theme, design tokens
         └── utils/
 ```
 
@@ -265,8 +265,8 @@ agent.
   - `:feature:foo-detail-data`
     - [`DetailEntityTemplate.md`](core-database-item-dao/assets/DetailEntityTemplate.md) (Pattern 2)
     - [`FooDetailEntityDaoTemplate.md`](core-database-item-dao/assets/FooDetailEntityDaoTemplate.md) (Pattern 2)
-    - [`FooDetailDaoRobolectricTestTemplate.md`](core-database-item-dao/assets/FooDetailDaoRobolectricTestTemplate.md) (Pattern 2)
-    - [`FooDetailFakeDaoTestTemplate.md`](core-database-item-dao/assets/FooDetailFakeDaoTestTemplate.md) (Pattern 2)
+    - [`FooDetailDaoRobolectricTestTemplate.md`](arch-testing-strategies/assets/FooDetailDaoRobolectricTestTemplate.md) (Pattern 2)
+    - [`FooDetailFakeDaoTestTemplate.md`](arch-testing-strategies/assets/FooDetailFakeDaoTestTemplate.md) (Pattern 2)
     - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
     - [`FooDetailMapperTemplate.md`](data-repository/assets/FooDetailMapperTemplate.md) (Pattern 2)
     - [`FooDetailHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md) (Pattern 2)
@@ -295,6 +295,9 @@ agent.
   - `:feature:auth`
     - [`LoginViewModelTemplate.md`](ui-viewmodel/assets/LoginViewModelTemplate.md)
 - `:core:*`
+  - `:core:design-system`
+    - [`AppThemeTemplate.md`](core-design-system/assets/AppThemeTemplate.md)
+    - [`AppThemeComposeTestTemplate.md`](arch-testing-strategies/assets/AppThemeComposeTestTemplate.md)
   - `:core:ui`
     - [`OfflineBannerTemplate.md`](core-ui/assets/OfflineBannerTemplate.md)
     - [`EmptyStateTemplate.md`](core-ui/assets/EmptyStateTemplate.md)
@@ -308,8 +311,8 @@ agent.
   - `:core:network`
     - [`RemoteDataSourceTemplate.md`](core-network/assets/RemoteDataSourceTemplate.md)
     - [`RemoteDataSourceHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/RemoteDataSourceHiltModuleTemplate.md)
-    - [`RetrofitRemoteDataSourceMockWebServerTestTemplate.md`](core-network/assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md)
-    - [`FakeRemoteDataSourceTestTemplate.md`](core-network/assets/FakeRemoteDataSourceTestTemplate.md)
+    - [`RetrofitRemoteDataSourceMockWebServerTestTemplate.md`](arch-testing-strategies/assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md)
+    - [`FakeRemoteDataSourceTestTemplate.md`](arch-testing-strategies/assets/FakeRemoteDataSourceTestTemplate.md)
     - [`NetworkItemTemplate.md`](core-network/assets/NetworkItemTemplate.md)
     - [`NetworkItemsPageTemplate.md`](core-network/assets/NetworkItemsPageTemplate.md)
     - [`NetworkOutboxActionRequestTemplate.md`](core-network/assets/NetworkOutboxActionRequestTemplate.md)
@@ -329,8 +332,8 @@ agent.
   - `:core:outbox`
     - [`OutboxDispatcherTemplate.md`](core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md)
     - [`SyncWorkerTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerTemplate.md)
-    - [`SyncWorkerRobolectricTestTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerRobolectricTestTemplate.md)
-    - [`SyncWorkerFakeTestTemplate.md`](core-outbox-dispatcher/assets/SyncWorkerFakeTestTemplate.md)
+    - [`SyncWorkerRobolectricTestTemplate.md`](arch-testing-strategies/assets/SyncWorkerRobolectricTestTemplate.md)
+    - [`SyncWorkerFakeTestTemplate.md`](arch-testing-strategies/assets/SyncWorkerFakeTestTemplate.md)
     - [`PushSyncHandlerTemplate.md`](core-outbox-dispatcher/assets/PushSyncHandlerTemplate.md)
   - `:core:concurrency`
     - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)
@@ -340,7 +343,7 @@ agent.
     - [`ResultTemplate.md`](core-utils/assets/ResultTemplate.md)
 - `src/test` & `src/androidTest` (5-Layer Test Pyramid)
   - Layer 1 (JVM Unit)
-    - [`UseCaseUnitTestTemplate.md`](arch-testing-strategies/assets/UseCaseUnitTestTemplate.md)
+    - [`PerformActionUseCaseUnitTestTemplate.md`](arch-testing-strategies/assets/PerformActionUseCaseUnitTestTemplate.md)
     - [`MapperUnitTestTemplate.md`](arch-testing-strategies/assets/MapperUnitTestTemplate.md)
     - [`MockkInteractionUnitTestTemplate.md`](arch-testing-strategies/assets/MockkInteractionUnitTestTemplate.md)
   - Layer 2 (ViewModel Coroutines)
@@ -350,7 +353,7 @@ agent.
     - [`FakeFooItemsRepositoryTemplate.md`](arch-testing-strategies/assets/FakeFooItemsRepositoryTemplate.md)
   - Layer 3 (Robolectric Storage)
     - [`RoomDaoRobolectricTestTemplate.md`](arch-testing-strategies/assets/RoomDaoRobolectricTestTemplate.md)
-    - [`WorkManagerRobolectricTestTemplate.md`](arch-testing-strategies/assets/WorkManagerRobolectricTestTemplate.md)
+    - [`SyncWorkerRobolectricTestTemplate.md`](arch-testing-strategies/assets/SyncWorkerRobolectricTestTemplate.md)
   - Layer 4 (Compose UI & Screenshot)
     - [`ComposeUiTestTemplate.md`](arch-testing-strategies/assets/ComposeUiTestTemplate.md)
     - [`ComposeUiTestStaleWhileRevalidateTemplate.md`](arch-testing-strategies/assets/ComposeUiTestStaleWhileRevalidateTemplate.md)

@@ -800,7 +800,7 @@ def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult
                 else:
                     result.add_pass()
 
-                if not ("projects.core.ui" in content or "projects.core.designsystem" in content or 'project(":core:ui")' in content or 'project(":core:designsystem")' in content):
+                if not ("projects.core.ui" in content or "projects.core.designSystem" in content or 'project(":core:ui")' in content or 'project(":core:design-system")' in content):
                     result.add_fail(f"{rel_path}: Missing Core UI / Designsystem dependency")
                 else:
                     result.add_pass()
@@ -835,7 +835,7 @@ def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult
                     result.add_pass()
 
         # 5. Core Infrastructure Modules (e.g. core/network, core/database, core/outbox-dispatcher)
-            elif rel_path.startswith("core/") and not rel_path.startswith("core/utils") and not rel_path.startswith("core/model") and not rel_path.startswith("core/designsystem") and not rel_path.startswith("core/ui"):
+            elif rel_path.startswith("core/") and not rel_path.startswith("core/utils") and not rel_path.startswith("core/model") and not rel_path.startswith("core/design-system") and not rel_path.startswith("core/ui"):
                 if not ("hilt" in content and ("hilt.android" in content or "hilt.compiler" in content)):
                     result.add_fail(f"{rel_path}: Missing Hilt DI dependency")
                 else:
