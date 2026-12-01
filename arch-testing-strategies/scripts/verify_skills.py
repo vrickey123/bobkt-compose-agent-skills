@@ -866,6 +866,64 @@ def verify_project_remote_datasource_endpoints(root_dir: Path, result: Verificat
                 )
 
 
+def verify_module_namespace_naming_conventions(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that all Android app and library modules (build.gradle.kts) declare a namespace following the naming convention:
+    - Default / Greenfield fallback: 'com.example.fooapp' (app) and 'com.example.fooapp.<core|feature>.*' (libraries).
+    - Company / App Derived: If app module exists (e.g. 'com.vrickey123.bobkt_weather'), all core and feature library modules
+      must use namespaces under that root package domain (e.g., 'com.vrickey123.bobkt_weather.core.database', 'com.vrickey123.bobkt_weather.feature.weather.data').
+    """
+    if verbose:
+        print("  [NAMESPACE] Checking module build.gradle.kts namespace naming conventions...")
+
+    search_dirs = [root_dir]
+    if len(root_dir.parents) >= 2:
+        proj_root = root_dir.parents[1]
+        if (proj_root / "settings.gradle.kts").exists():
+            search_dirs.append(proj_root)
+    if (Path.cwd() / "settings.gradle.kts").exists() and Path.cwd() not in search_dirs:
+        search_dirs.append(Path.cwd())
+
+    # Detect base app package from app/build.gradle.kts if present
+    base_app_package = "com.example.fooapp"
+    for s_dir in search_dirs:
+        app_gradle = s_dir / "app" / "build.gradle.kts"
+        if app_gradle.exists():
+            app_content = app_gradle.read_text(encoding="utf-8", errors="replace")
+            ns_match = re.search(r'namespace\s*=\s*["\']([^"\']+)["\']', app_content)
+            if ns_match:
+                base_app_package = ns_match.group(1).strip()
+                break
+
+    seen_files = set()
+    for s_dir in search_dirs:
+        for g_file in s_dir.rglob("build.gradle.kts"):
+            if g_file in seen_files:
+                continue
+            seen_files.add(g_file)
+
+            rel_path = str(g_file.relative_to(s_dir))
+            if g_file == s_dir / "build.gradle.kts" or "build/" in rel_path or ".gradle/" in rel_path or ".artifacts" in rel_path:
+                continue
+
+            content = g_file.read_text(encoding="utf-8", errors="replace")
+            ns_match = re.search(r'namespace\s*=\s*["\']([^"\']+)["\']', content)
+
+            if not ns_match:
+                continue
+
+            namespace = ns_match.group(1).strip()
+
+            if not (namespace.startswith(base_app_package) or namespace.startswith("com.example.fooapp")):
+                result.add_fail(
+                    f"Namespace Naming Convention Violation in {rel_path}: "
+                    f"Namespace '{namespace}' does not start with base app domain '{base_app_package}'. "
+                    "Modules must use sub-namespaces under the root app package."
+                )
+            else:
+                result.add_pass()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Comprehensive Skill Assertion Testing & Automated Verification"
@@ -939,9 +997,10 @@ def main():
 
     if run_all or args.gradle:
         if args.verbose:
-            print(f"{BLUE}Checking build.gradle.kts module dependencies...{RESET}")
+            print(f"{BLUE}Checking build.gradle.kts module dependencies & namespace conventions...{RESET}")
         verify_module_gradle_dependencies(workspace_root, result, args.verbose)
         verify_project_remote_datasource_endpoints(workspace_root, result, args.verbose)
+        verify_module_namespace_naming_conventions(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
 
