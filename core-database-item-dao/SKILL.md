@@ -31,6 +31,9 @@ metadata:
 3. **Batch `@UpsertAll`**: Ingest remote pages via batch upserts within a single transaction to prevent disk contention.
 4. **Pattern 1 Default**: Default to `ItemEntity` / `FooItemEntityDao`; use `DetailEntity` / `FooDetailEntityDao` only when requested.
 5. **AppDatabase Name Customization**: The database file name in `AppDatabaseHiltModule` must not be equal to `"fooApp-appdatabase.db"`. The `"fooApp"` prefix must be replaced with the consuming project's app name.
+6. **DAO Testing Strategy Selection**:
+   - Use **`FooDetailDaoRobolectricTestTemplate.md`** (Real Room in-memory SQLite DB) when validating complex `@Query` SQL string syntax, multi-table joins, or schema migration rules.
+   - Use **`FooDetailFakeDaoTestTemplate.md`** (Pure Kotlin Fake DAO) when performing fast (<10ms) zero-overhead unit testing on the host JVM without Robolectric or emulator startup overhead.
 
 ## Code Templates & Assets
 - [AppDatabaseTemplate.md](assets/AppDatabaseTemplate.md): RoomDatabase definition for the app-wide SQLite database.
@@ -39,6 +42,8 @@ metadata:
 - [FooItemEntityDaoTemplate.md](assets/FooItemEntityDaoTemplate.md): Reactive queries, batch upsert, and PagingSource DAO.
 - [DetailEntityTemplate.md](assets/DetailEntityTemplate.md): Pattern 2 dedicated detail cache entity.
 - [FooDetailEntityDaoTemplate.md](assets/FooDetailEntityDaoTemplate.md): Pattern 2 dedicated detail DAO.
+- [FooDetailDaoRobolectricTestTemplate.md](assets/FooDetailDaoRobolectricTestTemplate.md): Real Room in-memory SQLite database test template for complex query verification.
+- [FooDetailFakeDaoTestTemplate.md](assets/FooDetailFakeDaoTestTemplate.md): Pure Kotlin Fake DAO test template for fast (<10ms) zero-overhead unit testing.
 - [ItemRemoteKeyEntity.md](assets/ItemRemoteKeyEntity.md): Paging 3 cursor storage entity.
 - [ItemRemoteKeyDao.md](assets/ItemRemoteKeyDao.md): Cursor query and clear DAO operations.
 
