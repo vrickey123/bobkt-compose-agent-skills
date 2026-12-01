@@ -13,11 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 /**
  * Reusable empty state displayed when a list, search result, or collection has no items.
- * Conforms to UI Hierarchy Tier 5 (Component).
+ * Conforms to UI Hierarchy Tier 7 (Component).
  */
 @Composable
 fun EmptyState(
@@ -44,6 +45,14 @@ fun EmptyState(
                 Text(actionLabel)
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EmptyStatePreview() {
+    MaterialTheme {
+        EmptyState(message = "No items available")
     }
 }
 ```
