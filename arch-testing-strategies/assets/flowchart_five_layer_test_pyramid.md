@@ -14,9 +14,9 @@ flowchart TD
 
     subgraph L4 ["Layer 4: Compose UI & Screenshot Tests • 100 - 500 ms / Test"]
         direction TB
-        L4_Env["Environment: JVM (Paparazzi / LayoutLib) or Device (ComposeTestRule) • src/test & src/androidTest"]
-        L4_Tools["Tools: createComposeRule(), Paparazzi, Semantics matcher (assertIsOn, assertIsDisplayed)"]
-        L4_Target["Verified: Pixel-perfect golden rendering, light/dark theme parity, semantics tree node clicks"]
+        L4_Env["Environment: Device / Emulator • src/androidTest"]
+        L4_Tools["Tools: createComposeRule(), Official Compose Screenshot Testing (android skills add testing-setup)"]
+        L4_Target["Verified: Compose rendering, theme parity, semantics tree node clicks, screenshot testsuites"]
         L4_Env --- L4_Tools --- L4_Target
     end
 

@@ -11,7 +11,7 @@ This asset provides standardized, battle-tested prompt templates for AI coding a
 | Application | `AppNav`            | Android | AndroidJUnit4               | `androidTest` | Scaffold an AppNav E2E instrumentation test with bobkt templates.                 |
 | Feature     | `FooScreen`         | Android | AndroidJUnit4               | `androidTest` | Scaffold an ArticleScreen Compose UI test with bobkt templates.                   |
 | Feature     | `FooSyncWorker`     | JVM     | AndroidJUnit4 (Robolectric) | `test`        | Scaffold an ArticleSyncWorker Robolectric test with bobkt templates.              |
-| Component   | `FooListItemCard`   | JVM     | JUnit4 (Paparazzi)          | `test`        | Scaffold an ArticleListItemCard Paparazzi screenshot test with bobkt templates.   |
+| Component   | `FooListItemCard`   | Android | AndroidJUnit4               | `androidTest` | Scaffold an ArticleListItemCard Compose UI test with bobkt templates.             |
 | Component   | `FooItemEntityDao`  | JVM     | AndroidJUnit4 (Robolectric) | `test`        | Scaffold an ArticleItemEntityDao Robolectric test with bobkt templates.           |
 | Component   | `FooViewModel`      | JVM     | JUnit4                      | `test`        | Scaffold an ArticleListViewModel coroutines test with bobkt templates.            |
 | Unit        | `FooMapper`         | JVM     | JUnit4                      | `test`        | Scaffold an ArticleMapper unit test with bobkt templates.                         |
@@ -63,17 +63,19 @@ Scaffold an {{$featureNamePascal}}SyncWorker background outbox sync test (`{{$fe
 
 ---
 
-### Layer 4: Compose UI & Screenshot Tests (`100–500ms`, LayoutLib JVM or Headless Compose)
+### Layer 4: Compose UI & Screenshot Tests (`100–500ms`, Device / `src/androidTest`)
 
-#### Compose Semantics & Interaction Test
+#### Compose Semantics & Interaction Test (`src/androidTest`)
 ```markdown
-Scaffold an {{$featureNamePascal}}ListItemCard Compose UI test (`{{$featureNamePascal}}ListItemCardComposeTest`) under package `{{$packageRoot}}.ui` using `arch-testing-strategies/assets/ComposeUiTestTemplate.md`. Use headless `createComposeRule()` to assert semantics tree text nodes, accessibility content descriptions, and click interaction callbacks without launching an Activity.
+Scaffold an {{$featureNamePascal}}ListItemCard Compose UI test (`{{$featureNamePascal}}ListItemCardComposeTest`) in `src/androidTest` under package `{{$packageRoot}}.ui` using `arch-testing-strategies/assets/ComposeUiTestTemplate.md`. Use `@RunWith(AndroidJUnit4::class)` and `createComposeRule()` to assert semantics tree text nodes, accessibility content descriptions, and click interaction callbacks.
 ```
 
-#### Paparazzi Golden Screenshot Pixel-Diff Test
-```markdown
-Scaffold an {{$featureNamePascal}}ListItemCard Paparazzi golden screenshot test (`{{$featureNamePascal}}ListItemCardPaparazziTest`) under package `{{$packageRoot}}.ui.screenshot` using `arch-testing-strategies/assets/ScreenshotPaparazziTestTemplate.md`. Render composables across Light Theme, Dark Theme, and offline states on the JVM using Android Studio LayoutLib.
-```
+#### Official Compose Preview Screenshot Testing
+> [!NOTE]
+> For Compose Preview Screenshot Testing with Test Suites, refer to the official Android documentation:
+> https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites
+> Or install the official Android `testing-setup` skill:
+> `android skills add testing-setup`
 
 ---
 
@@ -96,8 +98,7 @@ Scaffold an {{$featureNamePascal}}ListNavigation end-to-end instrumentation test
 | **Layer 2: ViewModel Coroutines** | ViewModel StateFlow | *"Scaffold an {{$featureNamePascal}}ListViewModel coroutines test with bobkt templates."* | `ViewModelCoroutinesTestTemplate.md` | `{{$featureNamePascal}}ListViewModelTest.kt` | Plain JVM (`< 50ms`) |
 | **Layer 3: Robolectric Storage** | Room SQLite DAO | *"Scaffold an {{$featureNamePascal}}ItemEntityDao Robolectric test with bobkt templates."* | `RoomDaoRobolectricTestTemplate.md` | `{{$featureNamePascal}}ItemEntityDaoRobolectricTest.kt` | Shadowed JVM (`50–200ms`) |
 | **Layer 3: Robolectric Storage** | Outbox Worker | *"Scaffold an {{$featureNamePascal}}SyncWorker Robolectric test with bobkt templates."* | `WorkManagerRobolectricTestTemplate.md` | `{{$featureNamePascal}}SyncWorkerRobolectricTest.kt` | Shadowed JVM (`50–150ms`) |
-| **Layer 4: Compose UI** | Compose Semantics | *"Scaffold an {{$featureNamePascal}}Compose UI test with bobkt templates."* | `ComposeUiTestTemplate.md` | `{{$featureNamePascal}}ListItemCardComposeTest.kt` | Headless JVM (`100–500ms`) |
-| **Layer 4: Compose UI** | Paparazzi Screenshot | *"Scaffold an {{$featureNamePascal}}ListItemCard Paparazzi screenshot test with bobkt templates."* | `ScreenshotPaparazziTestTemplate.md` | `{{$featureNamePascal}}ListItemCardPaparazziTest.kt` | LayoutLib JVM (`100–300ms`) |
+| **Layer 4: Compose UI** | Compose Semantics | *"Scaffold an {{$featureNamePascal}}Compose UI test with bobkt templates."* | `ComposeUiTestTemplate.md` | `{{$featureNamePascal}}ListItemCardComposeTest.kt` | Android (`src/androidTest`) |
 | **Layer 5: Instrumentation E2E** | Navigation E2E | *"Scaffold an {{$featureNamePascal}}ListNavigation E2E instrumentation test with bobkt templates."* | `NavigationE2ETestTemplate.md` | `{{$featureNamePascal}}ListNavigationE2ETest.kt` | Emulator / GMD (`2–10s`) |
 
 ---
