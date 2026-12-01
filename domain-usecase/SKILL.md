@@ -36,7 +36,7 @@ metadata:
 
 ## Code Templates & Assets
 - [ObserveFooItemsUseCaseTemplate.md](assets/ObserveFooItemsUseCaseTemplate.md): Real-time item list stream observer.
-- [ObserveFooItemStaleWhileRevalidateUseCase.md](assets/ObserveFooItemStaleWhileRevalidateUseCase.md): Stale-while-revalidate observation & refresh strategy.
+- [ObserveFooItemStaleWhileRevalidateUseCaseTemplate.md](assets/ObserveFooItemStaleWhileRevalidateUseCaseTemplate.md): Stale-while-revalidate observation & refresh strategy.
 - [PerformFooActionUseCaseTemplate.md](assets/PerformFooActionUseCaseTemplate.md): Optimistic action validation and dispatch.
 - [GetFooItemDetailUseCaseTemplate.md](assets/GetFooItemDetailUseCaseTemplate.md): Pattern 1 composite detail stream combiner.
 - [RefreshFooItemsUseCaseTemplate.md](assets/RefreshFooItemsUseCaseTemplate.md): Pattern 1 list data refresh interactor.

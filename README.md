@@ -240,7 +240,7 @@ agent.
     - [`OutboxActionTemplate.md`](data-model/assets/OutboxActionTemplate.md)
     - [`OfflineFirstFooItemsRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md)
     - [`ObserveFooItemsUseCaseTemplate.md`](domain-usecase/assets/ObserveFooItemsUseCaseTemplate.md)
-    - [`ObserveFooItemStaleWhileRevalidateUseCase.md`](domain-usecase/assets/ObserveFooItemStaleWhileRevalidateUseCase.md)
+    - [`ObserveFooItemStaleWhileRevalidateUseCaseTemplate.md`](domain-usecase/assets/ObserveFooItemStaleWhileRevalidateUseCaseTemplate.md)
     - [`PerformFooActionUseCaseTemplate.md`](domain-usecase/assets/PerformFooActionUseCaseTemplate.md)
     - [`RefreshFooItemsUseCaseTemplate.md`](domain-usecase/assets/RefreshFooItemsUseCaseTemplate.md)
     - [`GetFooItemDetailUseCaseTemplate.md`](domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md) (Pattern 1)
