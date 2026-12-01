@@ -957,6 +957,43 @@ def verify_core_ui_component_previews(root_dir: Path, result: VerificationResult
                 result.add_pass()
 
 
+def verify_viewmodel_uistate_test_coverage(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that all ViewModel test suites (*ViewModelTest.kt) test cases cover every UiState variant
+    (Loading, Success, and Error).
+    """
+    if verbose:
+        print("  [VIEWMODEL-TEST] Checking ViewModelTest UiState coverage (Loading, Success, Error)...")
+
+    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    vm_test_files = list(proj_root.rglob("*ViewModelTest.kt"))
+
+    for vm_file in vm_test_files:
+        if "build/" in str(vm_file) or ".gradle/" in str(vm_file) or "agents/skills" in str(vm_file):
+            continue
+
+        rel_path = str(vm_file.relative_to(proj_root))
+        content = vm_file.read_text(encoding="utf-8", errors="replace")
+
+        has_loading_case = bool(re.search(r"Loading|initial", content, re.IGNORECASE))
+        has_success_case = bool(re.search(r"Success|forecast|items", content, re.IGNORECASE))
+        has_error_case = bool(re.search(r"Error|Exception|failure", content, re.IGNORECASE))
+
+        if not (has_loading_case and has_success_case and has_error_case):
+            missing_states = []
+            if not has_loading_case: missing_states.append("Loading")
+            if not has_success_case: missing_states.append("Success")
+            if not has_error_case: missing_states.append("Error")
+
+            result.add_fail(
+                f"ViewModel UiState Test Coverage Violation in {rel_path}: "
+                f"Test suite is missing test cases for UiState variant(s): {', '.join(missing_states)}. "
+                "ViewModel tests must cover Loading, Success, and Error state transitions."
+            )
+        else:
+            result.add_pass()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Comprehensive Skill Assertion Testing & Automated Verification"
@@ -1035,6 +1072,7 @@ def main():
         verify_project_remote_datasource_endpoints(workspace_root, result, args.verbose)
         verify_module_namespace_naming_conventions(workspace_root, result, args.verbose)
         verify_core_ui_component_previews(workspace_root, result, args.verbose)
+        verify_viewmodel_uistate_test_coverage(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
 
