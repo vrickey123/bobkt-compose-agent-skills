@@ -69,20 +69,28 @@ Level 0: Skill Metadata (SKILL.md)
         ➔ Level 4: External Literature & Web Docs (On-demand fallback)
 ```
 
-#### Case Study
-Empirical comparisons between template-driven scaffolding (`bobkt`) and unbounded autonomous agent generation (measured across 11 modules, 79 Kotlin/Gradle/XML files, 2,734 lines of code, and 100% test pass rate):
+#### Case Study: [`bobkt-weather`](https://github.com/vrickey123/bobkt-weather)
+Empirical comparisons from the **[bobkt-weather](https://github.com/vrickey123/bobkt-weather)** demo application comparing template-driven scaffolding (`bobkt`) against unconstrained autonomous agent generation (across 10 modules, 48 scaffolded files, and a 13-class test suite):
 
-| Metric Category | With `bobkt` Templates *(Actual Session)* | Without Templates *(Autonomous LLM Estimate)* | Impact / Factor |
+| Metric Category | With `bobkt` Templates *(Actual Session)* | Unconstrained LLM Estimate *(Baseline)* | Efficiency / Savings |
 | :--- | :---: | :---: | :---: |
-| **Model Generation Tokens** *(Code, Edits, Reasoning)* | **~29,260** | **~90,000 – 160,000** | **~3x – 5.5x increase** |
-| **Tool Outputs Ingested** *(Gradle logs, file reads)* | **~120,985** *(24 Gradle runs)* | **~450,000 – 750,000** *(60–80+ Gradle runs)* | **~4x – 6x increase** |
-| **Total Unique Token Footprint** | **~150,245 tokens** | **~540,000 – 910,000 tokens** | **~72% – 83% Savings** with `bobkt` |
-| **Model Turns / Agent Iterations** | **187 turns** | **350 – 500+ turns** | **~2x – 3x more steps** |
-| **Cumulative API Context Tokens** | **~16.4 Million** | **~50 – 90+ Million** | High risk of context blowout |
+| **User Prompts / Main Agent Turns** | **31 prompts / 31 turns** | **85 – 135 prompts / 90 – 140 turns** | **~3.5x faster completion** |
+| **Estimated Total Cost (USD)** | **~$1.016 USD** | **~$4.520 USD** | **~77.5% Cost Savings** |
+| **Model Generation Tokens** *(Code & Reasoning)* | **~22,950 tokens** | **~160,000 – 255,000 tokens** | **~3x – 5x lower** |
+| **Ingested Context Tokens** *(Logs, Reads, Diffs)* | **~224,000 tokens** | **~900,000 – 1,600,000 tokens** | **~75% Token Savings** |
+| **Gradle Builds & Test Runs Executed** | **21 builds / test passes** | **60 – 90 test iterations** | **~80% fewer build iterations** |
+
+Incremental feature and test additions measured directly from session transcripts in [`bobkt-weather`](https://github.com/vrickey123/bobkt-weather):
+
+| Feature / Component | Prompts / Turns | Incremental Tokens *(Uncached In + Out)* | Estimated USD Cost |
+| :--- | :---: | :---: | :---: |
+| **Pull-to-Refresh & `WeatherUiState` Refactor** | 1 prompt (20 turns) | **122,297** *(87,899 in + 34,398 out)* | **~$0.7797 USD** |
+| **`AppThemeComposeTest.kt`** | 2 prompts (22 turns) | **117,609** *(107,017 in + 10,592 out)* | **~$0.4799 USD** |
+| **Daily Forecast Feature** | 4 prompts (52 turns) | **251,320** *(211,219 in + 40,101 out)* | **~$1.2352 USD** |
+| **Add Weather Icons Feature** | 2 prompts (13 turns) | **65,653** *(48,824 in + 16,829 out)* | **~$0.3989 USD** |
 
 > [!NOTE]
-> **Single-Feature Script vs Full Infrastructure Scaffolding**:
-> When executing a single isolated feature pass on an already-configured project, the ideal Token Sipping target is **~2,745 tokens**. In full multi-module greenfield scaffolding (building 7 core modules, 4 feature modules, and resolving Gradle/Hilt compilation DAGs), real-world spend scales to **~150k unique tokens**, still delivering **~72%–83% token savings** over unconstrained generation. See the full **[Weather Project Scaffolding Token Usage & Efficiency Report](../../SCAFFOLDING_TOKEN_REPORT.md)** for detailed metrics.
+> See the **[bobkt-weather](https://github.com/vrickey123/bobkt-weather)** repository and its full **[Scaffolding Token Usage & Efficiency Report](https://github.com/vrickey123/bobkt-weather/blob/feature/scaffold-project/SCAFFOLDING_TOKEN_REPORT.md)** for complete phase-by-phase breakdowns, cache-read totals, and verification logs.
 
 
 ## System Architecture
@@ -126,15 +134,17 @@ Project's Multi-Module Templates:
     │   └── di/
     ├── feature/                  # Client Presentation & Business Logic
     │   ├── foo-list/             # FooListScreen, FooListViewModel
-    │   ├── foo-list-data/        # OfflineFirstFooItemsRepository,
-    │   ├── foo-list-api/         # FooItem, interface FooItemsRepository, FooItemMapper
+    │   ├── foo-list-data/        # OfflineFirstFooItemsRepository, FooItemMapper
+    │   ├── foo-list-api/         # FooItem, interface FooItemsRepository, UseCases
     │   ├── foo-detail/           
     │   ├── foo-detail-data/
     │   └── foo-detail-api/
     └── core/                     # Core/Common Platform Infrastructure
+        ├── concurrency/          # Coroutine dispatchers & ApplicationScope
         ├── outbox-dispatcher/    # Background processing for user OutboxActions
-        ├── network/              # RemoteDataSource (OkHttp, Retrofit), NetworkFooItem
-        ├── database/             # Room `AppDatabase, DAOs, FooItemEntity
+        ├── network/              # RemoteDataSource (OkHttp, Retrofit), NetworkItem
+        ├── database/             # Room AppDatabase, DAOs, ItemEntity
+        ├── image/                # Coil ImageLoader & AsyncImage
         ├── ui/                   # Shared Compose UI component library 
         ├── design-system/        # Compose theme, design tokens
         └── utils/
