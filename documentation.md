@@ -38,7 +38,7 @@ Skill (SKILL.md)
 
 ---
 
-## 2. Skill Library Inventory (21 Skills)
+## 2. Skill Library Inventory (23 Skills)
 
 | Skill Directory | Layer | Description |
 | :--- | :--- | :--- |
@@ -52,6 +52,7 @@ Skill (SKILL.md)
 | [`app-navigation`](app-navigation/SKILL.md) | Presentation | Type-safe Navigation Compose, bottom-bar state restoration, and SavedStateHandle. |
 | [`ui-screen`](ui-screen/SKILL.md) | Presentation | Stateless Compose screens, LazyColumn stable keys, and previews. |
 | [`ui-viewmodel`](ui-viewmodel/SKILL.md) | Presentation | Jetpack ViewModels, `stateIn(5_000)` StateFlow, and `NetworkObserver`. |
+| [`core-design-system`](core-design-system/SKILL.md) | Presentation | Material 3 `AppTheme`, dark/light `ColorScheme` tokens, and Compose UI theme tests. |
 | [`core-ui`](core-ui/SKILL.md) | Presentation | Shared reusable UI components (`OfflineBanner`, `EmptyState`, `ErrorState`, `EngagementRow`). |
 | [`ui-coil-asyncimage`](ui-coil-asyncimage/SKILL.md) | Presentation | Zero-CLS `AsyncImage` rendering with reserved aspect ratios. |
 | [`domain-usecase`](domain-usecase/SKILL.md) | Domain | Pure Kotlin single-responsibility interactors with `operator fun invoke`. |

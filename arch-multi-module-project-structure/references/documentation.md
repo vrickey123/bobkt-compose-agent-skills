@@ -20,7 +20,7 @@ ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The
 | Core/Common Platform Infrastructure  | Network      | `:core:network`        | `RemoteDataSource` (OkHttp, Retrofit)                                                           |
 | Core/Common Platform Infrastructure  | Database     | `:core:database`       | `AppDatabase` (Room database), `DAO`s, `FooItemEntity`, `FooDetailEntity`                      |
 | Core/Common Platform Infrastructure  | Concurrency  | `:core:concurrency`    | `CoroutinesHiltModule` (`@IoDispatcher`, `@DefaultDispatcher`, `@ApplicationScope`)              |
-| Core/Common Platform Infrastructure  | Common       | `:core:designsystem`   | Compose theme, design tokens                                                                    |
+| Core/Common Platform Infrastructure  | Common       | `:core:design-system`   | Compose theme, design tokens                                                                    |
 | Core/Common Platform Infrastructure  | Common       | `:core:ui`             | Shared Compose UI component library                                                             |
 | Core/Common Platform Infrastructure  | Common       | `:core:utils`          | utilities, extensions                                                                           |
 
@@ -39,7 +39,7 @@ ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The
 |:---|:---|:---|:---|:---|
 | **`:feature:*-api`** | Leaf models, pure Kotlin standard library (`:core:utils` domain-safe only) | Any UI, Room, Retrofit, Android framework, or sibling `-data`/UI modules | Domain models, Repository interfaces, Use cases | Pure Kotlin contract interface for inter-feature consumption and compiler caching. |
 | **`:feature:*-data`** | Own `:feature:*-api`, `:core:network`, `:core:database`, `:core:utils` | Sibling feature UI or `-data` modules, upper-layer UI modules | Repository implementations, Room DAOs, Retrofit services, Hilt bindings | Internal data storage, caching logic, wire mappers, and dependency injection wiring. |
-| **`:feature:*` (UI)** | Own `:feature:*-api`, own `:feature:*-data` (via runtime/implementation), `:core:ui`, `:core:designsystem` | Direct calls to internal APIs of other features | Jetpack Compose screens, ViewModels, UI State, Navigation destinations | User interface presentation, state hoisting, and user interaction handling. |
+| **`:feature:*` (UI)** | Own `:feature:*-api`, own `:feature:*-data` (via runtime/implementation), `:core:ui`, `:core:design-system` | Direct calls to internal APIs of other features | Jetpack Compose screens, ViewModels, UI State, Navigation destinations | User interface presentation, state hoisting, and user interaction handling. |
 | **`:core:*`** | Other independent `:core:*` modules (`:core:database` may depend on `:core:utils`) | Any `:feature:*` or `:app` module | Shared utilities, network clients, database schemas (`AppDatabase`), design tokens, UI widgets | Reusable horizontal infrastructure and design system components. |
 | **`:app`** | All `:feature:*`, `:feature:*-data`, and `:core:*` modules | None (top of the dependency DAG) | Application entrypoint (`Application`, `MainActivity`, NavHost assembly) | Root assembly module configuring Hilt dependency graphs and application lifecycle. |
 
@@ -155,7 +155,7 @@ include(":core:network")
 include(":core:database")
 include(":core:outbox-dispatcher")
 include(":core:ui")
-include(":core:designsystem")
+include(":core:design-system")
 
 // Feature Modules (Triad per feature)
 include(":feature:article-api")

@@ -52,7 +52,7 @@ You are an expert Android Architecture Gatekeeper. Your role is to perform a str
 
 10. **Rule 10: Core Infrastructure Registration & Build Integrity**
     - Target: Root `settings.gradle.kts` and core module directories (`core/*`).
-    - Assertion: All core modules referenced by feature modules (e.g., `:core:ui`, `:core:designsystem`, `:core:database`, `:core:network`, `:core:outbox-dispatcher`, `:core:utils`) MUST contain a valid `build.gradle.kts` build script and be registered via `include(":core:*")` in `settings.gradle.kts`.
+    - Assertion: All core modules referenced by feature modules (e.g., `:core:ui`, `:core:design-system`, `:core:database`, `:core:network`, `:core:outbox-dispatcher`, `:core:utils`) MUST contain a valid `build.gradle.kts` build script and be registered via `include(":core:*")` in `settings.gradle.kts`.
 
 11. **Rule 11: Repository L1 & L2 Caching Architecture**
     - Target: Offline-First Repository implementations (`OfflineFirst*Repository.kt`).

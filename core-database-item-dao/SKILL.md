@@ -42,8 +42,8 @@ metadata:
 - [FooItemEntityDaoTemplate.md](assets/FooItemEntityDaoTemplate.md): Reactive queries, batch upsert, and PagingSource DAO.
 - [DetailEntityTemplate.md](assets/DetailEntityTemplate.md): Pattern 2 dedicated detail cache entity.
 - [FooDetailEntityDaoTemplate.md](assets/FooDetailEntityDaoTemplate.md): Pattern 2 dedicated detail DAO.
-- [FooDetailDaoRobolectricTestTemplate.md](assets/FooDetailDaoRobolectricTestTemplate.md): Real Room in-memory SQLite database test template for complex query verification.
-- [FooDetailFakeDaoTestTemplate.md](assets/FooDetailFakeDaoTestTemplate.md): Pure Kotlin Fake DAO test template for fast (<10ms) zero-overhead unit testing.
+- [FooDetailDaoRobolectricTestTemplate.md](../arch-testing-strategies/assets/FooDetailDaoRobolectricTestTemplate.md): Real Room in-memory SQLite database test template for complex query verification.
+- [FooDetailFakeDaoTestTemplate.md](../arch-testing-strategies/assets/FooDetailFakeDaoTestTemplate.md): Pure Kotlin Fake DAO test template for fast (<10ms) zero-overhead unit testing.
 - [ItemRemoteKeyEntity.md](assets/ItemRemoteKeyEntity.md): Paging 3 cursor storage entity.
 - [ItemRemoteKeyDao.md](assets/ItemRemoteKeyDao.md): Cursor query and clear DAO operations.
 

@@ -107,6 +107,6 @@ project-root/
     │       ├── DaosModule
     │       └── DatabaseModule
     ├── ui/                                 # Shared component library for Compose UI Components
-    ├── designsystem/                       # Compose theme + design tokens
+    ├── design-system/                      # Compose theme + design tokens
     └── utils/                              # utilities, extensions
 ```

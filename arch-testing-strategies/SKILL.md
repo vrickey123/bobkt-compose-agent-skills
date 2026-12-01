@@ -40,10 +40,9 @@ metadata:
 8. **Official Compose Screenshot Testing**: For Compose Preview Screenshot testing, refer to the official Android documentation (`https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites`) or install the official Android `testing-setup` skill (`android skills add testing-setup`). Do not use Paparazzi.
 
 ## Code Templates & Assets
-
 - [flowchart_five_layer_test_pyramid.md](assets/flowchart_five_layer_test_pyramid.md): Mermaid diagram of the 5-layer test pyramid.
 - [TestScaffoldingPromptTemplate.md](assets/TestScaffoldingPromptTemplate.md): Scaffolding prompt templates across all 5 pyramid layers.
-- [UseCaseUnitTestTemplate.md](assets/UseCaseUnitTestTemplate.md): Layer 1 pure JVM unit test for domain interactors.
+- [PerformActionUseCaseUnitTestTemplate.md](assets/PerformActionUseCaseUnitTestTemplate.md): Layer 1 pure JVM unit test for domain interactors.
 - [MapperUnitTestTemplate.md](assets/MapperUnitTestTemplate.md): Layer 1 pure JVM unit test for Three-Model mappers.
 - [MockkInteractionUnitTestTemplate.md](assets/MockkInteractionUnitTestTemplate.md): Layer 1 MockK interaction test for telemetry and side-effects.
 - [ViewModelCoroutinesTestTemplate.md](assets/ViewModelCoroutinesTestTemplate.md): Layer 2 ViewModel coroutines and `kotlinx-coroutines-test` state tests.
@@ -51,24 +50,24 @@ metadata:
 - [MainDispatcherRuleTemplate.md](assets/MainDispatcherRuleTemplate.md): Reusable JUnit 4 test rule for Coroutine dispatchers.
 - [FakeFooItemsRepositoryTemplate.md](assets/FakeFooItemsRepositoryTemplate.md): Stateful fake repository backed by `MutableStateFlow`.
 - [RoomDaoRobolectricTestTemplate.md](assets/RoomDaoRobolectricTestTemplate.md): Layer 3 Robolectric test for Room SQLite DAO.
-- [WorkManagerRobolectricTestTemplate.md](assets/WorkManagerRobolectricTestTemplate.md): Layer 3 Robolectric test for background outbox workers.
+- [SyncWorkerRobolectricTestTemplate.md](assets/SyncWorkerRobolectricTestTemplate.md): Layer 3 Robolectric test for background outbox workers.
+- Core Storage & Worker Tests: [FooDetailDaoRobolectricTestTemplate.md](assets/FooDetailDaoRobolectricTestTemplate.md) | [FooDetailFakeDaoTestTemplate.md](assets/FooDetailFakeDaoTestTemplate.md) | [SyncWorkerFakeTestTemplate.md](assets/SyncWorkerFakeTestTemplate.md)
+- Core Network Tests: [RetrofitRemoteDataSourceMockWebServerTestTemplate.md](assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md) | [FakeRemoteDataSourceTestTemplate.md](assets/FakeRemoteDataSourceTestTemplate.md)
 - [ComposeUiTestTemplate.md](assets/ComposeUiTestTemplate.md): Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
 - [ComposeUiTestStaleWhileRevalidateTemplate.md](assets/ComposeUiTestStaleWhileRevalidateTemplate.md): Layer 4 instrumented Compose UI test for `FooListStaleWhileRevalidateScreen`.
+- [AppThemeComposeTestTemplate.md](assets/AppThemeComposeTestTemplate.md): Layer 4 instrumented Compose UI test verifying `AppTheme` dark/light `ColorScheme` selection.
 - [NavigationE2ETestTemplate.md](assets/NavigationE2ETestTemplate.md): Layer 5 Hilt-instrumented navigation integration test in `src/androidTest`.
 
 ## Executable Scripts
-
 - [verify_skills.py](scripts/verify_skills.py): Automated test suite verifying compliance, links, syntax, template catalogs, and architectural rules.
 
 ## References
-
 - [Testing Strategies Documentation](references/documentation.md)
 - [MockK Kotlin Mocking Library](https://github.com/mockk/mockk)
 - [Android Official Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies)
 - [Android Compose Screenshot Testing](https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites)
 
 ## Trigger Phrases
-
 - "5-layer test pyramid", "MainDispatcherRule", "Robolectric Room test"
 - "Compose screenshot test", "MockK unit test", "shift-left testing"
 - "src/androidTest Compose UI test", "ComposeUiTestTemplate", "android skills add testing-setup"

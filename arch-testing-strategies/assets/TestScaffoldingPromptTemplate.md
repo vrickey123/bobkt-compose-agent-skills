@@ -25,7 +25,7 @@ This asset provides standardized, battle-tested prompt templates for AI coding a
 
 #### Interactor / Business Logic UseCase Test
 ```markdown
-Scaffold an {{$featureNamePascal}}UseCase unit test (`Perform{{$featureNamePascal}}ActionUseCaseTest`) under package `{{$packageRoot}}.api.usecase` using `arch-testing-strategies/assets/UseCaseUnitTestTemplate.md` and `Fake{{$featureNamePascal}}ItemsRepository`. Validate input boundaries, payload character limits, and repository delegation in under 10ms with zero Android platform imports.
+Scaffold an {{$featureNamePascal}}UseCase unit test (`Perform{{$featureNamePascal}}ActionUseCaseTest`) under package `{{$packageRoot}}.api.usecase` using `arch-testing-strategies/assets/PerformActionUseCaseUnitTestTemplate.md` and `Fake{{$featureNamePascal}}ItemsRepository`. Validate input boundaries, payload character limits, and repository delegation in under 10ms with zero Android platform imports.
 ```
 
 #### Three-Model Layout Mapper Test
@@ -58,7 +58,7 @@ Scaffold an {{$featureNamePascal}}ItemEntityDao local storage test (`{{$featureN
 
 #### WorkManager Background Outbox Sync Test
 ```markdown
-Scaffold an {{$featureNamePascal}}SyncWorker background outbox sync test (`{{$featureNamePascal}}SyncWorkerRobolectricTest`) under package `{{$packageRoot}}.data.worker` using `arch-testing-strategies/assets/WorkManagerRobolectricTestTemplate.md`. Use `TestListenableWorkerBuilder` and `WorkManagerTestInitHelper` to verify outbox queue draining on success and retry backoff on network failures.
+Scaffold an {{$featureNamePascal}}SyncWorker background outbox sync test (`{{$featureNamePascal}}SyncWorkerRobolectricTest`) under package `{{$packageRoot}}.data.worker` using `arch-testing-strategies/assets/SyncWorkerRobolectricTestTemplate.md`. Use `TestListenableWorkerBuilder` and `WorkManagerTestInitHelper` to verify outbox queue draining on success and retry backoff on network failures.
 ```
 
 ---
@@ -92,12 +92,12 @@ Scaffold an {{$featureNamePascal}}ListNavigation end-to-end instrumentation test
 
 | Pyramid Layer | Invocation Target | Canonical Prompt | Canonical Foo Template | Target Class Output | Execution Environment |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Layer 1: Pure JVM Unit** | UseCase Validation | *"Scaffold an {{$featureNamePascal}}UseCase unit test with bobkt templates."* | `UseCaseUnitTestTemplate.md` | `Perform{{$featureNamePascal}}ActionUseCaseTest.kt` | Plain JVM (`< 10ms`) |
+| **Layer 1: Pure JVM Unit** | UseCase Validation | *"Scaffold an {{$featureNamePascal}}UseCase unit test with bobkt templates."* | `PerformActionUseCaseUnitTestTemplate.md` | `Perform{{$featureNamePascal}}ActionUseCaseTest.kt` | Plain JVM (`< 10ms`) |
 | **Layer 1: Pure JVM Unit** | DTO / Entity Mapper | *"Scaffold an {{$featureNamePascal}}Mapper unit test with bobkt templates."* | `MapperUnitTestTemplate.md` | `{{$featureNamePascal}}ItemMapperTest.kt` | Plain JVM (`< 5ms`) |
 | **Layer 1: Pure JVM Unit** | MockK Interaction | *"Scaffold an {{$featureNamePascal}} engagement telemetry interaction test with bobkt templates."* | `MockkInteractionUnitTestTemplate.md` | `Track{{$featureNamePascal}}EngagementUseCaseTest.kt` | Plain JVM (`< 10ms`) |
 | **Layer 2: ViewModel Coroutines** | ViewModel StateFlow | *"Scaffold an {{$featureNamePascal}}ListViewModel coroutines test with bobkt templates."* | `ViewModelCoroutinesTestTemplate.md` | `{{$featureNamePascal}}ListViewModelTest.kt` | Plain JVM (`< 50ms`) |
 | **Layer 3: Robolectric Storage** | Room SQLite DAO | *"Scaffold an {{$featureNamePascal}}ItemEntityDao Robolectric test with bobkt templates."* | `RoomDaoRobolectricTestTemplate.md` | `{{$featureNamePascal}}ItemEntityDaoRobolectricTest.kt` | Shadowed JVM (`50–200ms`) |
-| **Layer 3: Robolectric Storage** | Outbox Worker | *"Scaffold an {{$featureNamePascal}}SyncWorker Robolectric test with bobkt templates."* | `WorkManagerRobolectricTestTemplate.md` | `{{$featureNamePascal}}SyncWorkerRobolectricTest.kt` | Shadowed JVM (`50–150ms`) |
+| **Layer 3: Robolectric Storage** | Outbox Worker | *"Scaffold an {{$featureNamePascal}}SyncWorker Robolectric test with bobkt templates."* | `SyncWorkerRobolectricTestTemplate.md` | `{{$featureNamePascal}}SyncWorkerRobolectricTest.kt` | Shadowed JVM (`50–150ms`) |
 | **Layer 4: Compose UI** | Compose Semantics | *"Scaffold an {{$featureNamePascal}}Compose UI test with bobkt templates."* | `ComposeUiTestTemplate.md` | `{{$featureNamePascal}}ListItemCardComposeTest.kt` | Android (`src/androidTest`) |
 | **Layer 5: Instrumentation E2E** | Navigation E2E | *"Scaffold an {{$featureNamePascal}}ListNavigation E2E instrumentation test with bobkt templates."* | `NavigationE2ETestTemplate.md` | `{{$featureNamePascal}}ListNavigationE2ETest.kt` | Emulator / GMD (`2–10s`) |
 

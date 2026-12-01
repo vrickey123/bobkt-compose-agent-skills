@@ -36,8 +36,8 @@ metadata:
 ## Code Templates & Assets
 - [OutboxDispatcherTemplate.md](assets/OutboxDispatcherTemplate.md): WorkManager enqueue orchestrator.
 - [SyncWorkerTemplate.md](assets/SyncWorkerTemplate.md): CoroutineWorker draining outbox rows.
-- [SyncWorkerRobolectricTestTemplate.md](assets/SyncWorkerRobolectricTestTemplate.md): Robolectric WorkManager harness test template for @HiltWorker execution.
-- [SyncWorkerFakeTestTemplate.md](assets/SyncWorkerFakeTestTemplate.md): Pure Kotlin fake test template for fast outbox action draining verification.
+- [SyncWorkerRobolectricTestTemplate.md](../arch-testing-strategies/assets/SyncWorkerRobolectricTestTemplate.md): Robolectric WorkManager harness test template for @HiltWorker execution.
+- [SyncWorkerFakeTestTemplate.md](../arch-testing-strategies/assets/SyncWorkerFakeTestTemplate.md): Pure Kotlin fake test template for fast outbox action draining verification.
 - [PushSyncHandlerTemplate.md](assets/PushSyncHandlerTemplate.md): Silent FCM push receiver waking cache invalidation.
 
 ## References

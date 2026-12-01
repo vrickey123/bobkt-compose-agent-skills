@@ -32,7 +32,7 @@ Scaffold a production-ready Android feature named `{{$featureNamePascal}}` (e.g.
 To ensure every imported symbol exists and code compiles cleanly without unresolved type errors, generate the files **STRICTLY IN BOTTOM-UP ORDER**:
 
 1. **Stage 1: Core Modules Verification & Greenfield Scaffolding**:
-   - In greenfield projects (or when `:core` modules are missing or lack `build.gradle.kts` in the project root), scaffold `:core:utils`, `:core:database` (providing the app-wide `AppDatabase` singleton, Room schema, and DAOs), `:core:network`, `:core:outbox-dispatcher`, `:core:ui`, and `:core:designsystem` before proceeding to Stage 2.
+   - In greenfield projects (or when `:core` modules are missing or lack `build.gradle.kts` in the project root), scaffold `:core:utils`, `:core:database` (providing the app-wide `AppDatabase` singleton, Room schema, and DAOs), `:core:network`, `:core:outbox-dispatcher`, `:core:ui`, and `:core:design-system` before proceeding to Stage 2.
    - In established projects, verify that each referenced `:core:*` module has a valid `build.gradle.kts` file and is registered in `settings.gradle.kts`.
 2. **Stage 2: Feature-API Module (`:feature:{{$featureNameKebab}}-list-api` / `:feature:{{$featureNameKebab}}-api`)**:
    - Pure Kotlin domain entities, repository interfaces, and use cases.
@@ -65,7 +65,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
    - **Pattern 2: Separate Detail Model (Explicit Opt-In)**:
      _Pattern 2: Detail Prompt_: `"Scaffold a new 'Article' detail feature using a detail item model with bobkt templates."` &rarr; MUST ONLY be used when the prompt explicitly requests `"detail item model"` (or `"dedicated detail model"`). Builds `:feature:{{$featureNameKebab}}-detail` with dedicated `FooDetail` repository/DAO/screens.
 9. **AppDatabase Database Name Customization**: In `AppDatabaseHiltModule` (or `DatabaseHiltModule`), the database file name passed to `Room.databaseBuilder` MUST NOT be equal to `"fooApp-appdatabase.db"`. The placeholder `"fooApp"` MUST be replaced with the consuming project's app name (e.g., `"{{$featureNameCamel}}App-appdatabase.db"` or `"${appName}-appdatabase.db"`).
-10. **Core Infrastructure Verification & Registration**: Verify that all `:core:*` modules (`:core:utils`, `:core:network`, `:core:database`, `:core:outbox-dispatcher`, `:core:ui`, `:core:designsystem`) possess valid `build.gradle.kts` files and are registered via `include(":core:*")` in `settings.gradle.kts`. If `:core` modules are missing, scaffold them before proceeding. Ensure root `gradle/libs.versions.toml` and root `build.gradle.kts` declare all required plugins and dependencies with `apply false`.
+10. **Core Infrastructure Verification & Registration**: Verify that all `:core:*` modules (`:core:utils`, `:core:network`, `:core:database`, `:core:outbox-dispatcher`, `:core:ui`, `:core:design-system`) possess valid `build.gradle.kts` files and are registered via `include(":core:*")` in `settings.gradle.kts`. If `:core` modules are missing, scaffold them before proceeding. Ensure root `gradle/libs.versions.toml` and root `build.gradle.kts` declare all required plugins and dependencies with `apply false`.
 
 ### Bottom-Up Template Substitution Table (Default: Pattern 1 - Shared Item Model):
 
