@@ -4,9 +4,11 @@
 // =========================================================================
 package com.example.feature.foo_list.api.repository
 
+import com.example.core.utils.DomainException
 import com.example.feature.foo_list.api.model.Comment
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -14,7 +16,11 @@ interface FooItemsRepository {
     fun observeItems(): Flow<List<FooItem>>
     fun observeItem(itemId: String): Flow<FooItem> = emptyFlow()
     fun observeComments(itemId: String): Flow<List<Comment>> = emptyFlow()
-    suspend fun refresh()
+    
+    @Throws(DomainException::class, CancellationException::class)
+    suspend fun refresh(): List<FooItem>
+    
+    @Throws(DomainException::class, CancellationException::class)
     suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null)
 }
 ```
@@ -31,14 +37,16 @@ import com.example.core.database.dao.FooItemEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
 import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.util.runNetworkCatching
 import com.example.core.outbox.OutboxDispatcher
+import com.example.core.utils.DomainException
+import com.example.core.utils.toDomainException
 import com.example.feature.foo_list.api.model.Comment
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
 import com.example.feature.foo_list.api.repository.FooItemsRepository
 import com.example.feature.foo_list.data.mapper.toDomain
 import com.example.feature.foo_list.data.mapper.toEntities
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -71,37 +79,49 @@ class OfflineFirstFooItemsRepository @Inject constructor(
 
     override fun observeItems(): Flow<List<FooItem>> = l1
 
-    override suspend fun refresh() = withContext(dispatcher) {
-        val page = runNetworkCatching {
-            remote.getItems(cursor = null)
-        }.getOrThrow()
-
-        // Batch write to L2 Room database; L1 automatically hydrates via observer
-        fooItemEntityDao.upsertAll(page.items.toEntities())
+    @Throws(DomainException::class, CancellationException::class)
+    override suspend fun refresh(): List<FooItem> = withContext(dispatcher) {
+        try {
+            val page = remote.getItems(cursor = null)
+            // Batch write to L2 Room database; L1 automatically hydrates via observer
+            fooItemEntityDao.upsertAll(page.items.toEntities())
+            page.items.toDomain()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            throw t.toDomainException()
+        }
     }
 
+    @Throws(DomainException::class, CancellationException::class)
     override suspend fun performAction(
         itemId: String,
         kind: FooActionKind,
         payload: String?
-    ) = withContext(dispatcher) {
-        val actionId = UUID.randomUUID().toString()
+    ): Unit = withContext(dispatcher) {
+        try {
+            val actionId = UUID.randomUUID().toString()
 
-        // Atomic Room transaction: mutate local L2 cache & record durable OutboxAction (DD3)
-        db.withTransaction {
-            applyOptimisticUpdate(itemId, kind, payload)
-            outboxActionDao.insert(
-                OutboxActionEntity(
-                    id = actionId,
-                    itemId = itemId,
-                    kind = kind.name,
-                    payload = payload
+            // Atomic Room transaction: mutate local L2 cache & record durable OutboxAction (DD3)
+            db.withTransaction {
+                applyOptimisticUpdate(itemId, kind, payload)
+                outboxActionDao.insert(
+                    OutboxActionEntity(
+                        id = actionId,
+                        itemId = itemId,
+                        kind = kind.name,
+                        payload = payload
+                    )
                 )
-            )
-        }
+            }
 
-        // Best-effort wake WorkManager to drain outbox
-        outboxDispatcher.kick()
+            // Best-effort wake WorkManager to drain outbox
+            outboxDispatcher.kick()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            throw t.toDomainException()
+        }
     }
 
     private suspend fun applyOptimisticUpdate(

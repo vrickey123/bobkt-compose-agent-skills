@@ -1,39 +1,43 @@
 ---
 name: core-utils
-description: Pure Kotlin domain error primitives and zero-allocation coroutine Flow extensions with exception transparency.
+description: Pure Kotlin typed domain error models (RootError, DataError, Result) replacing generic Throwable exceptions.
 license: Apache-2.0
 metadata:
   author: vrickey123
   last-updated: '2026-09-15'
   keywords:
-  - DomainError
-  - Flow Extensions
-  - Inline Functions
+  - DataError
+  - RootError
+  - Result Wrapper
   - Coroutines
   - Pure Kotlin
 ---
 
-# Core: Utilities, Error Primitives & Coroutine Extensions
+# Core: Utilities & Typed Error Primitives
 
 ## Key Concepts
 
 | Class / Concept | Purpose & Responsibility |
 | :--- | :--- |
-| `DomainError` | Sealed hierarchy (`NotFound`, `Forbidden`, `BadInput`, `Unknown`) representing pure business failures. |
-| `catchDomainError` | Inline Flow operator safely mapping exceptions to `DomainError` while respecting cancellation. |
+| `RootError` | Root marker interface for all domain errors. |
+| `DataError` | Typed domain errors (`DataError.Network`, `DataError.Local`) translated from infrastructure failures. |
+| `Result<D, E>` | Custom sealed wrapper guaranteeing exhaustive compile-time error handling. |
 | Exception Transparency | Invariant ensuring `CancellationException` is never caught or swallowed by utilities. |
-| Zero-Allocation Helpers | `inline` coroutine extension functions preventing closure object allocations. |
 
 ## Core Rules & Guardrails
-1. **Sealed Error Hierarchy**: Model all domain errors as typed subtypes of `DomainError`.
+1. **Typed Error Hierarchy**: Model all domain errors as typed subtypes of `RootError` (e.g., `DataError`, `AuthError`).
 2. **Never Catch CancellationException**: Always re-throw `CancellationException` to avoid breaking coroutine job cancellation.
-3. **Inline Extensions**: High-frequency Flow operators must be `inline` with `crossinline` lambdas.
+3. **No kotlin.Result**: Never use `kotlin.Result` in domain or repository boundaries due to its lack of type safety (hardcoded to `Throwable`).
 4. **Pure JVM Kotlin**: Zero platform `android.*` imports in `:core:utils`.
+
+## Code Templates & Assets
+- [DataErrorTemplate.md](assets/DataErrorTemplate.md): Typed `DataError` and `RootError` hierarchy definitions.
+- [ResultTemplate.md](assets/ResultTemplate.md): Custom `Result<D, E>` sealed interface wrapper.
 
 ## References
 - [Core Utils Documentation](references/documentation.md)
-- [Kotlin Coroutines Flow Exception Transparency](https://kotlinlang.org/docs/flow.html#flow-exceptions)
+- [Repository Error Modeling](../data-repository/references/error_modeling.md)
 
 ## Trigger Phrases
-- "DomainError", "catchDomainError", "exception transparency"
-- "inline Flow extension", "CancellationException propagation", ":core:utils"
+- "DataError", "RootError", "custom Result"
+- "Typed Domain Errors", "CancellationException propagation", ":core:utils"

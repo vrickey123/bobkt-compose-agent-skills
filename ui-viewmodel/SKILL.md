@@ -31,6 +31,7 @@ metadata:
 3. **Non-Blocking Offline State**: Merge repository streams with `NetworkObserver` so cached data remains visible.
 4. **Thin Event Handlers**: Validate parameters and delegate directly to UseCases/Repositories; avoid fat logic.
 5. **Pattern 1 Default**: Default to `FooDetailViewModelTemplate.md`; use `Pattern 2` only when explicitly requested.
+6. **Complete UiState Test Coverage**: All ViewModel test suites (`*ViewModelTest.kt`) MUST contain test cases covering every sealed `UiState` variant (`Loading`, `Success`, `Error`).
 
 ## Code Templates & Assets
 - [FooListViewModelTemplate.md](assets/FooListViewModelTemplate.md): Feed ViewModel with stateIn(5_000) and NetworkObserver.

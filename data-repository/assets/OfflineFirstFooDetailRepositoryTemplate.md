@@ -4,8 +4,10 @@
 // =========================================================================
 package com.example.feature.foo_detail.api.repository
 
+import com.example.core.utils.DomainException
 import com.example.feature.foo_detail.api.model.FooDetail
 import com.example.feature.foo_list.api.model.FooActionKind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -14,7 +16,11 @@ import kotlinx.coroutines.flow.Flow
  */
 interface FooDetailRepository {
     fun observeDetail(itemId: String): Flow<FooDetail?>
-    suspend fun refreshDetail(itemId: String)
+    
+    @Throws(DomainException::class, CancellationException::class)
+    suspend fun refreshDetail(itemId: String): FooDetail
+    
+    @Throws(DomainException::class, CancellationException::class)
     suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null)
 }
 ```
@@ -31,13 +37,15 @@ import com.example.core.database.dao.FooDetailEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
 import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.util.runNetworkCatching
 import com.example.core.outbox.OutboxDispatcher
+import com.example.core.utils.DomainException
+import com.example.core.utils.toDomainException
 import com.example.feature.foo_detail.api.model.FooDetail
 import com.example.feature.foo_detail.api.repository.FooDetailRepository
 import com.example.feature.foo_detail.data.mapper.toDomain
 import com.example.feature.foo_detail.data.mapper.toEntity
 import com.example.feature.foo_list.api.model.FooActionKind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -72,39 +80,52 @@ class OfflineFirstFooDetailRepository @Inject constructor(
             }
             .flowOn(dispatcher)
 
-    override suspend fun refreshDetail(itemId: String): Unit = withContext(dispatcher) {
-        runNetworkCatching {
-            remote.getDetail(itemId)
-        }.onSuccess { networkDetail ->
-            fooDetailEntityDao.upsert(networkDetail.toEntity())
+    @Throws(DomainException::class, CancellationException::class)
+    override suspend fun refreshDetail(itemId: String): FooDetail = withContext(dispatcher) {
+        try {
+            val networkDetail = remote.getDetail(itemId)
+            val entity = networkDetail.toEntity()
+            fooDetailEntityDao.upsert(entity)
+            entity.toDomain()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            throw t.toDomainException()
         }
     }
 
+    @Throws(DomainException::class, CancellationException::class)
     override suspend fun performAction(
         itemId: String,
         kind: FooActionKind,
         payload: String?
     ): Unit = withContext(dispatcher) {
-        val actionId = UUID.randomUUID().toString()
-        val actionEntity = OutboxActionEntity(
-            id = actionId,
-            itemId = itemId,
-            kind = kind.name,
-            payload = payload,
-            state = "PENDING",
-            createdAt = System.currentTimeMillis()
-        )
+        try {
+            val actionId = UUID.randomUUID().toString()
+            val actionEntity = OutboxActionEntity(
+                id = actionId,
+                itemId = itemId,
+                kind = kind.name,
+                payload = payload,
+                state = "PENDING",
+                createdAt = System.currentTimeMillis()
+            )
 
-        db.withTransaction {
-            when (kind) {
-                FooActionKind.LIKE -> fooDetailEntityDao.toggleLike(itemId = itemId, liked = true, delta = 1L)
-                FooActionKind.UNLIKE -> fooDetailEntityDao.toggleLike(itemId = itemId, liked = false, delta = -1L)
-                else -> { /* non-toggle mutations */ }
+            db.withTransaction {
+                when (kind) {
+                    FooActionKind.LIKE -> fooDetailEntityDao.toggleLike(itemId = itemId, liked = true, delta = 1L)
+                    FooActionKind.UNLIKE -> fooDetailEntityDao.toggleLike(itemId = itemId, liked = false, delta = -1L)
+                    else -> { /* non-toggle mutations */ }
+                }
+                outboxActionDao.insert(actionEntity)
             }
-            outboxActionDao.insert(actionEntity)
-        }
 
-        outboxDispatcher.kick()
+            outboxDispatcher.kick()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            throw t.toDomainException()
+        }
     }
 }
 ```
