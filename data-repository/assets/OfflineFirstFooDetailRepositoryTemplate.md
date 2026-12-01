@@ -4,10 +4,10 @@
 // =========================================================================
 package com.example.feature.foo_detail.api.repository
 
-import com.example.core.utils.DomainException
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_detail.api.model.FooDetail
 import com.example.feature.foo_list.api.model.FooActionKind
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -15,13 +15,9 @@ import kotlinx.coroutines.flow.Flow
  * Adheres to vrickey123 Pattern 2 (Dedicated Detail Model).
  */
 interface FooDetailRepository {
-    fun observeDetail(itemId: String): Flow<FooDetail?>
-    
-    @Throws(DomainException::class, CancellationException::class)
-    suspend fun refreshDetail(itemId: String): FooDetail
-    
-    @Throws(DomainException::class, CancellationException::class)
-    suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null)
+    fun observeDetail(itemId: String): Flow<Result<FooDetail, DataError.Local>>
+    suspend fun refreshDetail(itemId: String): Result<Unit, DataError.Network>
+    suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null): Result<Unit, DataError.Network>
 }
 ```
 
@@ -37,9 +33,10 @@ import com.example.core.database.dao.FooDetailEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
 import com.example.core.network.client.RetrofitRemoteDataSource
+import com.example.core.network.util.safeNetworkCall
 import com.example.core.outbox.OutboxDispatcher
-import com.example.core.utils.DomainException
-import com.example.core.utils.toDomainException
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_detail.api.model.FooDetail
 import com.example.feature.foo_detail.api.repository.FooDetailRepository
 import com.example.feature.foo_detail.data.mapper.toDomain
@@ -50,6 +47,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -68,38 +67,36 @@ class OfflineFirstFooDetailRepository @Inject constructor(
 ) : FooDetailRepository {
 
     // L1 in-memory cache mirror keyed by itemId (<100ms cold read)
-    private val l1Cache = MutableStateFlow<Map<String, FooDetail>>(emptyMap())
+    private val l1Cache = MutableStateFlow<Map<String, Result<FooDetail, DataError.Local>>>(emptyMap())
 
-    override fun observeDetail(itemId: String): Flow<FooDetail?> =
+    override fun observeDetail(itemId: String): Flow<Result<FooDetail, DataError.Local>> =
         fooDetailEntityDao.observeDetail(itemId)
-            .map { entity -> entity?.toDomain() }
-            .onEach { detail ->
-                if (detail != null) {
-                    l1Cache.value = l1Cache.value + (itemId to detail)
-                }
+            .map { entity -> 
+                if (entity != null) Result.Success(entity.toDomain())
+                else Result.Error(DataError.Local.NOT_FOUND)
+            }
+            .catch { emit(Result.Error(DataError.Local.CORRUPTED)) }
+            .onEach { result ->
+                l1Cache.value = l1Cache.value + (itemId to result)
             }
             .flowOn(dispatcher)
 
-    @Throws(DomainException::class, CancellationException::class)
-    override suspend fun refreshDetail(itemId: String): FooDetail = withContext(dispatcher) {
-        try {
-            val networkDetail = remote.getDetail(itemId)
-            val entity = networkDetail.toEntity()
-            fooDetailEntityDao.upsert(entity)
-            entity.toDomain()
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (t: Throwable) {
-            throw t.toDomainException()
+    override suspend fun refreshDetail(itemId: String): Result<Unit, DataError.Network> = withContext(dispatcher) {
+        val response = safeNetworkCall { remote.getDetail(itemId) }
+        when (response) {
+            is Result.Success -> {
+                fooDetailEntityDao.upsert(response.data.toEntity())
+                Result.Success(Unit)
+            }
+            is Result.Error -> Result.Error(response.error)
         }
     }
 
-    @Throws(DomainException::class, CancellationException::class)
     override suspend fun performAction(
         itemId: String,
         kind: FooActionKind,
         payload: String?
-    ): Unit = withContext(dispatcher) {
+    ): Result<Unit, DataError.Network> = withContext(dispatcher) {
         try {
             val actionId = UUID.randomUUID().toString()
             val actionEntity = OutboxActionEntity(
@@ -121,10 +118,11 @@ class OfflineFirstFooDetailRepository @Inject constructor(
             }
 
             outboxDispatcher.kick()
+            Result.Success(Unit)
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            throw t.toDomainException()
+            Result.Error(DataError.Network.UNKNOWN)
         }
     }
 }
