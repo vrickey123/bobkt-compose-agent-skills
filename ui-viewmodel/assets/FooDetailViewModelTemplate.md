@@ -11,10 +11,13 @@ import com.example.feature.foo_detail.api.model.FooItemDetail
 import com.example.feature.foo_detail.api.usecase.GetFooItemDetailUseCase
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
+import com.example.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -25,10 +28,16 @@ sealed interface FooDetailUiState {
     data class Error(@StringRes val messageRes: Int) : FooDetailUiState
 }
 
+/**
+ * Pattern 1 Detail ViewModel (Shared Item Model).
+ * Triggers a one-shot initial refresh lazily on first UI subscription via [onStart]
+ * without blocking cached Room emissions, and maps typed [Result] failures via [toStringRes].
+ */
 @HiltViewModel
 class FooDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     getFooItemDetailUseCase: GetFooItemDetailUseCase,
+    private val refreshFooItemsUseCase: RefreshFooItemsUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase
 ) : ViewModel() {
 
@@ -37,11 +46,27 @@ class FooDetailViewModel @Inject constructor(
         "itemId navigation argument missing"
     }
 
-    val uiState: StateFlow<FooDetailUiState> = getFooItemDetailUseCase(itemId)
-        .map { result ->
-            when (result) {
-                is Result.Success -> FooDetailUiState.Success(result.data)
-                is Result.Error -> FooDetailUiState.Error(result.error.toStringRes())
+    private var initialRefresh = true
+    private val _errorStringRes = MutableStateFlow<Int?>(null)
+
+    val uiState: StateFlow<FooDetailUiState> = combine(
+        getFooItemDetailUseCase(itemId),
+        _errorStringRes
+    ) { dbResult, errorStringRes ->
+        when (dbResult) {
+            is Result.Success -> FooDetailUiState.Success(dbResult.data)
+            is Result.Error -> FooDetailUiState.Error(errorStringRes ?: dbResult.error.toStringRes())
+        }
+    }
+        .onStart {
+            if (initialRefresh) {
+                initialRefresh = false
+                viewModelScope.launch {
+                    when (val result = refreshFooItemsUseCase()) {
+                        is Result.Success -> _errorStringRes.value = null
+                        is Result.Error -> _errorStringRes.value = result.error.toStringRes()
+                    }
+                }
             }
         }
         .stateIn(
