@@ -84,6 +84,9 @@ The `RemoteDataSource` is built on OkHttp + Retrofit and serves as the network g
 ## Code Example
 
 ```kotlin
+import kotlinx.serialization.InternalSerializationApi
+
+@OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
     suspend fun getItemDetail(itemId: String): NetworkItem

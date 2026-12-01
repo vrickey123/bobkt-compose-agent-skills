@@ -751,10 +751,12 @@ import com.example.core.network.model.NetworkItem
 import com.example.core.network.model.NetworkItemsPage
 import com.example.core.network.model.NetworkOutboxActionRequest
 import com.example.core.network.model.NetworkOutboxActionResponse
+import kotlinx.serialization.InternalSerializationApi
 
 /**
  * Public interface for cross-feature network calls.
  */
+@OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
     suspend fun getItemDetail(itemId: String): NetworkItem

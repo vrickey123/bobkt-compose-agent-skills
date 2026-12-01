@@ -6,6 +6,7 @@ import com.example.core.network.model.NetworkItem
 import com.example.core.network.model.NetworkItemsPage
 import com.example.core.network.model.NetworkOutboxActionRequest
 import com.example.core.network.model.NetworkOutboxActionResponse
+import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Call
@@ -25,6 +26,7 @@ import javax.inject.Singleton
 /**
  * Public interface for cross-feature network calls.
  */
+@OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
     
@@ -39,6 +41,7 @@ interface RemoteDataSource {
     ): NetworkOutboxActionResponse
 }
 
+@OptIn(InternalSerializationApi::class)
 private interface RetrofitAppApi {
     @GET("v1/items")
     suspend fun getItems(
@@ -67,6 +70,7 @@ private interface RetrofitAppApi {
 /**
  * [Retrofit] backed implementation of the [RemoteDataSource].
  */
+@OptIn(InternalSerializationApi::class)
 @Singleton
 class RetrofitRemoteDataSource @Inject constructor(
     retrofit: Retrofit,
