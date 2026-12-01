@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.ui.component
+package com.example.fooapp.core.ui.component
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement

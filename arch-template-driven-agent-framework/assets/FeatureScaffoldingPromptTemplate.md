@@ -10,7 +10,7 @@ This asset provides a standardized, battle-tested prompt template for AI coding 
 You are an expert Android Mobile Platform Engineer specializing in the Return Zero Android App Template architecture (Clean Architecture, Jetpack Compose, Offline-First UDF, Coroutines/Flow, Room, and Hilt).
 
 ### Task:
-Scaffold a production-ready Android feature named `{{$featureNamePascal}}` (e.g., `Article`, `Podcast`, `Bookmark`) under the package `{{$packageRoot}}` (e.g., `com.example.feature.article`).
+Scaffold a production-ready Android feature named `{{$featureNamePascal}}` (e.g., `Article`, `Podcast`, `Bookmark`) under the package `{{$packageRoot}}` (e.g., `com.example.fooapp.feature.article`).
 
 > [!IMPORTANT]
 > **Single-Feature Scaffolding Scope**:
@@ -195,7 +195,7 @@ plugins {
 ### Inputs / Variables:
 - `featureNamePascal`: "{{$featureNamePascal}}" (e.g. `Article`)
 - `featureNameKebab`: "{{$featureNameKebab}}" (e.g. `article`)
-- `packageRoot`: "{{$packageRoot}}" (e.g. `com.example.feature.article`)
+- `packageRoot`: "{{$packageRoot}}" (e.g. `com.example.fooapp.feature.article`)
 - `fields`: {{$fieldsJson}} (JSON array of custom fields: `[{"name": "author", "type": "String"}, {"name": "readTimeMin", "type": "Int"}]`)
 
 ### Generation Directive:
@@ -217,9 +217,9 @@ When the user prompt explicitly requests a **"detail item model"** (or **"dedica
 | **Stage 2: Feature-API** | `data-model/assets/DetailInsetItemTemplate.md` | `DetailInsetItem.kt` | `{{$packageRoot}}.api.model` | Heterogeneous polymorphic content blocks (Paragraph, Image, Video, Header, Quote) |
 | **Stage 2: Feature-API** | `data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md` (Part 1) | `{{$featureNamePascal}}DetailRepository.kt` | `{{$packageRoot}}.api.repository` | Dedicated detail repository interface |
 | **Stage 2: Feature-API** | `domain-usecase/assets/RefreshFooDetailUseCaseTemplate.md` | `Refresh{{$featureNamePascal}}DetailUseCase.kt` | `{{$packageRoot}}.api.usecase` | Dedicated detail refresh use case |
-| **Stage 3: Feature-Data** | `core-network/assets/NetworkDetailTemplate.md` | `Network{{$featureNamePascal}}Detail.kt` | `com.example.core.network.model` | Wire model with polymorphic insets |
-| **Stage 3: Feature-Data** | `core-database-item-dao/assets/DetailEntityTemplate.md` | `{{$featureNamePascal}}DetailEntity.kt` | `com.example.core.database.entity` | Room table for full detail payload |
-| **Stage 3: Feature-Data** | `core-database-item-dao/assets/FooDetailEntityDaoTemplate.md` | `{{$featureNamePascal}}DetailEntityDao.kt` | `com.example.core.database.dao` | Room DAO for detail queries |
+| **Stage 3: Feature-Data** | `core-network/assets/NetworkDetailTemplate.md` | `Network{{$featureNamePascal}}Detail.kt` | `com.example.fooapp.core.network.model` | Wire model with polymorphic insets |
+| **Stage 3: Feature-Data** | `core-database-item-dao/assets/DetailEntityTemplate.md` | `{{$featureNamePascal}}DetailEntity.kt` | `com.example.fooapp.core.database.entity` | Room table for full detail payload |
+| **Stage 3: Feature-Data** | `core-database-item-dao/assets/FooDetailEntityDaoTemplate.md` | `{{$featureNamePascal}}DetailEntityDao.kt` | `com.example.fooapp.core.database.dao` | Room DAO for detail queries |
 | **Stage 3: Feature-Data** | `data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md` (Part 2) | `OfflineFirst{{$featureNamePascal}}DetailRepository.kt` | `{{$packageRoot}}.data.repository` | L1 StateFlow + L2 Room detail repository implementation |
 | **Stage 3: Feature-Data** | `data-repository/assets/FooDetailMapperTemplate.md` | `{{$featureNamePascal}}DetailMapper.kt` | `{{$packageRoot}}.data.mapper` | Network <-> Entity <-> Domain detail mappers |
 | **Stage 3: Feature-Data** | `arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md` | `{{$featureNamePascal}}DetailHiltModule.kt` | `{{$packageRoot}}.data.di` | Hilt `@Binds` module for detail repository |

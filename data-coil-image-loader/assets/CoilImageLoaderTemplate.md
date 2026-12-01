@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.image
+package com.example.fooapp.core.image
 
 import android.content.Context
 import coil.ImageLoader

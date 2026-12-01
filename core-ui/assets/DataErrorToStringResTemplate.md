@@ -1,11 +1,11 @@
 ```kotlin
-package com.example.core.ui.error
+package com.example.fooapp.core.ui.error
 
 import androidx.annotation.StringRes
-import com.example.core.ui.R
-import com.example.core.utils.AuthError
-import com.example.core.utils.DataError
-import com.example.core.utils.RootError
+import com.example.fooapp.core.ui.R
+import com.example.fooapp.core.utils.AuthError
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.RootError
 
 /**
  * Presentation-layer mapper translating typed [DataError.Network] failures

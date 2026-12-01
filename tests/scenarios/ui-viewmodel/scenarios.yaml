@@ -25,7 +25,7 @@ scenarios:
       - udf
       - coroutines
     mock_response: |
-      package com.example.feature.foo_detail
+      package com.example.fooapp.feature.foo_detail
 
       import androidx.lifecycle.ViewModel
       import androidx.lifecycle.viewModelScope
@@ -35,8 +35,8 @@ scenarios:
       import kotlinx.coroutines.flow.SharingStarted
       import kotlinx.coroutines.flow.map
       import kotlinx.coroutines.flow.stateIn
-      import com.example.feature.foo_detail.domain.GetFooDetailUseCase
-      import com.example.feature.foo_detail.model.FooDetailUiState
+      import com.example.fooapp.feature.foo_detail.domain.GetFooDetailUseCase
+      import com.example.fooapp.feature.foo_detail.model.FooDetailUiState
 
       @HiltViewModel
       class FooDetailViewModel @Inject constructor(

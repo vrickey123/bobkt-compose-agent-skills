@@ -1,14 +1,14 @@
 ```kotlin
-package com.example.feature.foo_list.data.mapper
+package com.example.fooapp.feature.foo_list.data.mapper
 
-import com.example.core.database.entity.ItemEntity
-import com.example.core.network.model.NetworkActions
-import com.example.core.network.model.NetworkCounters
-import com.example.core.network.model.NetworkItem
-import com.example.core.network.model.NetworkItemContent
-import com.example.feature.foo_list.api.model.FooActionKind
-import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.model.FooItemContent
+import com.example.fooapp.core.database.entity.ItemEntity
+import com.example.fooapp.core.network.model.NetworkActions
+import com.example.fooapp.core.network.model.NetworkCounters
+import com.example.fooapp.core.network.model.NetworkItem
+import com.example.fooapp.core.network.model.NetworkItemContent
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import com.google.common.truth.Truth.assertThat
 import kotlinx.datetime.Instant
 import org.junit.Test

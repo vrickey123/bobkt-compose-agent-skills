@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.ui
+package com.example.fooapp.feature.foo_list.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,14 +7,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.core.ui.theme.AppTheme
-import com.example.feature.foo_list.FooListScreen
-import com.example.feature.foo_list.FooListUiState
-import com.example.feature.foo_list.api.model.FooActions
-import com.example.feature.foo_list.api.model.FooCounters
-import com.example.feature.foo_list.api.model.FooItem
-import com.example.feature.foo_list.api.model.FooItemContent
-import com.example.feature.foo_list.ui.FooListItemCard
+import com.example.fooapp.core.ui.theme.AppTheme
+import com.example.fooapp.feature.foo_list.FooListScreen
+import com.example.fooapp.feature.foo_list.FooListUiState
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
+import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.model.FooItemContent
+import com.example.fooapp.feature.foo_list.ui.FooListItemCard
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test

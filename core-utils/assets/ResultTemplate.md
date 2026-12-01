@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.utils
+package com.example.fooapp.core.utils
 
 /**
  * Custom Result wrapper enforcing strongly-typed domain errors.

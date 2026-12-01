@@ -1,11 +1,11 @@
 ```kotlin
-package com.example.app.navigation
+package com.example.fooapp.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import com.example.feature.foo_detail.FooDetailRoute
+import com.example.fooapp.feature.foo_detail.FooDetailRoute
 import kotlinx.serialization.Serializable
 
 @Serializable

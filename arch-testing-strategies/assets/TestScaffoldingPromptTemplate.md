@@ -83,7 +83,7 @@ Scaffold an {{$featureNamePascal}}ListItemCard Compose UI test (`{{$featureNameP
 
 #### Navigation & Full Activity E2E Test
 ```markdown
-Scaffold an {{$featureNamePascal}}ListNavigation end-to-end instrumentation test (`{{$featureNamePascal}}ListNavigationE2ETest`) under package `com.example.app.test.e2e` using `arch-testing-strategies/assets/NavigationE2ETestTemplate.md`. Configure `@HiltAndroidTest` with rule ordering (`order = 0` for `HiltAndroidRule`, `order = 1` for `createAndroidComposeRule<MainActivity>()`), replace the network data source using `@TestInstallIn`, and assert full user navigation from list to detail screen and back.
+Scaffold an {{$featureNamePascal}}ListNavigation end-to-end instrumentation test (`{{$featureNamePascal}}ListNavigationE2ETest`) under package `com.example.fooapp.test.e2e` using `arch-testing-strategies/assets/NavigationE2ETestTemplate.md`. Configure `@HiltAndroidTest` with rule ordering (`order = 0` for `HiltAndroidRule`, `order = 1` for `createAndroidComposeRule<MainActivity>()`), replace the network data source using `@TestInstallIn`, and assert full user navigation from list to detail screen and back.
 ```
 
 ---
@@ -107,4 +107,4 @@ Scaffold an {{$featureNamePascal}}ListNavigation end-to-end instrumentation test
 
 - `{{$featureNamePascal}}`: Concrete PascalCase feature entity (e.g., `Article`, `Podcast`, `Bookmark`).
 - `{{$featureNameKebab}}`: Lowercase hyphen-separated feature slug (e.g., `article`, `podcast`, `bookmark`).
-- `{{$packageRoot}}`: Target package path (e.g., `com.example.feature.article`).
+- `{{$packageRoot}}`: Target package path (e.g., `com.example.fooapp.feature.article`).

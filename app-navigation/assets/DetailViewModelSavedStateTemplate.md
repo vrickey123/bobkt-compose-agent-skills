@@ -1,12 +1,12 @@
 ```kotlin
-package com.example.feature.foo_detail.ui
+package com.example.fooapp.feature.foo_detail.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.example.feature.foo_detail.FooDetailUiState
-import com.example.feature.foo_list.api.repository.FooItemsRepository
+import com.example.fooapp.feature.foo_detail.FooDetailUiState
+import com.example.fooapp.feature.foo_list.api.repository.FooItemsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

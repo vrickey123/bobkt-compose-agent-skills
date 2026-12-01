@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.feature.foo.ui
+package com.example.fooapp.feature.foo.ui
 
 import androidx.lifecycle.ViewModel
-import com.example.feature.foo.domain.GetFooUseCase
+import com.example.fooapp.feature.foo.domain.GetFooUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 

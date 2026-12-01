@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.network.observer
+package com.example.fooapp.core.network.observer
 
 import android.content.Context
 import android.net.ConnectivityManager

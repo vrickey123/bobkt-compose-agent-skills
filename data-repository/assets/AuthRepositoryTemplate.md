@@ -2,7 +2,7 @@
 // =========================================================================
 // 1. Domain Contract & Model (:feature:auth-api)
 // =========================================================================
-package com.example.feature.auth.api.model
+package com.example.fooapp.feature.auth.api.model
 
 data class User(
     val id: String,
@@ -12,11 +12,11 @@ data class User(
 ```
 
 ```kotlin
-package com.example.feature.auth.api.repository
+package com.example.fooapp.feature.auth.api.repository
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.auth.api.model.User
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.auth.api.model.User
 
 /**
  * Transactional repository contract for authentication flows.
@@ -33,9 +33,9 @@ interface AuthRepository {
 // =========================================================================
 // 2. Network API & DTOs (:core:network or :feature:auth-data)
 // =========================================================================
-package com.example.feature.auth.data.remote
+package com.example.fooapp.feature.auth.data.remote
 
-import com.example.feature.auth.api.model.User
+import com.example.fooapp.feature.auth.api.model.User
 import kotlinx.serialization.Serializable
 import retrofit2.Response
 import retrofit2.http.Body
@@ -73,15 +73,15 @@ interface AuthApi {
 // =========================================================================
 // 3. Data Implementation (:feature:auth-data)
 // =========================================================================
-package com.example.feature.auth.data.repository
+package com.example.fooapp.feature.auth.data.repository
 
-import com.example.core.network.util.safeNetworkCall
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.auth.api.model.User
-import com.example.feature.auth.api.repository.AuthRepository
-import com.example.feature.auth.data.remote.AuthApi
-import com.example.feature.auth.data.remote.LoginRequest
+import com.example.fooapp.core.network.util.safeNetworkCall
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.auth.api.model.User
+import com.example.fooapp.feature.auth.api.repository.AuthRepository
+import com.example.fooapp.feature.auth.data.remote.AuthApi
+import com.example.fooapp.feature.auth.data.remote.LoginRequest
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import javax.inject.Inject

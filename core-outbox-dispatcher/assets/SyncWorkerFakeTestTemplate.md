@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.core.outbox.worker
+package com.example.fooapp.core.outbox.worker
 
-import com.example.core.database.dao.OutboxActionDao
-import com.example.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.entity.OutboxActionEntity
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

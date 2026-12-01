@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_detail.api.model
+package com.example.fooapp.feature.foo_detail.api.model
 
 /**
  * Heterogeneous polymorphic content blocks composing a rich detail view.

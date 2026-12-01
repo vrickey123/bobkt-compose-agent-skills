@@ -21,7 +21,7 @@ scenarios:
       - room
       - dao
     mock_response: |
-      package com.example.core.database.outbox
+      package com.example.fooapp.core.database.outbox
 
       import androidx.room.Dao
       import androidx.room.Query

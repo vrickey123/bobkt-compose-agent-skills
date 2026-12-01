@@ -1,14 +1,14 @@
 ```kotlin
-package com.example.feature.foo_list
+package com.example.fooapp.feature.foo_list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.core.ui.error.toStringRes
-import com.example.core.utils.Result
-import com.example.feature.foo_list.api.model.FooActionKind
-import com.example.feature.foo_list.api.usecase.ObserveFooItemsUseCase
-import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
-import com.example.feature.foo_list.ui.FooListUiState
+import com.example.fooapp.core.ui.error.toStringRes
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
+import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
+import com.example.fooapp.feature.foo_list.ui.FooListUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow

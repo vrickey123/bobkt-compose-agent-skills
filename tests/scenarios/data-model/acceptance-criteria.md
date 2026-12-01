@@ -10,7 +10,7 @@
 ### 1.1 Serialization & Compose Immutability Imports
 #### ✅ CORRECT: Immutability Markers
 ```kotlin
-package com.example.feature.foo_detail.api.model
+package com.example.fooapp.feature.foo_detail.api.model
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable

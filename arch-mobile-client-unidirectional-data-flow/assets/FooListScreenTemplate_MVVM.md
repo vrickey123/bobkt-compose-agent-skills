@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.ui
+package com.example.fooapp.feature.foo_list.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

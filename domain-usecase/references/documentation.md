@@ -33,11 +33,11 @@ A `UseCase` is a lightweight, pure Kotlin class that contains the business logic
 
 | Model Name | Role | Package | Key Fields | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `FooItemDetail` | Presentation Model | `com.example.feature.foo_detail.api.model` | `item: FooItem`, `comments: List<Comment>` | Composite detail container returned by `GetFooItemDetailUseCase` (Pattern 1). |
-| `FooDetail` | Dedicated Domain Model | `com.example.feature.foo_detail.api.model` | `id`, `title`, `content`, `counters`, `actions` | Full-content detail entity returned by `RefreshFooDetailUseCase` (Pattern 2). |
-| `DetailInsetItem` | Inset Hierarchy | `com.example.feature.foo_detail.api.model` | `Paragraph`, `Image`, `Video`, `Header`, `Quote` | Polymorphic editorial blocks forming `FooDetail.content`. |
-| `FooActionKind` | Domain Enum | `com.example.feature.foo_list.api.model` | `LIKE`, `UNLIKE`, `COMMENT`, `SHARE`, `BOOKMARK` | Action kind discriminator passed to `PerformFooActionUseCase`. |
-| `FooItem` | Domain Entity | `com.example.feature.foo_list.api.model` | `id`, `title`, `imageUrl`, `counters`, `actions` | Core business model. |
+| `FooItemDetail` | Presentation Model | `com.example.fooapp.feature.foo_detail.api.model` | `item: FooItem`, `comments: List<Comment>` | Composite detail container returned by `GetFooItemDetailUseCase` (Pattern 1). |
+| `FooDetail` | Dedicated Domain Model | `com.example.fooapp.feature.foo_detail.api.model` | `id`, `title`, `content`, `counters`, `actions` | Full-content detail entity returned by `RefreshFooDetailUseCase` (Pattern 2). |
+| `DetailInsetItem` | Inset Hierarchy | `com.example.fooapp.feature.foo_detail.api.model` | `Paragraph`, `Image`, `Video`, `Header`, `Quote` | Polymorphic editorial blocks forming `FooDetail.content`. |
+| `FooActionKind` | Domain Enum | `com.example.fooapp.feature.foo_list.api.model` | `LIKE`, `UNLIKE`, `COMMENT`, `SHARE`, `BOOKMARK` | Action kind discriminator passed to `PerformFooActionUseCase`. |
+| `FooItem` | Domain Entity | `com.example.fooapp.feature.foo_list.api.model` | `id`, `title`, `imageUrl`, `counters`, `actions` | Core business model. |
 
 ---
 

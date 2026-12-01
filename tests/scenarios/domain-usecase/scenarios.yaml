@@ -21,12 +21,12 @@ scenarios:
       - clean-architecture
       - pure-kotlin
     mock_response: |
-      package com.example.feature.foo_detail.domain
+      package com.example.fooapp.feature.foo_detail.domain
 
       import javax.inject.Inject
       import kotlinx.coroutines.flow.Flow
-      import com.example.feature.foo_detail.api.model.FooDetail
-      import com.example.feature.foo_detail.api.repository.FooDetailRepository
+      import com.example.fooapp.feature.foo_detail.api.model.FooDetail
+      import com.example.fooapp.feature.foo_detail.api.repository.FooDetailRepository
 
       class GetFooDetailUseCase @Inject constructor(
           private val repository: FooDetailRepository,

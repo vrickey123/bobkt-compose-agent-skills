@@ -21,7 +21,7 @@ scenarios:
       - result
       - coroutines
     mock_response: |
-      package com.example.core.result
+      package com.example.fooapp.core.result
 
       import kotlinx.coroutines.CancellationException
 

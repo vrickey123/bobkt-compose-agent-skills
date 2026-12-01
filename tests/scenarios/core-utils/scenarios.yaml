@@ -22,7 +22,7 @@ scenarios:
       - coroutines
       - dispatchers
     mock_response: |
-      package com.example.core.utils
+      package com.example.fooapp.core.utils
 
       import kotlinx.coroutines.CoroutineDispatcher
       import kotlinx.coroutines.Dispatchers

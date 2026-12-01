@@ -2,12 +2,12 @@
 // =========================================================================
 // 1. Domain Interface (:feature:foo-detail-api)
 // =========================================================================
-package com.example.feature.foo_detail.api.repository
+package com.example.fooapp.feature.foo_detail.api.repository
 
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_detail.api.model.FooDetail
-import com.example.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_detail.api.model.FooDetail
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -25,23 +25,23 @@ interface FooDetailRepository {
 // =========================================================================
 // 2. Data Implementation (:feature:foo-detail-data)
 // =========================================================================
-package com.example.feature.foo_detail.data.repository
+package com.example.fooapp.feature.foo_detail.data.repository
 
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
-import com.example.core.database.dao.FooDetailEntityDao
-import com.example.core.database.dao.OutboxActionDao
-import com.example.core.database.entity.OutboxActionEntity
-import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.util.safeRemoteCall
-import com.example.core.outbox.OutboxDispatcher
-import com.example.core.utils.DataError
-import com.example.core.utils.Result
-import com.example.feature.foo_detail.api.model.FooDetail
-import com.example.feature.foo_detail.api.repository.FooDetailRepository
-import com.example.feature.foo_detail.data.mapper.toDomain
-import com.example.feature.foo_detail.data.mapper.toEntity
-import com.example.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.core.database.dao.FooDetailEntityDao
+import com.example.fooapp.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
+import com.example.fooapp.core.network.util.safeRemoteCall
+import com.example.fooapp.core.outbox.OutboxDispatcher
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
+import com.example.fooapp.feature.foo_detail.api.model.FooDetail
+import com.example.fooapp.feature.foo_detail.api.repository.FooDetailRepository
+import com.example.fooapp.feature.foo_detail.data.mapper.toDomain
+import com.example.fooapp.feature.foo_detail.data.mapper.toEntity
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

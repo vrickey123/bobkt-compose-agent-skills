@@ -2,7 +2,7 @@
 // ============================================================================
 // 1. Core Navigation Primitives (:core:navigation or :app)
 // ============================================================================
-package com.example.core.navigation
+package com.example.fooapp.core.navigation
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -35,13 +35,13 @@ class Navigator(startDestination: Any) {
 // ============================================================================
 // 2. Feature Module Hilt Contribution (:feature:foo-list)
 // ============================================================================
-package com.example.feature.foo_list.di
+package com.example.fooapp.feature.foo_list.di
 
-import com.example.core.navigation.EntryProviderInstaller
-import com.example.core.navigation.Navigator
-import com.example.feature.foo_detail.api.FooDetailNavKey
-import com.example.feature.foo_list.FooListRoute
-import com.example.feature.foo_list.api.FooListNavKey
+import com.example.fooapp.core.navigation.EntryProviderInstaller
+import com.example.fooapp.core.navigation.Navigator
+import com.example.fooapp.feature.foo_detail.api.FooDetailNavKey
+import com.example.fooapp.feature.foo_list.FooListRoute
+import com.example.fooapp.feature.foo_list.api.FooListNavKey
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -68,7 +68,7 @@ object FooListNavigationModule {
 // ============================================================================
 // 3. Root App Navigation Orchestrator (:app)
 // ============================================================================
-package com.example.app.navigation
+package com.example.fooapp.navigation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -78,9 +78,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.example.core.navigation.EntryProviderInstaller
-import com.example.core.navigation.Navigator
-import com.example.feature.foo_list.api.FooListNavKey
+import com.example.fooapp.core.navigation.EntryProviderInstaller
+import com.example.fooapp.core.navigation.Navigator
+import com.example.fooapp.feature.foo_list.api.FooListNavKey
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

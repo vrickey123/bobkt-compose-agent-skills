@@ -10,7 +10,7 @@
 ### 1.1 Synchronization & Caching Models
 #### ✅ CORRECT: Cache Policy Contracts
 ```kotlin
-package com.example.core.system
+package com.example.fooapp.core.system
 
 import kotlin.time.Duration
 ```

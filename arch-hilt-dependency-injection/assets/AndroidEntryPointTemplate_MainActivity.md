@@ -1,12 +1,12 @@
 ```kotlin
-package com.example.app
+package com.example.fooapp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.app.navigation.AppNav
-import com.example.core.designsystem.theme.AppTheme
+import com.example.fooapp.navigation.AppNav
+import com.example.fooapp.core.designsystem.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**

@@ -1,7 +1,7 @@
 ```kotlin
-package com.example.core.network.client
+package com.example.fooapp.core.network.client
 
-import com.example.core.network.model.NetworkItem
+import com.example.fooapp.core.network.model.NetworkItem
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.Json

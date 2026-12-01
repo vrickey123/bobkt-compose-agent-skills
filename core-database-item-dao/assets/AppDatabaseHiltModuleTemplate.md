@@ -1,14 +1,14 @@
 ```kotlin
-package com.example.core.database.di
+package com.example.fooapp.core.database.di
 
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.example.core.database.AppDatabase
-import com.example.core.database.dao.FooDetailEntityDao
-import com.example.core.database.dao.FooItemEntityDao
-import com.example.core.database.dao.ItemRemoteKeyDao
-import com.example.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.AppDatabase
+import com.example.fooapp.core.database.dao.FooDetailEntityDao
+import com.example.fooapp.core.database.dao.FooItemEntityDao
+import com.example.fooapp.core.database.dao.ItemRemoteKeyDao
+import com.example.fooapp.core.database.dao.OutboxActionDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.app.navigation.deeplink
+package com.example.fooapp.navigation.deeplink
 
 import android.content.Intent
 import android.os.Bundle
@@ -17,10 +17,10 @@ import androidx.navigation3.runtime.deeplink.invoke
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.example.feature.foo_detail.FooDetailRoute
-import com.example.feature.foo_detail.api.FooDetailNavKey
-import com.example.feature.foo_list.FooListRoute
-import com.example.feature.foo_list.api.FooListNavKey
+import com.example.fooapp.feature.foo_detail.FooDetailRoute
+import com.example.fooapp.feature.foo_detail.api.FooDetailNavKey
+import com.example.fooapp.feature.foo_list.FooListRoute
+import com.example.fooapp.feature.foo_list.api.FooListNavKey
 import kotlinx.serialization.serializer
 
 /**

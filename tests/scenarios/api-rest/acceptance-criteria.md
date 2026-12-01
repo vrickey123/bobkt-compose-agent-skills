@@ -10,7 +10,7 @@
 ### 1.1 HTTP Status & Headers
 #### ✅ CORRECT: REST Standard Models
 ```kotlin
-package com.example.core.network.rest
+package com.example.fooapp.core.network.rest
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.HttpHeaders

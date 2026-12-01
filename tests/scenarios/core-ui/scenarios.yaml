@@ -22,7 +22,7 @@ scenarios:
       - material3
       - compose
     mock_response: |
-      package com.example.core.ui.theme
+      package com.example.fooapp.core.ui.theme
 
       import androidx.compose.foundation.isSystemInDarkTheme
       import androidx.compose.material3.MaterialTheme

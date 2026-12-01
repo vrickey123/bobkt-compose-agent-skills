@@ -30,7 +30,7 @@ implementation(project(":core:ui"))
 #### ❌ INCORRECT: Bundling List and Detail into Monolithic Module
 ```kotlin
 // WRONG - Bundling both list and detail screens into a single module
-package com.example.feature.article.ui
+package com.example.fooapp.feature.article.ui
 // Having both ArticleListViewModel and ArticleDetailViewModel in :feature:article
 ```
 

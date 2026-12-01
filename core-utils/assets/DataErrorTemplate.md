@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.utils
+package com.example.fooapp.core.utils
 
 /**
  * Typed domain errors translated from low-level infrastructure failures.

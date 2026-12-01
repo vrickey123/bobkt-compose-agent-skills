@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.outbox
+package com.example.fooapp.core.outbox
 
 import android.content.Context
 import androidx.work.BackoffPolicy

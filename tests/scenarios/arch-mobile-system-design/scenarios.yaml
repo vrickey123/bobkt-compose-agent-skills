@@ -22,7 +22,7 @@ scenarios:
       - cache
       - sync
     mock_response: |
-      package com.example.core.system
+      package com.example.fooapp.core.system
 
       import kotlin.time.Duration
       import kotlin.time.Duration.Companion.hours

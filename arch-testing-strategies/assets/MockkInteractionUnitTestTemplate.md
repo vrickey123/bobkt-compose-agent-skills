@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.feature.foo_list.api.usecase
+package com.example.fooapp.feature.foo_list.api.usecase
 
-import com.example.core.analytics.AnalyticsTracker
-import com.example.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.core.analytics.AnalyticsTracker
+import com.example.fooapp.feature.foo_list.api.model.FooActionKind
 import com.google.common.truth.Truth.assertThat
 import io.mockk.Runs
 import io.mockk.clearMocks

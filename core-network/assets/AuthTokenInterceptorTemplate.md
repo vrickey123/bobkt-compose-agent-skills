@@ -1,7 +1,7 @@
 ```kotlin
-package com.example.core.network.interceptor
+package com.example.fooapp.core.network.interceptor
 
-import com.example.core.network.auth.AuthTokenManager
+import com.example.fooapp.core.network.auth.AuthTokenManager
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject

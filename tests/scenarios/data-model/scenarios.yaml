@@ -23,7 +23,7 @@ scenarios:
       - domain
       - immutability
     mock_response: |
-      package com.example.feature.foo_detail.api.model
+      package com.example.fooapp.feature.foo_detail.api.model
 
       import androidx.compose.runtime.Immutable
 

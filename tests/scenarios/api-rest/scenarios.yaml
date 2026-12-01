@@ -19,7 +19,7 @@ scenarios:
       - http
       - network
     mock_response: |
-      package com.example.core.network.rest
+      package com.example.fooapp.core.network.rest
 
       import io.ktor.http.HttpStatusCode
 

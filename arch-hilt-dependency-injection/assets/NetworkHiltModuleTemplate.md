@@ -1,14 +1,14 @@
 ```kotlin
-package com.example.core.network.di
+package com.example.fooapp.core.network.di
 
 import android.content.Context
-import com.example.core.network.auth.AuthTokenManager
-import com.example.core.network.auth.DefaultAuthTokenManager
-import com.example.core.network.client.RemoteDataSource
-import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.interceptor.AuthTokenInterceptor
-import com.example.core.network.interceptor.RetryInterceptor
-import com.example.core.network.interceptor.TokenAuthenticator
+import com.example.fooapp.core.network.auth.AuthTokenManager
+import com.example.fooapp.core.network.auth.DefaultAuthTokenManager
+import com.example.fooapp.core.network.client.RemoteDataSource
+import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
+import com.example.fooapp.core.network.interceptor.AuthTokenInterceptor
+import com.example.fooapp.core.network.interceptor.RetryInterceptor
+import com.example.fooapp.core.network.interceptor.TokenAuthenticator
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

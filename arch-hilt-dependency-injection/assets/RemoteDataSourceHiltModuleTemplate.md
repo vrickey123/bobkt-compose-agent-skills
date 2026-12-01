@@ -1,8 +1,8 @@
 ```kotlin
-package com.example.core.network.di
+package com.example.fooapp.core.network.di
 
-import com.example.core.network.client.RemoteDataSource
-import com.example.core.network.client.RetrofitRemoteDataSource
+import com.example.fooapp.core.network.client.RemoteDataSource
+import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.network.model
+package com.example.fooapp.core.network.model
 
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable

@@ -13,7 +13,7 @@ Executes bottom-up feature scaffolding across the 6 compilation stages:
   Stage 6: Project Gradle Sync & Verification
 
 Usage:
-    python3 scaffold_feature.py --name Article --package com.example.feature.article --output ./output
+    python3 scaffold_feature.py --name Article --package com.example.fooapp.feature.article --output ./output
 """
 
 import argparse
@@ -38,7 +38,7 @@ def parse_args():
         "--package",
         "-p",
         default=None,
-        help="Root package for the feature (e.g. com.example.feature.article)",
+        help="Root package for the feature (e.g. com.example.fooapp.feature.article)",
     )
     parser.add_argument(
         "--output",
@@ -126,244 +126,244 @@ def substitute_template(
 
     # Package replacements
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.api\.model",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.api\.model",
         f"package {package}.api.model",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.api\.repository",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.api\.repository",
         f"package {package}.api.repository",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.api\.usecase",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.api\.usecase",
         f"package {package}.api.usecase",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.data\.repository",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.data\.repository",
         f"package {package}.data.repository",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.data\.mapper",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.data\.mapper",
         f"package {package}.data.mapper",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.data\.di",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.data\.di",
         f"package {package}.data.di",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.data",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.data",
         f"package {package}.data",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail\.ui",
+        r"package com\.example\.fooapp\.feature\.foo_detail\.ui",
         f"package {package}.ui",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_detail",
+        r"package com\.example\.fooapp\.feature\.foo_detail",
         f"package {package}.ui",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.api\.repository",
+        r"package com\.example\.fooapp\.feature\.foo_list\.api\.repository",
         f"package {package}.api.repository",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.api\.usecase",
+        r"package com\.example\.fooapp\.feature\.foo_list\.api\.usecase",
         f"package {package}.api.usecase",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.api\.model",
+        r"package com\.example\.fooapp\.feature\.foo_list\.api\.model",
         f"package {package}.api.model",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.api",
+        r"package com\.example\.fooapp\.feature\.foo_list\.api",
         f"package {package}.api",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.data\.repository",
+        r"package com\.example\.fooapp\.feature\.foo_list\.data\.repository",
         f"package {package}.data.repository",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.data\.mapper",
+        r"package com\.example\.fooapp\.feature\.foo_list\.data\.mapper",
         f"package {package}.data.mapper",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.data\.di",
+        r"package com\.example\.fooapp\.feature\.foo_list\.data\.di",
         f"package {package}.data.di",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.data",
+        r"package com\.example\.fooapp\.feature\.foo_list\.data",
         f"package {package}.data",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list\.ui",
+        r"package com\.example\.fooapp\.feature\.foo_list\.ui",
         f"package {package}.ui",
         res,
     )
     res = re.sub(
-        r"package com\.example\.feature\.foo_list",
+        r"package com\.example\.fooapp\.feature\.foo_list",
         f"package {package}",
         res,
     )
     res = re.sub(
-        r"package com\.example\.core\.database\.entity",
+        r"package com\.example\.fooapp\.core\.database\.entity",
         f"package {package}.data.local",
         res,
     )
     res = re.sub(
-        r"package com\.example\.core\.database\.dao",
+        r"package com\.example\.fooapp\.core\.database\.dao",
         f"package {package}.data.local",
         res,
     )
     res = re.sub(
-        r"package com\.example\.core\.network\.model",
+        r"package com\.example\.fooapp\.core\.network\.model",
         f"package {package}.data.remote",
         res,
     )
 
     # Import replacements
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.repository\.FooDetailRepository",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.api\.repository\.FooDetailRepository",
         f"import {package}.api.repository.{pascal}DetailRepository",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.data\.repository\.(?:FooDetailRepositoryImpl|OfflineFirstFooDetailRepository)",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.data\.repository\.(?:FooDetailRepositoryImpl|OfflineFirstFooDetailRepository)",
         f"import {package}.data.repository.OfflineFirst{pascal}DetailRepository",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.usecase\.(?:GetFooDetailUseCase|GetFooItemDetailUseCase)",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.api\.usecase\.(?:GetFooDetailUseCase|GetFooItemDetailUseCase)",
         f"import {package}.api.usecase.Get{pascal}DetailUseCase",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.usecase\.",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.api\.usecase\.",
         f"import {package}.api.usecase.",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.model\.FooDetail",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.api\.model\.FooDetail",
         f"import {package}.api.model.{pascal}Detail",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.model\.FooItemDetail",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.api\.model\.FooItemDetail",
         f"import {package}.api.model.{pascal}Detail",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.api\.model\.",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.api\.model\.",
         f"import {package}.api.model.",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.data\.mapper\.",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.data\.mapper\.",
         f"import {package}.data.mapper.",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_detail\.data\.di\.",
+        r"import com\.example\.fooapp\.feature\.foo_detail\.data\.di\.",
         f"import {package}.data.di.",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.dao\.FooDetailEntityDao",
+        r"import com\.example\.fooapp\.core\.database\.dao\.FooDetailEntityDao",
         f"import {package}.data.local.{pascal}DetailEntityDao",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.dao\.DetailEntityDao",
+        r"import com\.example\.fooapp\.core\.database\.dao\.DetailEntityDao",
         f"import {package}.data.local.{pascal}DetailEntityDao",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.dao\.DetailDao",
+        r"import com\.example\.fooapp\.core\.database\.dao\.DetailDao",
         f"import {package}.data.local.{pascal}DetailDao",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.dao\.FooItemEntityDao",
+        r"import com\.example\.fooapp\.core\.database\.dao\.FooItemEntityDao",
         f"import {package}.data.local.{pascal}ItemEntityDao",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.dao\.ItemEntityDao",
+        r"import com\.example\.fooapp\.core\.database\.dao\.ItemEntityDao",
         f"import {package}.data.local.{pascal}ItemEntityDao",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.entity\.FooDetailEntity",
+        r"import com\.example\.fooapp\.core\.database\.entity\.FooDetailEntity",
         f"import {package}.data.local.{pascal}DetailEntity",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.entity\.DetailEntity",
+        r"import com\.example\.fooapp\.core\.database\.entity\.DetailEntity",
         f"import {package}.data.local.{pascal}DetailEntity",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.entity\.FooItemEntity",
+        r"import com\.example\.fooapp\.core\.database\.entity\.FooItemEntity",
         f"import {package}.data.local.{pascal}ItemEntity",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.database\.entity\.ItemEntity",
+        r"import com\.example\.fooapp\.core\.database\.entity\.ItemEntity",
         f"import {package}.data.local.{pascal}ItemEntity",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.network\.model\.NetworkDetailInset",
+        r"import com\.example\.fooapp\.core\.network\.model\.NetworkDetailInset",
         f"import {package}.data.remote.Network{pascal}DetailInset",
         res,
     )
     res = re.sub(
-        r"import com\.example\.core\.network\.model\.NetworkDetail",
+        r"import com\.example\.fooapp\.core\.network\.model\.NetworkDetail",
         f"import {package}.data.remote.Network{pascal}Detail",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.api\.repository\.FooItemsRepository",
+        r"import com\.example\.fooapp\.feature\.foo_list\.api\.repository\.FooItemsRepository",
         f"import {package}.api.repository.{pascal_plural}Repository",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.api\.usecase\.GetFooItemsUseCase",
+        r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.GetFooItemsUseCase",
         f"import {package}.api.usecase.Get{pascal_plural}UseCase",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.api\.usecase\.PerformFooActionUseCase",
+        r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.PerformFooActionUseCase",
         f"import {package}.api.usecase.Perform{pascal}ActionUseCase",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.api\.model\.",
+        r"import com\.example\.fooapp\.feature\.foo_list\.api\.model\.",
         f"import {package}.api.model.",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.data\.mapper\.",
+        r"import com\.example\.fooapp\.feature\.foo_list\.data\.mapper\.",
         f"import {package}.data.mapper.",
         res,
     )
     res = re.sub(
-        r"import com\.example\.feature\.foo_list\.data\.repository\.(?:FooItemsRepositoryImpl|OfflineFirstFooItemsRepository)",
+        r"import com\.example\.fooapp\.feature\.foo_list\.data\.repository\.(?:FooItemsRepositoryImpl|OfflineFirstFooItemsRepository)",
         f"import {package}.data.repository.OfflineFirst{pascal_plural}Repository",
         res,
     )
@@ -474,7 +474,7 @@ def detect_app_package(app_dir: Path) -> str:
         match = re.search(r'package\s*=\s*["\']([^"\']+)["\']', content)
         if match:
             return match.group(1).strip()
-    return "com.example.app"
+    return "com.example.fooapp"
 
 
 def detect_agp_version(output_dir: Path, cli_agp: str | None = None) -> tuple[str, bool]:
@@ -574,10 +574,10 @@ dependencies {
         if root_err_tmpl.exists()
         else "sealed interface RootError\n"
     )
-    if "package com.example.core.utils" not in root_err_code:
-        root_err_code = f"package com.example.core.utils\n\n{root_err_code.strip()}\n"
-    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/RootError.kt", root_err_code)
-    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/RootError.kt")
+    if "package com.example.fooapp.core.utils" not in root_err_code:
+        root_err_code = f"package com.example.fooapp.core.utils\n\n{root_err_code.strip()}\n"
+    write_file(utils_dir / "src/main/kotlin/com/example/fooapp/core/utils/RootError.kt", root_err_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/fooapp/core/utils/RootError.kt")
 
     err_tmpl = repo_root / "core-utils/assets/DataErrorTemplate.md"
     err_code = (
@@ -605,10 +605,10 @@ dependencies {
 }
 """
     )
-    if "package com.example.core.utils" not in err_code:
-        err_code = f"package com.example.core.utils\n\n{err_code.strip()}\n"
-    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/DataError.kt", err_code)
-    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/DataError.kt")
+    if "package com.example.fooapp.core.utils" not in err_code:
+        err_code = f"package com.example.fooapp.core.utils\n\n{err_code.strip()}\n"
+    write_file(utils_dir / "src/main/kotlin/com/example/fooapp/core/utils/DataError.kt", err_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/fooapp/core/utils/DataError.kt")
 
     res_tmpl = repo_root / "core-utils/assets/ResultTemplate.md"
     res_code = (
@@ -620,10 +620,10 @@ dependencies {
 }
 """
     )
-    if "package com.example.core.utils" not in res_code:
-        res_code = f"package com.example.core.utils\n\n{res_code.strip()}\n"
-    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/Result.kt", res_code)
-    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/Result.kt")
+    if "package com.example.fooapp.core.utils" not in res_code:
+        res_code = f"package com.example.fooapp.core.utils\n\n{res_code.strip()}\n"
+    write_file(utils_dir / "src/main/kotlin/com/example/fooapp/core/utils/Result.kt", res_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/fooapp/core/utils/Result.kt")
 
     # 3. :core:designsystem
     ds_dir = core_base / "designsystem"
@@ -631,7 +631,7 @@ dependencies {
     ds_gradle = f"""{ds_plugins}
 
 android {{
-    namespace = "com.example.core.designsystem"
+    namespace = "com.example.fooapp.core.designsystem"
     compileSdk = 35
 
     defaultConfig {{
@@ -653,7 +653,7 @@ dependencies {{
     write_file(ds_dir / "build.gradle.kts", ds_gradle)
     print("  [OK] Generated core/designsystem/build.gradle.kts")
 
-    theme_code = """package com.example.core.designsystem.theme
+    theme_code = """package com.example.fooapp.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -676,8 +676,8 @@ fun AppTheme(
     )
 }
 """
-    write_file(ds_dir / "src/main/kotlin/com/example/core/designsystem/theme/Theme.kt", theme_code)
-    print("  [OK] Generated core/designsystem/src/main/kotlin/com/example/core/designsystem/theme/Theme.kt")
+    write_file(ds_dir / "src/main/kotlin/com/example/fooapp/core/designsystem/theme/Theme.kt", theme_code)
+    print("  [OK] Generated core/designsystem/src/main/kotlin/com/example/fooapp/core/designsystem/theme/Theme.kt")
 
     # 4. :core:ui
     ui_dir = core_base / "ui"
@@ -685,7 +685,7 @@ fun AppTheme(
     ui_gradle = f"""{ui_plugins}
 
 android {{
-    namespace = "com.example.core.ui"
+    namespace = "com.example.fooapp.core.ui"
     compileSdk = 35
 
     defaultConfig {{
@@ -717,11 +717,11 @@ dependencies {{
     for tmpl, filename in core_ui_templates:
         if tmpl.exists():
             code = extract_code_block(tmpl.read_text(encoding="utf-8"))
-            if "package com.example.core.ui.component" not in code:
-                code = f"package com.example.core.ui.component\n\n{code.strip()}\n"
-            dest = ui_dir / f"src/main/kotlin/com/example/core/ui/component/{filename}"
+            if "package com.example.fooapp.core.ui.component" not in code:
+                code = f"package com.example.fooapp.core.ui.component\n\n{code.strip()}\n"
+            dest = ui_dir / f"src/main/kotlin/com/example/fooapp/core/ui/component/{filename}"
             write_file(dest, code)
-            print(f"  [OK] Generated core/ui/src/main/kotlin/com/example/core/ui/component/{filename}")
+            print(f"  [OK] Generated core/ui/src/main/kotlin/com/example/fooapp/core/ui/component/{filename}")
 
     # 5. :core:network
     net_dir = core_base / "network"
@@ -734,7 +734,7 @@ dependencies {{
     net_gradle = f"""{net_plugins}
 
 android {{
-    namespace = "com.example.core.network"
+    namespace = "com.example.fooapp.core.network"
     compileSdk = 35
 
     defaultConfig {{
@@ -756,13 +756,13 @@ dependencies {{
     write_file(net_dir / "build.gradle.kts", net_gradle)
     print("  [OK] Generated core/network/build.gradle.kts")
 
-    remote_code = """package com.example.core.network.client
+    remote_code = """package com.example.fooapp.core.network.client
 
-import com.example.core.network.model.NetworkDetail
-import com.example.core.network.model.NetworkItem
-import com.example.core.network.model.NetworkItemsPage
-import com.example.core.network.model.NetworkOutboxActionRequest
-import com.example.core.network.model.NetworkOutboxActionResponse
+import com.example.fooapp.core.network.model.NetworkDetail
+import com.example.fooapp.core.network.model.NetworkItem
+import com.example.fooapp.core.network.model.NetworkItemsPage
+import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
+import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
 import kotlinx.serialization.InternalSerializationApi
 
 /**
@@ -780,10 +780,10 @@ interface RemoteDataSource {
     ): NetworkOutboxActionResponse
 }
 """
-    write_file(net_dir / "src/main/kotlin/com/example/core/network/client/RemoteDataSource.kt", remote_code)
-    print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/client/RemoteDataSource.kt")
+    write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/client/RemoteDataSource.kt", remote_code)
+    print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/client/RemoteDataSource.kt")
 
-    net_models_code = """package com.example.core.network.model
+    net_models_code = """package com.example.fooapp.core.network.model
 
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
@@ -825,66 +825,66 @@ data class NetworkOutboxActionResponse(
     val success: Boolean = true
 )
 """
-    write_file(net_dir / "src/main/kotlin/com/example/core/network/model/NetworkModels.kt", net_models_code)
-    print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/model/NetworkModels.kt")
+    write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/model/NetworkModels.kt", net_models_code)
+    print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/model/NetworkModels.kt")
 
     observer_tmpl = repo_root / "core-network/assets/NetworkObserverTemplate.md"
     if observer_tmpl.exists():
         obs_code = extract_code_block(observer_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.observer" not in obs_code:
-            obs_code = f"package com.example.core.network.observer\n\n{obs_code.strip()}\n"
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/observer/NetworkObserver.kt", obs_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/observer/NetworkObserver.kt")
+        if "package com.example.fooapp.core.network.observer" not in obs_code:
+            obs_code = f"package com.example.fooapp.core.network.observer\n\n{obs_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/observer/NetworkObserver.kt", obs_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/observer/NetworkObserver.kt")
 
     safe_net_tmpl = repo_root / "core-network/assets/SafeNetworkCallTemplate.md"
     if safe_net_tmpl.exists():
         snc_code = extract_code_block(safe_net_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.util" not in snc_code:
-            snc_code = f"package com.example.core.network.util\n\n{snc_code.strip()}\n"
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/util/SafeNetworkCall.kt", snc_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/util/SafeNetworkCall.kt")
+        if "package com.example.fooapp.core.network.util" not in snc_code:
+            snc_code = f"package com.example.fooapp.core.network.util\n\n{snc_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/util/SafeNetworkCall.kt", snc_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/util/SafeNetworkCall.kt")
 
     auth_manager_tmpl = repo_root / "core-network/assets/AuthTokenManagerTemplate.md"
     if auth_manager_tmpl.exists():
         auth_mgr_code = extract_code_block(auth_manager_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.auth" not in auth_mgr_code:
-            auth_mgr_code = f"package com.example.core.network.auth\n\n{auth_mgr_code.strip()}\n"
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/auth/AuthTokenManager.kt", auth_mgr_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/auth/AuthTokenManager.kt")
+        if "package com.example.fooapp.core.network.auth" not in auth_mgr_code:
+            auth_mgr_code = f"package com.example.fooapp.core.network.auth\n\n{auth_mgr_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/auth/AuthTokenManager.kt", auth_mgr_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/auth/AuthTokenManager.kt")
 
     auth_interceptor_tmpl = repo_root / "core-network/assets/AuthTokenInterceptorTemplate.md"
     if auth_interceptor_tmpl.exists():
         auth_code = extract_code_block(auth_interceptor_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.interceptor" not in auth_code:
-            auth_code = f"package com.example.core.network.interceptor\n\n{auth_code.strip()}\n"
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/AuthTokenInterceptor.kt", auth_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/AuthTokenInterceptor.kt")
+        if "package com.example.fooapp.core.network.interceptor" not in auth_code:
+            auth_code = f"package com.example.fooapp.core.network.interceptor\n\n{auth_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/interceptor/AuthTokenInterceptor.kt", auth_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/interceptor/AuthTokenInterceptor.kt")
 
     auth_authenticator_tmpl = repo_root / "core-network/assets/TokenAuthenticatorTemplate.md"
     if auth_authenticator_tmpl.exists():
         auth_auth_code = extract_code_block(auth_authenticator_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.interceptor" not in auth_auth_code:
-            auth_auth_code = f"package com.example.core.network.interceptor\n\n{auth_auth_code.strip()}\n"
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/TokenAuthenticator.kt", auth_auth_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/TokenAuthenticator.kt")
+        if "package com.example.fooapp.core.network.interceptor" not in auth_auth_code:
+            auth_auth_code = f"package com.example.fooapp.core.network.interceptor\n\n{auth_auth_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/interceptor/TokenAuthenticator.kt", auth_auth_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/interceptor/TokenAuthenticator.kt")
 
     retry_interceptor_tmpl = repo_root / "core-network/assets/RetryInterceptorTemplate.md"
     if retry_interceptor_tmpl.exists():
         retry_code = extract_code_block(retry_interceptor_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.interceptor" not in retry_code:
-            retry_code = f"package com.example.core.network.interceptor\n\n{retry_code.strip()}\n"
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/interceptor/RetryInterceptor.kt", retry_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/interceptor/RetryInterceptor.kt")
+        if "package com.example.fooapp.core.network.interceptor" not in retry_code:
+            retry_code = f"package com.example.fooapp.core.network.interceptor\n\n{retry_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/interceptor/RetryInterceptor.kt", retry_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/interceptor/RetryInterceptor.kt")
 
     net_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md"
     if net_hilt_tmpl.exists():
         nhm_code = extract_code_block(net_hilt_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.di" not in nhm_code:
-            nhm_code = f"""package com.example.core.network.di
+        if "package com.example.fooapp.core.network.di" not in nhm_code:
+            nhm_code = f"""package com.example.fooapp.core.network.di
 
 import android.content.Context
-import com.example.core.network.interceptor.AuthTokenInterceptor
-import com.example.core.network.interceptor.RetryInterceptor
+import com.example.fooapp.core.network.interceptor.AuthTokenInterceptor
+import com.example.fooapp.core.network.interceptor.RetryInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -898,8 +898,8 @@ import javax.inject.Singleton
 
 {nhm_code.strip()}
 """
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/di/NetworkHiltModule.kt", nhm_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/di/NetworkHiltModule.kt")
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/di/NetworkHiltModule.kt", nhm_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/di/NetworkHiltModule.kt")
 
     # 6. :core:database
     db_dir = core_base / "database"
@@ -911,7 +911,7 @@ import javax.inject.Singleton
     db_gradle = f"""{db_plugins}
 
 android {{
-    namespace = "com.example.core.database"
+    namespace = "com.example.fooapp.core.database"
     compileSdk = 35
 
     defaultConfig {{
@@ -933,7 +933,7 @@ dependencies {{
     write_file(db_dir / "build.gradle.kts", db_gradle)
     print("  [OK] Generated core/database/build.gradle.kts")
 
-    outbox_entity_code = """package com.example.core.database.entity
+    outbox_entity_code = """package com.example.fooapp.core.database.entity
 
 import androidx.room.Entity
 import androidx.room.Index
@@ -952,31 +952,31 @@ data class OutboxActionEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 """
-    write_file(db_dir / "src/main/kotlin/com/example/core/database/entity/OutboxActionEntity.kt", outbox_entity_code)
-    print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/entity/OutboxActionEntity.kt")
+    write_file(db_dir / "src/main/kotlin/com/example/fooapp/core/database/entity/OutboxActionEntity.kt", outbox_entity_code)
+    print("  [OK] Generated core/database/src/main/kotlin/com/example/fooapp/core/database/entity/OutboxActionEntity.kt")
 
     dao_tmpl = repo_root / "core-database-outbox-dao/assets/OutboxActionDaoTemplate.md"
     if dao_tmpl.exists():
         dao_code = extract_code_block(dao_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.database.dao" not in dao_code:
-            dao_code = f"""package com.example.core.database.dao
+        if "package com.example.fooapp.core.database.dao" not in dao_code:
+            dao_code = f"""package com.example.fooapp.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.database.entity.OutboxActionEntity
 
 {dao_code.strip()}
 """
-        write_file(db_dir / "src/main/kotlin/com/example/core/database/dao/OutboxActionDao.kt", dao_code)
-        print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/dao/OutboxActionDao.kt")
+        write_file(db_dir / "src/main/kotlin/com/example/fooapp/core/database/dao/OutboxActionDao.kt", dao_code)
+        print("  [OK] Generated core/database/src/main/kotlin/com/example/fooapp/core/database/dao/OutboxActionDao.kt")
 
-    app_db_code = """package com.example.core.database
+    app_db_code = """package com.example.fooapp.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.example.core.database.dao.OutboxActionDao
-import com.example.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.entity.OutboxActionEntity
 
 @Database(
     entities = [OutboxActionEntity::class],
@@ -987,16 +987,16 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun outboxActionDao(): OutboxActionDao
 }
 """
-    write_file(db_dir / "src/main/kotlin/com/example/core/database/AppDatabase.kt", app_db_code)
-    print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/AppDatabase.kt")
+    write_file(db_dir / "src/main/kotlin/com/example/fooapp/core/database/AppDatabase.kt", app_db_code)
+    print("  [OK] Generated core/database/src/main/kotlin/com/example/fooapp/core/database/AppDatabase.kt")
 
-    db_hilt_code = f"""package com.example.core.database.di
+    db_hilt_code = f"""package com.example.fooapp.core.database.di
 
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.example.core.database.AppDatabase
-import com.example.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.database.AppDatabase
+import com.example.fooapp.core.database.dao.OutboxActionDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -1028,8 +1028,8 @@ object DatabaseHiltModule {{
     fun provideOutboxActionDao(database: AppDatabase): OutboxActionDao = database.outboxActionDao()
 }}
 """
-    write_file(db_dir / "src/main/kotlin/com/example/core/database/di/DatabaseHiltModule.kt", db_hilt_code)
-    print("  [OK] Generated core/database/src/main/kotlin/com/example/core/database/di/DatabaseHiltModule.kt")
+    write_file(db_dir / "src/main/kotlin/com/example/fooapp/core/database/di/DatabaseHiltModule.kt", db_hilt_code)
+    print("  [OK] Generated core/database/src/main/kotlin/com/example/fooapp/core/database/di/DatabaseHiltModule.kt")
 
     # 7. :core:outbox-dispatcher
     outbox_dir = core_base / "outbox-dispatcher"
@@ -1041,7 +1041,7 @@ object DatabaseHiltModule {{
     outbox_gradle = f"""{outbox_plugins}
 
 android {{
-    namespace = "com.example.core.outbox"
+    namespace = "com.example.fooapp.core.outbox"
     compileSdk = 35
 
     defaultConfig {{
@@ -1065,19 +1065,19 @@ dependencies {{
     dispatcher_tmpl = repo_root / "core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md"
     if dispatcher_tmpl.exists():
         disp_code = extract_code_block(dispatcher_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.outbox" not in disp_code:
-            disp_code = f"package com.example.core.outbox\n\n{disp_code.strip()}\n"
-        write_file(outbox_dir / "src/main/kotlin/com/example/core/outbox/OutboxDispatcher.kt", disp_code)
-        print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/OutboxDispatcher.kt")
+        if "package com.example.fooapp.core.outbox" not in disp_code:
+            disp_code = f"package com.example.fooapp.core.outbox\n\n{disp_code.strip()}\n"
+        write_file(outbox_dir / "src/main/kotlin/com/example/fooapp/core/outbox/OutboxDispatcher.kt", disp_code)
+        print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/fooapp/core/outbox/OutboxDispatcher.kt")
 
-    worker_code = """package com.example.core.outbox
+    worker_code = """package com.example.fooapp.core.outbox
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.core.database.dao.OutboxActionDao
-import com.example.core.network.client.RemoteDataSource
+import com.example.fooapp.core.database.dao.OutboxActionDao
+import com.example.fooapp.core.network.client.RemoteDataSource
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.IOException
@@ -1105,8 +1105,8 @@ class SyncWorker @AssistedInject constructor(
     }
 }
 """
-    write_file(outbox_dir / "src/main/kotlin/com/example/core/outbox/SyncWorker.kt", worker_code)
-    print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/core/outbox/SyncWorker.kt")
+    write_file(outbox_dir / "src/main/kotlin/com/example/fooapp/core/outbox/SyncWorker.kt", worker_code)
+    print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/fooapp/core/outbox/SyncWorker.kt")
 
 
 def get_version_catalog_content(
@@ -1583,7 +1583,7 @@ def main():
     pascal = args.name or "Core"
     kebab = to_kebab(pascal) if args.name else "core"
     snake = to_snake(pascal) if args.name else "core"
-    package = args.package or "com.example.core"
+    package = args.package or "com.example.fooapp.core"
     pkg_path = package.replace(".", "/")
     output_dir = Path(args.output).resolve()
     pascal_plural = f"{pascal}s" if not pascal.endswith("s") else pascal
@@ -2084,7 +2084,7 @@ dependencies {{
         print(f"  [OK] Pre-existing :app module detected at app/. Target package: '{app_pkg}'")
     else:
         app_nav_dir = output_dir / "app-integration"
-        app_pkg_prefix = "package com.example.app.navigation"
+        app_pkg_prefix = "package com.example.fooapp.navigation"
 
     nav_graph = f"""{app_pkg_prefix}
 

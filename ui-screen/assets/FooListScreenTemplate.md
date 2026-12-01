@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list
+package com.example.fooapp.feature.foo_list
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.example.core.ui.component.EmptyState
-import com.example.core.ui.component.EngagementRow
-import com.example.core.ui.component.ErrorState
-import com.example.core.ui.component.OfflineBanner
-import com.example.feature.foo_list.api.model.FooItem
+import com.example.fooapp.core.ui.component.EmptyState
+import com.example.fooapp.core.ui.component.EngagementRow
+import com.example.fooapp.core.ui.component.ErrorState
+import com.example.fooapp.core.ui.component.OfflineBanner
+import com.example.fooapp.feature.foo_list.api.model.FooItem
 
 /**
  * Stateful Route Composable (Google Now in Android pattern).

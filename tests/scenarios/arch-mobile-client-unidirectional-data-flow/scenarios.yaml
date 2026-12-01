@@ -20,7 +20,7 @@ scenarios:
       - mvi
       - architecture
     mock_response: |
-      package com.example.feature.udf
+      package com.example.fooapp.feature.udf
 
       sealed interface FooUiState {
           data object Loading : FooUiState

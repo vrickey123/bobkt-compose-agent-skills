@@ -1,11 +1,11 @@
-package com.example.core.database.dao
+package com.example.fooapp.core.database.dao
 
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.core.database.AppDatabase
-import com.example.core.database.entity.ItemEntity
+import com.example.fooapp.core.database.AppDatabase
+import com.example.fooapp.core.database.entity.ItemEntity
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

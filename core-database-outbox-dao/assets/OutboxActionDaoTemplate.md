@@ -1,10 +1,10 @@
 ```kotlin
-package com.example.core.database.dao
+package com.example.fooapp.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.core.database.entity.OutboxActionEntity
+import com.example.fooapp.core.database.entity.OutboxActionEntity
 
 @Dao
 interface OutboxActionDao {

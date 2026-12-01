@@ -458,12 +458,12 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
         # Rule 7: Clean Architecture Boundary Defense (API cannot import Data)
         # Check per code-block: If a Kotlin block declares `package ...api...`, it must NOT import from `...data...`
         for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
-            if any(p in code for p in ("package com.example.feature.", "package com.example.core.")):
+            if any(p in code for p in ("package com.example.fooapp.feature.", "package com.example.fooapp.core.")):
                 package_match = re.search(r"^\s*package\s+([a-zA-Z0-9_.]+)", code, re.MULTILINE)
                 if package_match:
                     pkg = package_match.group(1)
                     if ".api" in pkg:
-                        data_import_match = re.search(r"^\s*import\s+com\.example\.feature\.[^.]+\.data\.", code, re.MULTILINE)
+                        data_import_match = re.search(r"^\s*import\s+com\.example\.(?:fooapp\.)?feature\.[^.]+\.data\.", code, re.MULTILINE)
                         if data_import_match:
                             result.add_fail(
                                 f"Clean Architecture Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
@@ -940,6 +940,35 @@ def verify_module_namespace_naming_conventions(root_dir: Path, result: Verificat
                 result.add_pass()
 
 
+def verify_template_package_naming_conventions(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that all skill asset Template files declaring Kotlin package names
+    use 'com.example.fooapp' as the starting root package (mirroring ':app' -> root,
+    ':core:<module>' -> '<root>.core.<module>', ':feature:<name>' -> '<root>.feature.<name>').
+    """
+    if verbose:
+        print("  [TEMPLATE-PACKAGES] Checking *Template*.md package declarations...")
+
+    for skill_dir in find_skill_directories(root_dir):
+        assets_dir = skill_dir / "assets"
+        if not assets_dir.is_dir():
+            continue
+        for md_file in sorted(assets_dir.glob("*.md")):
+            if "template" not in md_file.name.lower() and not md_file.name.endswith("Entity.md") and not md_file.name.endswith("Dao.md") and "UseCase" not in md_file.name:
+                continue
+            content = md_file.read_text(encoding="utf-8", errors="replace")
+            rel_path = str(md_file.relative_to(root_dir))
+            for pkg_match in re.finditer(r"^\s*package\s+([a-zA-Z0-9_.]+)", content, re.MULTILINE):
+                pkg = pkg_match.group(1).strip()
+                if pkg == "com.example.fooapp" or pkg.startswith("com.example.fooapp."):
+                    result.add_pass()
+                else:
+                    result.add_fail(
+                        f"Template Package Naming Violation in {rel_path}: "
+                        f"Package '{pkg}' does not start with 'com.example.fooapp'."
+                    )
+
+
 def verify_core_ui_component_previews(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
     Verify that all Composable functions in core/ui/ have dedicated @Preview annotations.
@@ -1189,6 +1218,7 @@ def main():
     if run_all or args.rules or args.gradle:
         verify_repository_error_modeling(workspace_root, result, args.verbose)
         verify_domain_usecase_isolation(workspace_root, result, args.verbose)
+        verify_template_package_naming_conventions(workspace_root, result, args.verbose)
 
     if run_all or args.gradle:
         if args.verbose:

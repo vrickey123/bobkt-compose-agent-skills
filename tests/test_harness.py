@@ -247,7 +247,7 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
                 sys.executable,
                 str(script_path),
                 "--name", "Article",
-                "--package", "com.example.feature.article",
+                "--package", "com.example.fooapp.feature.article",
                 "--output", tmpdir,
                 "--skip-core",
             ]
@@ -255,8 +255,8 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             self.assertEqual(res.returncode, 0, f"scaffold_feature.py failed: {res.stderr}")
 
             out_path = Path(tmpdir)
-            list_ui = out_path / "feature" / "article-list" / "src" / "main" / "kotlin" / "com" / "example" / "feature" / "article" / "ui"
-            detail_ui = out_path / "feature" / "article-detail" / "src" / "main" / "kotlin" / "com" / "example" / "feature" / "article" / "ui"
+            list_ui = out_path / "feature" / "article-list" / "src" / "main" / "kotlin" / "com" / "example" / "fooapp" / "feature" / "article" / "ui"
+            detail_ui = out_path / "feature" / "article-detail" / "src" / "main" / "kotlin" / "com" / "example" / "fooapp" / "feature" / "article" / "ui"
 
             # List feature checks: List files present, detail files ABSENT
             self.assertTrue((list_ui / "ArticleListUiState.kt").exists())
@@ -272,7 +272,7 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             self.assertFalse((detail_ui / "ArticleListScreen.kt").exists())
 
             # Data repository check: OfflineFirst repository generated
-            data_repo = out_path / "feature" / "article-data" / "src" / "main" / "kotlin" / "com" / "example" / "feature" / "article" / "data" / "repository" / "OfflineFirstArticlesRepository.kt"
+            data_repo = out_path / "feature" / "article-data" / "src" / "main" / "kotlin" / "com" / "example" / "fooapp" / "feature" / "article" / "data" / "repository" / "OfflineFirstArticlesRepository.kt"
             self.assertTrue(data_repo.exists())
 
             # Module registration check: individual modules included, no monolithic module
@@ -334,7 +334,7 @@ class TestAppDatabaseVerification(unittest.TestCase):
                 sys.executable,
                 str(script_path),
                 "--name", "Article",
-                "--package", "com.example.feature.article",
+                "--package", "com.example.fooapp.feature.article",
                 "--output", tmpdir,
                 "--core-only",
             ]
@@ -342,7 +342,7 @@ class TestAppDatabaseVerification(unittest.TestCase):
             self.assertEqual(res.returncode, 0, f"scaffold_feature.py failed: {res.stderr}")
 
             out_path = Path(tmpdir)
-            db_module = out_path / "core" / "database" / "src" / "main" / "kotlin" / "com" / "example" / "core" / "database" / "di" / "DatabaseHiltModule.kt"
+            db_module = out_path / "core" / "database" / "src" / "main" / "kotlin" / "com" / "example" / "fooapp" / "core" / "database" / "di" / "DatabaseHiltModule.kt"
             self.assertTrue(db_module.exists())
             db_code = db_module.read_text(encoding="utf-8")
             self.assertNotIn('"fooApp-appdatabase.db"', db_code)

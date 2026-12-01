@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.core.database.entity
+package com.example.fooapp.core.database.entity
 
 import androidx.room.Entity
 import androidx.room.Index

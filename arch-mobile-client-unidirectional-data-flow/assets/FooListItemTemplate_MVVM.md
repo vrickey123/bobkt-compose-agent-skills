@@ -1,5 +1,5 @@
 ```kotlin
-package com.example.feature.foo_list.ui
+package com.example.fooapp.feature.foo_list.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import coil.compose.AsyncImage
-import com.example.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.api.model.FooItem
 
 @Composable
 fun FooListItem(
