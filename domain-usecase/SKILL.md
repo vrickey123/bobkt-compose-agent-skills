@@ -40,6 +40,7 @@ metadata:
 - [PerformFooActionUseCaseTemplate.md](assets/PerformFooActionUseCaseTemplate.md): Optimistic action validation and dispatch.
 - [GetFooItemDetailUseCaseTemplate.md](assets/GetFooItemDetailUseCaseTemplate.md): Pattern 1 composite detail stream combiner.
 - [RefreshFooItemsUseCaseTemplate.md](assets/RefreshFooItemsUseCaseTemplate.md): Pattern 1 list data refresh interactor.
+- [ObserveFooDetailUseCaseTemplate.md](assets/ObserveFooDetailUseCaseTemplate.md): Pattern 2 dedicated full-content detail stream observer.
 - [RefreshFooDetailUseCaseTemplate.md](assets/RefreshFooDetailUseCaseTemplate.md): Pattern 2 dedicated full-content detail refresh interactor.
 
 ## References

@@ -9,7 +9,6 @@ import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.Comment
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -36,7 +35,7 @@ import com.example.core.database.dao.FooItemEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
 import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.util.safeNetworkCall
+import com.example.core.network.util.safeRemoteCall
 import com.example.core.outbox.OutboxDispatcher
 import com.example.core.utils.DataError
 import com.example.core.utils.Result
@@ -85,7 +84,7 @@ class OfflineFirstFooItemsRepository @Inject constructor(
     override fun observeItems(): Flow<Result<List<FooItem>, DataError.Local>> = l1.filterNotNull()
 
     override suspend fun refresh(): Result<Unit, DataError.Network> = withContext(dispatcher) {
-        val response = safeNetworkCall { remote.getItems(cursor = null) }
+        val response = safeRemoteCall { remote.getItems(cursor = null) }
         when (response) {
             is Result.Success -> {
                 // Batch write to L2 Room database; L1 automatically hydrates via observer

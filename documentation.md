@@ -62,7 +62,7 @@ Skill (SKILL.md)
 | [`data-coil-image-loader`](data-coil-image-loader/SKILL.md) | Local Storage | Singleton Coil ImageLoader, memory/disk cache bounds, and trim memory listener. |
 | [`core-network`](core-network/SKILL.md) | Network | OkHttp interceptors with jittered exponential backoff and Retrofit client. |
 | [`core-outbox-dispatcher`](core-outbox-dispatcher/SKILL.md) | Network | WorkManager background queue draining and FCM silent push sync triggers. |
-| [`core-utils`](core-utils/SKILL.md) | Infrastructure | Sealed `DomainError` primitives and zero-allocation inline Flow extensions. |
+| [`core-utils`](core-utils/SKILL.md) | Infrastructure | Typed `RootError`, `DataError`, and custom `Result<D, E>` primitives. |
 
 ---
 

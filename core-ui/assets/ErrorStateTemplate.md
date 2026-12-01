@@ -1,6 +1,7 @@
 ```kotlin
 package com.example.core.ui.component
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +14,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+
+/**
+ * Reusable full-screen error state with a retry action accepting a [@StringRes] resource ID.
+ * Conforms to UI Hierarchy Tier 7 (Component).
+ */
+@Composable
+fun ErrorState(
+    @StringRes messageRes: Int,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ErrorState(
+        message = stringResource(id = messageRes),
+        onRetry = onRetry,
+        modifier = modifier
+    )
+}
 
 /**
  * Reusable full-screen error state with a retry action.

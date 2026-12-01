@@ -33,7 +33,7 @@ Unidirectional Data Flow (UDF) structures state management across three client l
 | :--- | :--- | :--- | :--- |
 | `Loading` | `data object` | None | Displays centered `CircularProgressIndicator`. |
 | `Success` | `data class` | `items: List<FooItem>` | Renders `LazyColumn` with stable item keys and interaction handlers. |
-| `Error` | `data class` | `error: DomainError` | Renders `ErrorState` container with user-actionable retry button. |
+| `Error` | `data class` | `@StringRes val messageRes: Int` | Renders `ErrorState` container with localized error resource and retry button. |
 
 ---
 

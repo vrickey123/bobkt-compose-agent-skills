@@ -90,6 +90,7 @@ Positional pagination (offset + limit) causes duplicate or skipped rows during d
 ## Implementation Patterns & Templates
 - [OfflineFirstFooItemsRepositoryTemplate.md](../assets/OfflineFirstFooItemsRepositoryTemplate.md)
 - [OfflineFirstFooDetailRepositoryTemplate.md](../assets/OfflineFirstFooDetailRepositoryTemplate.md)
+- [AuthRepositoryTemplate.md](../assets/AuthRepositoryTemplate.md)
 - [FooItemMapperTemplate.md](../assets/FooItemMapperTemplate.md)
 - [FooDetailMapperTemplate.md](../assets/FooDetailMapperTemplate.md)
 - [FooItemRemoteMediatorTemplate.md](../assets/FooItemRemoteMediatorTemplate.md)

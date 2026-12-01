@@ -105,7 +105,7 @@ interface RemoteDataSource {
 ### 1. Three-Tiered Error Ownership
 Errors are expected states, partitioned cleanly across layers:
 - **OkHttp / Network Layer**: Handles transient failures (5xx server errors, `SocketTimeoutException`) using interceptors with exponential backoff.
-- **Repository Layer**: Catches non-transient 4xx HTTP exceptions via `safeNetworkCall`, mapping them into typed `DataError.Network` sealed values inside `Result`.
+- **Repository Layer**: Catches non-transient 4xx HTTP failures via `safeNetworkCall` (or `safeRemoteCall`), mapping them into typed `DataError.Network` sealed values inside `Result`.
 - **UI Layer**: Renders domain errors non-blockingly via banners or retry containers.
 
 ### 2. Leaking Wire Models is Prohibited
@@ -133,7 +133,7 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 - [RemoteDataSourceTemplate.md](../assets/RemoteDataSourceTemplate.md)
 - [NetworkDetailTemplate.md](../assets/NetworkDetailTemplate.md)
 - [RetryInterceptorTemplate.md](../assets/RetryInterceptorTemplate.md)
-- [NetworkResultTemplate.md](../assets/NetworkResultTemplate.md)
+- [SafeNetworkCallTemplate.md](../assets/SafeNetworkCallTemplate.md)
 - [NetworkObserverTemplate.md](../assets/NetworkObserverTemplate.md)
 - [NetworkHiltModuleTemplate.md](../../arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
 

@@ -125,7 +125,7 @@ fun FooDetailScreen(
             }
             is FooDetailUiState.Error -> {
                 ErrorState(
-                    message = uiState.message,
+                    messageRes = uiState.messageRes,
                     onRetry = onRetry
                 )
             }

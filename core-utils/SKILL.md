@@ -29,9 +29,11 @@ metadata:
 2. **Never Catch CancellationException**: Always re-throw `CancellationException` to avoid breaking coroutine job cancellation.
 3. **No kotlin.Result**: Never use `kotlin.Result` in domain or repository boundaries due to its lack of type safety (hardcoded to `Throwable`).
 4. **Pure JVM Kotlin**: Zero platform `android.*` imports in `:core:utils`.
+5. **Option 1 Over EmptyResult**: Use `Result<Unit, DataError.Network>` directly instead of an `EmptyResult` typealias.
 
 ## Code Templates & Assets
-- [DataErrorTemplate.md](assets/DataErrorTemplate.md): Typed `DataError` and `RootError` hierarchy definitions.
+- [RootErrorTemplate.md](assets/RootErrorTemplate.md): Root `sealed interface RootError` marker interface.
+- [DataErrorTemplate.md](assets/DataErrorTemplate.md): Typed `DataError` (`Network`, `Local`) and `AuthError` hierarchies.
 - [ResultTemplate.md](assets/ResultTemplate.md): Custom `Result<D, E>` sealed interface wrapper.
 
 ## References

@@ -2,12 +2,15 @@ package com.example.feature.foo_list.ui
 
 import com.example.core.network.observer.NetworkObserver
 import com.example.core.testing.rule.MainDispatcherRule
-import com.example.feature.foo_list.FooListUiState
-import com.example.feature.foo_list.FooListViewModel
+import com.example.core.ui.R
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
 import com.example.feature.foo_list.api.repository.fake.FakeFooItemsRepository
+import com.example.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
+import com.example.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +41,8 @@ class FooListViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var fakeRepository: FakeFooItemsRepository
+    private lateinit var observeUseCase: ObserveFooItemsUseCase
+    private lateinit var refreshUseCase: RefreshFooItemsUseCase
     private lateinit var performUseCase: PerformFooActionUseCase
     private lateinit var fakeNetworkObserver: FakeNetworkObserver
     private lateinit var viewModel: FooListViewModel
@@ -45,11 +50,14 @@ class FooListViewModelTest {
     @Before
     fun setUp() {
         fakeRepository = FakeFooItemsRepository()
+        observeUseCase = ObserveFooItemsUseCase(fooItemsRepository = fakeRepository)
+        refreshUseCase = RefreshFooItemsUseCase(fooItemsRepository = fakeRepository)
         performUseCase = PerformFooActionUseCase(repository = fakeRepository)
         fakeNetworkObserver = FakeNetworkObserver(initiallyOnline = true)
 
         viewModel = FooListViewModel(
-            fooItemsRepository = fakeRepository,
+            observeFooItemsUseCase = observeUseCase,
+            refreshFooItemsUseCase = refreshUseCase,
             performFooActionUseCase = performUseCase,
             networkObserver = fakeNetworkObserver
         )
@@ -63,7 +71,7 @@ class FooListViewModelTest {
         }
 
         // Initial state defined in stateIn initialValue
-        assertThat(states.last()).isEqualTo(FooListUiState.Loading(isRefreshing = false))
+        assertThat(states.first()).isEqualTo(FooListUiState.Loading(isRefreshing = false))
 
         // Emit items into the fake repository
         val sampleItems = listOf(
@@ -71,61 +79,54 @@ class FooListViewModelTest {
             FooItem(id = "item-2", authorId = "author-2")
         )
         fakeRepository.emitItems(sampleItems)
+        advanceUntilIdle()
 
         // UI state transitions to Success with the emitted items
-        val successState = states.last() as FooListUiState.Success
-        assertThat(successState.items).hasSize(2)
-        assertThat(successState.items.map { it.id }).containsExactly("item-1", "item-2")
+        assertThat(states.last()).isEqualTo(FooListUiState.Success(items = sampleItems))
     }
 
     @Test
-    fun uiState_whenRepositoryThrowsError_emitsErrorState() = runTest {
+    fun uiState_whenRepositoryEmitsLocalError_emitsErrorState() = runTest {
         val states = mutableListOf<FooListUiState>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect { states.add(it) }
         }
 
-        // Simulate repository error
-        fakeRepository.emitError(RuntimeException("Failed to load feed"))
+        // Simulate typed local DB failure
+        fakeRepository.emitError(DataError.Local.CORRUPTED)
         advanceUntilIdle()
 
-        val errorState = states.last() as FooListUiState.Error
-        assertThat(errorState.message).contains("Failed to load feed")
+        assertThat(states.last()).isEqualTo(
+            FooListUiState.Error(messageRes = R.string.error_local_corrupted)
+        )
     }
 
     @Test
-    fun onRefresh_triggersRepositoryRefresh_andTogglesRefreshingState() = runTest {
+    fun onRefresh_whenNetworkFails_keepsCachedItemsAndSurfacesSyncError() = runTest {
         val states = mutableListOf<FooListUiState>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect { states.add(it) }
         }
 
-        // Initial Loading state
-        assertThat(states.last()).isEqualTo(FooListUiState.Loading(isRefreshing = false))
+        val cachedItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
+        fakeRepository.emitItems(cachedItems)
+        fakeRepository.refreshResult = Result.Error(DataError.Network.NO_INTERNET)
 
-        // Emit baseline data
-        fakeRepository.emitItems(listOf(FooItem(id = "item-1", authorId = "author-1")))
-        assertThat(states.last()).isInstanceOf(FooListUiState.Success::class.java)
-
-        // Trigger swipe-to-refresh
         viewModel.onRefresh()
-
-        // State emits Loading with isRefreshing = true
-        val refreshingState = states.last() as FooListUiState.Loading
-        assertThat(refreshingState.isRefreshing).isTrue()
-
-        // Advance coroutines on virtual clock to finish repository.refresh()
         advanceUntilIdle()
 
-        // State returns to Success after refresh completes
-        val finishedState = states.last() as FooListUiState.Success
-        assertThat(finishedState.items).hasSize(1)
+        assertThat(states.last()).isEqualTo(
+            FooListUiState.Success(
+                items = cachedItems,
+                syncErrorRes = R.string.error_no_internet
+            )
+        )
         assertThat(fakeRepository.refreshCallCount).isEqualTo(1)
     }
 
     @Test
-    fun onPerformAction_delegatesDirectlyToUseCase() = runTest {
-        viewModel.onPerformAction(itemId = "item-1", kind = FooActionKind.LIKE)
+    fun onLikeClicked_delegatesDirectlyToUseCase() = runTest {
+        viewModel.onLikeClicked(itemId = "item-1")
         advanceUntilIdle()
 
         assertThat(fakeRepository.performedActions).containsExactly(
@@ -158,11 +159,10 @@ class FooListViewModelTest {
     private class FakeNetworkObserver(initiallyOnline: Boolean) : NetworkObserver {
         private val onlineFlow = MutableStateFlow(initiallyOnline)
 
-        override fun observe(): Flow<Boolean> = onlineFlow
+        override val isOnline: Flow<Boolean> = onlineFlow
 
         fun setOnline(online: Boolean) {
             onlineFlow.value = online
         }
     }
 }
-```

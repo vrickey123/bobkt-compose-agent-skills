@@ -1,6 +1,8 @@
 ```kotlin
 package com.example.feature.foo_list.api.usecase
 
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.repository.fake.FakeFooItemsRepository
 import com.google.common.truth.Truth.assertThat
@@ -54,19 +56,30 @@ class PerformFooActionUseCaseTest {
     @Test
     fun likeAction_delegatesDirectlyToRepository() = runTest {
         // When: Like action triggered with no payload
-        useCase(itemId = "item-101", kind = FooActionKind.LIKE)
+        val result = useCase(itemId = "item-101", kind = FooActionKind.LIKE)
 
-        // Then: Action recorded in fake repository outbox
+        // Then: Action recorded in fake repository outbox and returns Result.Success(Unit)
+        assertThat(result).isEqualTo(Result.Success(Unit))
         assertThat(fakeRepository.performedActions).containsExactly(
             Triple("item-101", FooActionKind.LIKE, null)
         )
     }
 
     @Test
+    fun likeAction_whenRepositoryFails_returnsTypedNetworkError() = runTest {
+        fakeRepository.actionResult = Result.Error(DataError.Network.NO_INTERNET)
+
+        val result = useCase(itemId = "item-101", kind = FooActionKind.LIKE)
+
+        assertThat(result).isEqualTo(Result.Error(DataError.Network.NO_INTERNET))
+    }
+
+    @Test
     fun comment_withValidPayload_delegatesToRepository() = runTest {
         val validComment = "Great architectural writeup!"
-        useCase(itemId = "item-101", kind = FooActionKind.COMMENT, payload = validComment)
+        val result = useCase(itemId = "item-101", kind = FooActionKind.COMMENT, payload = validComment)
 
+        assertThat(result).isEqualTo(Result.Success(Unit))
         assertThat(fakeRepository.performedActions).containsExactly(
             Triple("item-101", FooActionKind.COMMENT, validComment)
         )

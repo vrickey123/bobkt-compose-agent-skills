@@ -121,7 +121,7 @@ fun FooListScreen(
                 }
                 is FooListUiState.Error -> {
                     ErrorState(
-                        message = uiState.message,
+                        messageRes = uiState.messageRes,
                         onRetry = onRefresh
                     )
                 }

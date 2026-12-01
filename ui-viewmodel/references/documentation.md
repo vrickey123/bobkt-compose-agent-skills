@@ -37,7 +37,8 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListUiState.Loading.isRefreshing` | `Boolean` | Required | `false` | True when pull-to-refresh swipe indicator is active. |
 | `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Cached domain items emitted from Room via `ObserveFooItemsUseCase()`. |
-| `FooListUiState.Error.message` | `String` | Required | — | Error description to surface in retry container. |
+| `FooListUiState.Success.syncErrorRes` | `@StringRes Int?` | Nullable | `null` | Non-blocking sync error resource mapped from `DataError.Network.toStringRes()`. |
+| `FooListUiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized error resource mapped from `DataError.Local.toStringRes()`. |
 
 ### `FooDetailUiState` (`UI State`)
 *LCE hierarchy modeling detail item state (Pattern 1).*
@@ -46,7 +47,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- | :--- | :--- | :--- |
 | `FooDetailUiState.Loading` | `data object` | N/A | — | State while fetching cached item or comments. |
 | `FooDetailUiState.Success.fooItemDetail` | `FooItemDetail` | Required | — | Composite presentation model (`FooItem` + `List<Comment>`). |
-| `FooDetailUiState.Error.message` | `String` | Required | — | Error description to surface in retry container. |
+| `FooDetailUiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized error resource mapped from `DataError.toStringRes()`. |
 
 ### `FooDetailPattern2UiState` (`UI State - Pattern 2`)
 *LCE hierarchy modeling full-content detail views with polymorphic insets.*
@@ -55,7 +56,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- | :--- | :--- | :--- |
 | `FooDetailPattern2UiState.Loading` | `data object` | N/A | — | Initial state while fetching authoritative detail payload from Room/network. |
 | `FooDetailPattern2UiState.Success.detail` | `FooDetail` | Required | — | Authoritative full-content entity containing rich insets. |
-| `FooDetailPattern2UiState.Error.message` | `String` | Required | — | Error description surfaced in retry container. |
+| `FooDetailPattern2UiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized error resource mapped from `DataError.toStringRes()`. |
 
 ---
 
@@ -75,9 +76,13 @@ class FooListViewModel @Inject constructor(
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItemsUseCase(),
         isRefreshing
-    ) { items, refreshing ->
-        if (refreshing) FooListUiState.Loading(isRefreshing = true)
-        else FooListUiState.Success(items = items ?: emptyList())
+    ) { dbResult, refreshing ->
+        when {
+            refreshing && dbResult !is Result.Success -> FooListUiState.Loading(isRefreshing = true)
+            dbResult is Result.Success -> FooListUiState.Success(items = dbResult.data)
+            dbResult is Result.Error -> FooListUiState.Error(dbResult.error.toStringRes())
+            else -> FooListUiState.Loading(isRefreshing = refreshing)
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -123,7 +128,7 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 | **Holding Context or View references** | Causes critical memory leaks during configuration changes / rotation. | Pass application context via Hilt `@ApplicationContext` or inject dedicated wrappers. |
 | **Exposing MutableStateFlow** | Allows UI composables to mutate state directly, violating Unidirectional Data Flow (UDF). | Expose only read-only `StateFlow<UiState>` via `.asStateFlow()` or `.stateIn()`. |
 | **Using `SharingStarted.Eagerly`** | Keeps upstream database and network streams continuously active even when the screen is in the background. | Use `SharingStarted.WhileSubscribed(5_000)`. |
-| **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it or let it propagate. |
+| **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it, or use `try / finally` without a broad `catch (e: Exception)` when calling UseCases that return typed `Result`. |
 
 ---
 
@@ -131,6 +136,8 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)
 - [FooDetailViewModelTemplate_Pattern2.md](../assets/FooDetailViewModelTemplate_Pattern2.md)
+- [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md)
+- [DataErrorToStringResTemplate.md](../../core-ui/assets/DataErrorToStringResTemplate.md)
 - [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
 
 ---

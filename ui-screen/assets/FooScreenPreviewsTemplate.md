@@ -3,6 +3,7 @@ package com.example.feature.foo_list
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.core.ui.R
 import com.example.feature.foo_list.api.model.FooActions
 import com.example.feature.foo_list.api.model.FooCounters
 import com.example.feature.foo_list.api.model.FooItem
@@ -37,7 +38,7 @@ fun FooListScreenOfflinePreview() {
 @Composable
 fun FooListScreenErrorPreview() {
     FooListScreen(
-        uiState = FooListUiState.Error(message = "Unable to connect to server"),
+        uiState = FooListUiState.Error(messageRes = R.string.error_no_internet),
         isOffline = false,
         onFooItemClick = {},
         onLikeClick = {},

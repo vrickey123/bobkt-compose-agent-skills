@@ -1,6 +1,8 @@
 ```kotlin
 package com.example.feature.foo_list.api.repository.fake
 
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.Comment
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
@@ -14,18 +16,22 @@ import kotlinx.coroutines.flow.filterNotNull
  * Layer 1 & 2: Working In-Memory Test Double (Meszaros Taxonomy).
  *
  * Why Fake over MockK/Mockito?
- * - Return Zero Rule: Repositories and Data Sources emit reactive Streams ([Flow] / [StateFlow]).
+ * - Return Zero Rule: Repositories and Data Sources emit reactive Streams ([Flow] / [StateFlow])
+ *   wrapping typed [Result] values.
  * - Mock stubs cannot faithfully replicate hot StateFlow replay caches, emission timing, or backpressure.
  * - Working in-memory fakes backed by [MutableStateFlow] allow test authors to simulate realistic
- *   cache invalidations, mutations, and race conditions without brittle re-stubbing.
+ *   cache invalidations, typed [DataError] emissions, and mutations without brittle re-stubbing.
  */
 class FakeFooItemsRepository : FooItemsRepository {
 
-    private val itemsFlow = MutableStateFlow<List<FooItem>>(emptyList())
-    private val itemFlows = mutableMapOf<String, MutableStateFlow<FooItem?>>()
-    private val commentsFlows = mutableMapOf<String, MutableStateFlow<List<Comment>>>()
+    private val itemsFlow = MutableStateFlow<Result<List<FooItem>, DataError.Local>>(
+        Result.Success(emptyList())
+    )
+    private val itemFlows = mutableMapOf<String, MutableStateFlow<Result<FooItem, DataError.Local>?>>()
+    private val commentsFlows = mutableMapOf<String, MutableStateFlow<Result<List<Comment>, DataError.Local>>>()
 
-    var refreshError: Throwable? = null
+    var refreshResult: Result<Unit, DataError.Network> = Result.Success(Unit)
+    var actionResult: Result<Unit, DataError.Network> = Result.Success(Unit)
     var refreshCallCount: Int = 0
         private set
 
@@ -35,49 +41,55 @@ class FakeFooItemsRepository : FooItemsRepository {
     // FooItemsRepository Interface Implementation
     // -------------------------------------------------------------------------
 
-    override fun observeItems(): Flow<List<FooItem>> = itemsFlow.asStateFlow()
+    override fun observeItems(): Flow<Result<List<FooItem>, DataError.Local>> =
+        itemsFlow.asStateFlow()
 
-    override fun observeItem(itemId: String): Flow<FooItem> {
+    override fun observeItem(itemId: String): Flow<Result<FooItem, DataError.Local>> {
         return itemFlows.getOrPut(itemId) { MutableStateFlow(null) }
             .asStateFlow()
             .filterNotNull()
     }
 
-    override fun observeComments(itemId: String): Flow<List<Comment>> {
-        return commentsFlows.getOrPut(itemId) { MutableStateFlow(emptyList()) }
-            .asStateFlow()
+    override fun observeComments(itemId: String): Flow<Result<List<Comment>, DataError.Local>> {
+        return commentsFlows.getOrPut(itemId) {
+            MutableStateFlow(Result.Success(emptyList()))
+        }.asStateFlow()
     }
 
-    override suspend fun refresh() {
+    override suspend fun refresh(): Result<Unit, DataError.Network> {
         refreshCallCount++
-        refreshError?.let { throw it }
+        return refreshResult
     }
 
     override suspend fun performAction(
         itemId: String,
         kind: FooActionKind,
         payload: String?
-    ) {
+    ): Result<Unit, DataError.Network> {
         performedActions.add(Triple(itemId, kind, payload))
+        if (actionResult is Result.Error) return actionResult
 
         // Optimistically update in-memory items if LIKE action
         if (kind == FooActionKind.LIKE) {
-            val currentList = itemsFlow.value
-            val updatedList = currentList.map { item ->
-                if (item.id == itemId) {
-                    val wasLiked = item.actions.liked
-                    item.copy(
-                        actions = item.actions.copy(liked = !wasLiked),
-                        counters = item.counters.copy(
-                            likes = if (wasLiked) item.counters.likes - 1 else item.counters.likes + 1
+            val currentResult = itemsFlow.value
+            if (currentResult is Result.Success) {
+                val updatedList = currentResult.data.map { item ->
+                    if (item.id == itemId) {
+                        val wasLiked = item.actions.liked
+                        item.copy(
+                            actions = item.actions.copy(liked = !wasLiked),
+                            counters = item.counters.copy(
+                                likes = if (wasLiked) item.counters.likes - 1 else item.counters.likes + 1
+                            )
                         )
-                    )
-                } else {
-                    item
+                    } else {
+                        item
+                    }
                 }
+                itemsFlow.value = Result.Success(updatedList)
             }
-            itemsFlow.value = updatedList
         }
+        return Result.Success(Unit)
     }
 
     // -------------------------------------------------------------------------
@@ -85,23 +97,35 @@ class FakeFooItemsRepository : FooItemsRepository {
     // -------------------------------------------------------------------------
 
     fun emitItems(items: List<FooItem>) {
-        itemsFlow.value = items
+        itemsFlow.value = Result.Success(items)
+    }
+
+    fun emitError(error: DataError.Local) {
+        itemsFlow.value = Result.Error(error)
     }
 
     fun emitItem(item: FooItem) {
-        itemFlows.getOrPut(item.id) { MutableStateFlow(item) }.value = item
+        itemFlows.getOrPut(item.id) { MutableStateFlow(Result.Success(item)) }.value =
+            Result.Success(item)
+    }
+
+    fun emitItemError(itemId: String, error: DataError.Local) {
+        itemFlows.getOrPut(itemId) { MutableStateFlow(Result.Error(error)) }.value =
+            Result.Error(error)
     }
 
     fun emitComments(itemId: String, comments: List<Comment>) {
-        commentsFlows.getOrPut(itemId) { MutableStateFlow(comments) }.value = comments
+        commentsFlows.getOrPut(itemId) { MutableStateFlow(Result.Success(comments)) }.value =
+            Result.Success(comments)
     }
 
     fun clear() {
-        itemsFlow.value = emptyList()
+        itemsFlow.value = Result.Success(emptyList())
         itemFlows.clear()
         commentsFlows.clear()
         performedActions.clear()
-        refreshError = null
+        refreshResult = Result.Success(Unit)
+        actionResult = Result.Success(Unit)
         refreshCallCount = 0
     }
 }

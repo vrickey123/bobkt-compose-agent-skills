@@ -2,11 +2,6 @@
 package com.example.core.utils
 
 /**
- * Root marker interface for all domain errors.
- */
-sealed interface RootError
-
-/**
  * Typed domain errors translated from low-level infrastructure failures.
  * This ensures ViewModels and UseCases match against concrete domain events
  * rather than parsing generic Exceptions or HTTP codes.

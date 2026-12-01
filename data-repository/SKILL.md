@@ -31,12 +31,13 @@ metadata:
 3. **Atomic Outbox Mutations**: Apply local database update and enqueue `OutboxActionEntity` in one atomic transaction.
 4. **Opaque Cursor Pagination**: Drive pagination strictly via `RemoteMediator` and Room `PagingSource`.
 5. **Pattern 1 Default**: Default to `OfflineFirstFooItemsRepositoryTemplate.md`; use `OfflineFirstFooDetailRepositoryTemplate.md` only when requested.
-6. **Typed Result Error Modeling**: Never throw `DomainException` or swallow errors (`println(e)`, `printStackTrace()`). `observe*` MUST return `Flow<Result<T, DataError.Local>>` with `.catch { emit(Result.Error(DataError.Local.CORRUPTED)) }`. `refresh*` / `performAction` MUST return `Result<Unit, DataError.Network>` via `safeNetworkCall`.
+6. **Typed Result Error Modeling**: Never throw `DomainException` or swallow errors (`println(e)`, `printStackTrace()`). `observe*` MUST return `Flow<Result<T, DataError.Local>>` with `.catch { emit(Result.Error(DataError.Local.CORRUPTED)) }`. One-shot calls MUST use Option 1 (`Result<Unit, DataError.Network>` directly, no `EmptyResult`) via `safeNetworkCall` / `safeRemoteCall`.
 7. **Mapping Isolation**: All mapping between Network DTOs, Room Entities, and Domain Models happens exclusively inside the Repository, never in UseCases.
 
 ## Code Templates & Assets
 - [OfflineFirstFooItemsRepositoryTemplate.md](assets/OfflineFirstFooItemsRepositoryTemplate.md): Single source of truth repository interface and implementation.
 - [OfflineFirstFooDetailRepositoryTemplate.md](assets/OfflineFirstFooDetailRepositoryTemplate.md): Pattern 2 dedicated detail repository implementation.
+- [AuthRepositoryTemplate.md](assets/AuthRepositoryTemplate.md): Transactional `AuthRepository` / `AuthRepositoryImpl` using `safeNetworkCall` and Option 1 `Result<Unit, DataError.Network>`.
 - [FooItemMapperTemplate.md](assets/FooItemMapperTemplate.md): Three-Model Layout mappers for items.
 - [FooDetailMapperTemplate.md](assets/FooDetailMapperTemplate.md): Three-Model Layout mappers for full-content details.
 - [FooItemRemoteMediatorTemplate.md](assets/FooItemRemoteMediatorTemplate.md): Paging 3 Room RemoteMediator with cursor tracking.

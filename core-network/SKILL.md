@@ -22,7 +22,7 @@ metadata:
 | `RemoteDataSource` | Authoritative Retrofit service interface defining HTTP endpoints. |
 | `NetworkObserver` | Real-time `ConnectivityManager` listener emitting hot `Flow<Boolean>`. |
 | `RetryInterceptor` | HTTP interceptor executing exponential backoff with full jitter on 5xx errors. |
-| `safeNetworkCall` | Safe caller translating HTTP status codes into typed `DataError.Network` within a custom `Result`. |
+| `safeNetworkCall` | Safe caller translating Retrofit `Response<T>` / exceptions into typed `DataError.Network` within `Result`. |
 
 ## Core Rules & Guardrails
 1. **Exponential Backoff with Jitter**: Use exponential backoff with random jitter on transient 5xx/network errors.
@@ -43,7 +43,7 @@ metadata:
 - [AuthTokenInterceptorTemplate.md](assets/AuthTokenInterceptorTemplate.md): OkHttp Bearer token authentication injector.
 - [AuthTokenManagerTemplate.md](assets/AuthTokenManagerTemplate.md): Token manager contract and default in-memory provider.
 - [TokenAuthenticatorTemplate.md](assets/TokenAuthenticatorTemplate.md): OkHttp 401 Unauthorized token refresh authenticator.
-- [NetworkResultTemplate.md](assets/NetworkResultTemplate.md): Safe network execution wrapper mapping HttpExceptions to DataErrors.
+- [SafeNetworkCallTemplate.md](assets/SafeNetworkCallTemplate.md): Safe network execution wrappers (`safeNetworkCall` for `Response<T>`, `safeRemoteCall` for DTO calls) mapping HTTP/IO failures to `DataError.Network`.
 - [NetworkObserverTemplate.md](assets/NetworkObserverTemplate.md): Reactive connectivity stream.
 
 ## References
