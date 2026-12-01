@@ -21,7 +21,8 @@ Create new features, modules, or individual components by substituting `Foo` abs
 See **[PROMPT.md](PROMPT.md)** for detailed scaffolding instructions, agent prompts, and architectural options at three granularity levels:
 
 1. **[Scaffold Project](PROMPT.md#1-scaffold-project)**: Scaffold a complete multi-module feature triad (List & Detail patterns).
-   > *"Scaffold a new 'Article' feature with bobkt templates."*
+   > *"Scaffold a new 'Article' list feature with bobkt templates."*
+   > *"Scaffold a new 'Article' detail feature with bobkt templates."*
 2. **[Scaffold Module](PROMPT.md#2-scaffold-module)**: Build out a specific architectural layer (e.g., `core-database-item-dao`, `ui-screen`).
    > *"Scaffold a new Room Database entity and DAO for 'Article' using the `core-database-item-dao` skill."*
 3. **[Scaffold Component](PROMPT.md#3-scaffold-component)**: Scaffold single, specific classes using individual asset templates.

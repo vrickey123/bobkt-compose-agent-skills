@@ -12,11 +12,11 @@ Prompt your coding agent to activate [`arch-template-driven-agent-framework`](ar
 Uses [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
 
   _Pattern 1: List Prompt_
-  > *"Scaffold a new 'Article' feature with bobkt templates."*
+  > *"Scaffold a new 'Article' list feature with bobkt templates."*
   *Scaffolds standard list feature where `:feature:foo-list` consumes `FooItem` metadata from `:feature:foo-list-api`.*
   
   _Pattern 1: Detail Prompt_
-  > *"Scaffold a new 'Article Detail' feature with bobkt templates."*
+  > *"Scaffold a new 'Article' detail feature with bobkt templates."*
   *Scaffolds standard detail feature where `:feature:foo-detail` consumes `FooItem` metadata from `:feature:foo-list-api` via a shared FooItemsRepository.*
 
 * **Pattern 2: Separate Detail Model (Explicit Opt-In)**:
@@ -126,7 +126,7 @@ When scaffolding a feature containing list and detail views, `bobkt` provides tw
 | Dimension | Pattern 1: Shared Item Model (Default) | Pattern 2: Dedicated Detail Model (Opt-In) |
 |:---|:---|:---|
 | **Specification** | Return Zero App Architecture | vrickey123 Modular Detail Specification |
-| **Activation** | Default (*"Scaffold a new 'Article' feature..."* or *"Scaffold a new 'Article Detail' feature..."*) | Explicit (*"Scaffold a new 'Article' detail feature using a detail item model..."*) |
+| **Activation** | Default (*"Scaffold a new 'Article' list feature..."* or *"Scaffold a new 'Article' detail feature..."*) | Explicit (*"Scaffold a new 'Article' detail feature using a detail item model..."*) |
 | **Domain Model** | [`FooItem`](data-model/references/documentation.md) wrapped in [`FooItemDetail`](data-model/references/documentation.md) | Authoritative [`FooDetail`](data-model/references/documentation.md) with [`DetailInsetItem`](data-model/references/documentation.md) |
 | **Repository** | Reuses [`FooItemsRepository`](data-repository/references/documentation.md) (`observeItem`) | Dedicated [`FooDetailRepository`](data-repository/references/documentation.md) (`observeDetail`) |
 | **UseCase** | [`GetFooItemDetailUseCase`](domain-usecase/references/documentation.md) (`combine(item, comments)`) | [`GetFooDetailUseCase`](domain-usecase/references/documentation.md) (`observeDetail`) |
