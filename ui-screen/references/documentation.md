@@ -47,7 +47,7 @@ For full details and Mermaid diagrams, see [ui_hierarchy.md](ui_hierarchy.md).
 | `FooListUiState.Loading` | `data object` | N/A | — | Initial state while cold cache or network head page is hydrating (<100ms). |
 | `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Populated list of feed items rendered within `LazyColumn`. |
 | `FooListUiState.Success.isOffline` | `Boolean` | Required | `false` | Indicates network disconnection; triggers persistent `OfflineBanner`. |
-| `FooListUiState.Error.error` | `DomainError` | Required | — | Strongly-typed domain error triggering `ErrorState` container with retry button. |
+| `FooListUiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized string resource mapped from `DataError` via `toStringRes()`. |
 
 ### `FooDetailUiState` (`UI State`)
 *Sealed interface representing the LCE state machine for the detail screen.*
@@ -57,7 +57,7 @@ For full details and Mermaid diagrams, see [ui_hierarchy.md](ui_hierarchy.md).
 | `FooDetailUiState.Loading` | `data object` | N/A | — | State while reading detail cache or fetching authoritative detail entity. |
 | `FooDetailUiState.Success.fooItemDetail` | `FooItemDetail` | Required | — | Full presentation model containing base `FooItem` and observed `List<Comment>`. |
 | `FooDetailUiState.Success.isOffline` | `Boolean` | Required | `false` | Indicates offline connectivity status. |
-| `FooDetailUiState.Error.error` | `DomainError` | Required | — | Strongly-typed domain error container. |
+| `FooDetailUiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized string resource mapped from `DataError` via `toStringRes()`. |
 
 ### `FooDetailPattern2UiState` (`UI State - Pattern 2`)
 *Sealed interface representing the LCE state machine for the dedicated detail view with polymorphic insets.*
@@ -66,7 +66,7 @@ For full details and Mermaid diagrams, see [ui_hierarchy.md](ui_hierarchy.md).
 | :--- | :--- | :--- | :--- | :--- |
 | `FooDetailPattern2UiState.Loading` | `data object` | N/A | — | State while reading cache or fetching full content detail payload. |
 | `FooDetailPattern2UiState.Success.detail` | `FooDetail` | Required | — | Authoritative full-content domain entity containing `List<DetailInsetItem>`. |
-| `FooDetailPattern2UiState.Error.message` | `String` | Required | — | Error description surfaced in `ErrorState` container with retry button. |
+| `FooDetailPattern2UiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized string resource surfaced in `ErrorState` container with retry button. |
 
 ## Rules
 ### 1. No Nested Scaffolds

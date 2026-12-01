@@ -23,6 +23,7 @@ metadata:
 | `EmptyState` | Standardized illustration, message, and action slot for empty list states. |
 | `ErrorState` | Reusable error container presenting error message and action retry button. |
 | `EngagementRow` | Reusable action row hosting like buttons, comment counts, and optional leading slot. |
+| `toStringRes()` | Presentation-layer mapper converting `DataError.Network` / `DataError.Local` to `@StringRes`. |
 
 ## Core Rules & Guardrails
 1. **Stateless Components**: Core UI composables must be pure functions accepting primitive data and lambdas.
@@ -35,6 +36,7 @@ metadata:
 - [EmptyStateTemplate.md](assets/EmptyStateTemplate.md): Empty list placeholder with action button slot.
 - [ErrorStateTemplate.md](assets/ErrorStateTemplate.md): Standardized error container with retry callback.
 - [EngagementRowTemplate.md](assets/EngagementRowTemplate.md): Interactive action bar with like/comment counters.
+- [DataErrorToStringResTemplate.md](assets/DataErrorToStringResTemplate.md): `@StringRes` UI mappers for `DataError.Network`, `DataError.Local`, and `RootError`.
 
 ## References
 - [Core UI Reference Documentation](references/documentation.md)

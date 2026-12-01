@@ -5,9 +5,9 @@ flowchart TD
     %% =========================================================================
     subgraph Stage1 ["Stage 1: Core Modules (:core:*) • Scaffolds & Compiles 1st"]
         direction TB
-        C_Model[":core:utils\n(Primitives, DomainError, Result)"]
+        C_Model[":core:utils\n(RootError, DataError, Result)"]
         C_DB[":core:database\n(AppDatabase, OutboxActionDao, DatabaseHiltModule)"]
-        C_Net[":core:network\n(RemoteDataSource, NetworkObserver, runNetworkCatching)"]
+        C_Net[":core:network\n(RemoteDataSource, NetworkObserver, safeNetworkCall)"]
         C_Outbox[":core:outbox-dispatcher\n(OutboxDispatcher, SyncWorker)"]
         C_UI[":core:ui / :core:designsystem\n(Material3 Tokens, EngagementRow, OfflineBanner)"]
     end

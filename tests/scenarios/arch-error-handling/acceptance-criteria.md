@@ -1,17 +1,19 @@
 # Arch Error Handling Acceptance Criteria
 
 **Domain**: `arch-error-handling`
-**Purpose**: Skill testing acceptance criteria for typed error boundaries, sealed result representations, and graceful degradation.
+**Purpose**: Skill testing acceptance criteria for typed error boundaries (`RootError`, `DataError`, `Result`), `safeNetworkCall`, and graceful degradation.
 
 ---
 
 ## 1. Correct Import Patterns
 
 ### 1.1 Result & Error Hierarchy Imports
-#### ✅ CORRECT: Functional Result & Sealed Boundaries
+#### ✅ CORRECT: Typed Error & Coroutine Cancellation Imports
 ```kotlin
-package com.example.core.result
+package com.example.core.network.util
 
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import kotlinx.coroutines.CancellationException
 ```
 
@@ -28,12 +30,13 @@ catch (e: Exception) {
 
 ## 2. Construction & Initialization Patterns
 
-### 2.1 ✅ CORRECT: Sealed Result Hierarchy
+### 2.1 ✅ CORRECT: Sealed Result & RootError Hierarchy
 ```kotlin
-sealed interface AppResult<out T> {
-    data class Success<T>(val data: T) : AppResult<T>
-    data class Error(val error: AppError) : AppResult<Nothing>
-    data object Loading : AppResult<Nothing>
+sealed interface RootError
+
+sealed interface Result<out D, out E : RootError> {
+    data class Success<out D>(val data: D) : Result<D, Nothing>
+    data class Error<out E : RootError>(val error: E) : Result<Nothing, E>
 }
 ```
 
@@ -47,15 +50,23 @@ fun execute(): T = throw RuntimeException("Network down")
 
 ## 3. Code Generation & Idiomatic Usage Patterns
 
-### 3.1 ✅ CORRECT: Safe API Call with Cancellation Rethrow
+### 3.1 ✅ CORRECT: `safeNetworkCall` with Cancellation Rethrow
 ```kotlin
-suspend fun <T> safeApiCall(block: suspend () -> T): AppResult<T> {
-    return try {
-        AppResult.Success(block())
+suspend inline fun <T> safeNetworkCall(
+    crossinline execute: suspend () -> retrofit2.Response<T>
+): Result<T, DataError.Network> {
+    val response = try {
+        execute()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        AppResult.Error(AppError.fromThrowable(e))
+        return Result.Error(DataError.Network.UNKNOWN)
+    }
+    return if (response.isSuccessful) {
+        val body = response.body()
+        if (body != null) Result.Success(body) else Result.Error(DataError.Network.UNKNOWN)
+    } else {
+        Result.Error(DataError.Network.SERVER_ERROR)
     }
 }
 ```

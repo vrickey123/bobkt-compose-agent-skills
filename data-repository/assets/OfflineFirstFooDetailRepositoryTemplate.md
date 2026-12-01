@@ -33,7 +33,7 @@ import com.example.core.database.dao.FooDetailEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
 import com.example.core.network.client.RetrofitRemoteDataSource
-import com.example.core.network.util.safeNetworkCall
+import com.example.core.network.util.safeRemoteCall
 import com.example.core.outbox.OutboxDispatcher
 import com.example.core.utils.DataError
 import com.example.core.utils.Result
@@ -82,7 +82,7 @@ class OfflineFirstFooDetailRepository @Inject constructor(
             .flowOn(dispatcher)
 
     override suspend fun refreshDetail(itemId: String): Result<Unit, DataError.Network> = withContext(dispatcher) {
-        val response = safeNetworkCall { remote.getDetail(itemId) }
+        val response = safeRemoteCall { remote.getDetail(itemId) }
         when (response) {
             is Result.Success -> {
                 fooDetailEntityDao.upsert(response.data.toEntity())

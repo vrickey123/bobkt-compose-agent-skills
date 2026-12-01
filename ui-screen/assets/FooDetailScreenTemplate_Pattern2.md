@@ -127,7 +127,7 @@ fun FooDetailPattern2Screen(
             }
             is FooDetailPattern2UiState.Error -> {
                 ErrorState(
-                    message = uiState.message,
+                    messageRes = uiState.messageRes,
                     onRetry = onRetry
                 )
             }

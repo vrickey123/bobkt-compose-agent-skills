@@ -54,13 +54,24 @@ class BadRepository {
 
 ### 3.1 ✅ CORRECT: Offline-First Flow Observation & Remote Synchronization
 ```kotlin
-override fun observeDetail(id: String): Flow<FooDetail> {
-    return localDao.getDetailFlow(id).map { it?.asExternalModel() ?: FooDetail.Empty }
+override fun observeDetail(id: String): Flow<Result<FooDetail, DataError.Local>> {
+    return localDao.getDetailFlow(id)
+        .map { entity ->
+            if (entity != null) Result.Success(entity.asExternalModel())
+            else Result.Error(DataError.Local.NOT_FOUND)
+        }
+        .catch { emit(Result.Error(DataError.Local.CORRUPTED)) }
+        .flowOn(ioDispatcher)
 }
 
-override suspend fun refreshDetail(id: String) = withContext(ioDispatcher) {
-    val networkDetail = remoteDataSource.fetchDetail(id)
-    localDao.upsertDetail(networkDetail.asEntity())
+override suspend fun refreshDetail(id: String): Result<Unit, DataError.Network> = withContext(ioDispatcher) {
+    when (val response = safeRemoteCall { remoteDataSource.fetchDetail(id) }) {
+        is Result.Success -> {
+            localDao.upsertDetail(response.data.asEntity())
+            Result.Success(Unit)
+        }
+        is Result.Error -> Result.Error(response.error)
+    }
 }
 ```
 

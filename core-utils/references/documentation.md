@@ -69,6 +69,7 @@ Never expose raw HTTP status codes (e.g. 404, 403) or Retrofit `HttpException` t
 | **Swallowing Errors with `println(e)`** | Hides failures from callers and stalls UI loading spinners indefinitely. | Explicitly return or emit `Result.Error(...)`. |
 
 ## Implementation Patterns & Templates
+- [RootErrorTemplate.md](../assets/RootErrorTemplate.md)
 - [DataErrorTemplate.md](../assets/DataErrorTemplate.md)
 - [ResultTemplate.md](../assets/ResultTemplate.md)
 

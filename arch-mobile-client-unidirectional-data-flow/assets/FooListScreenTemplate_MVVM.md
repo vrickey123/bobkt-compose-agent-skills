@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -35,9 +36,9 @@ fun FooListScreen(vm: FooListViewModel = hiltViewModel()) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
             is FooListUiState.Error -> {
-                // Render specific error messages or layouts based on DomainError mapping
+                // Render localized error message mapped from DataError via toStringRes()
                 Text(
-                    text = "An error occurred.",
+                    text = stringResource(id = state.messageRes),
                     modifier = Modifier.align(Alignment.Center)
                 )
             }

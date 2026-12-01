@@ -93,6 +93,7 @@ Leaf components receive state as arguments and emit events as lambdas (`() -> Un
 - [EmptyStateTemplate.md](../assets/EmptyStateTemplate.md)
 - [ErrorStateTemplate.md](../assets/ErrorStateTemplate.md)
 - [EngagementRowTemplate.md](../assets/EngagementRowTemplate.md)
+- [DataErrorToStringResTemplate.md](../assets/DataErrorToStringResTemplate.md)
 
 ---
 

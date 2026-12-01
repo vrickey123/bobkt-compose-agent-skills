@@ -249,6 +249,7 @@ agent.
     - [`FooDetailTemplate.md`](data-model/assets/FooDetailTemplate.md) (Pattern 2)
     - [`DetailInsetItemTemplate.md`](data-model/assets/DetailInsetItemTemplate.md) (Pattern 2)
     - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
+    - [`ObserveFooDetailUseCaseTemplate.md`](domain-usecase/assets/ObserveFooDetailUseCaseTemplate.md) (Pattern 2)
     - [`RefreshFooDetailUseCaseTemplate.md`](domain-usecase/assets/RefreshFooDetailUseCaseTemplate.md) (Pattern 2)
 - `:feature:*-data`
   - `:feature:foo-list-data`
@@ -269,6 +270,8 @@ agent.
     - [`OfflineFirstFooDetailRepositoryTemplate.md`](data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md) (Pattern 2)
     - [`FooDetailMapperTemplate.md`](data-repository/assets/FooDetailMapperTemplate.md) (Pattern 2)
     - [`FooDetailHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md) (Pattern 2)
+  - `:feature:auth-data`
+    - [`AuthRepositoryTemplate.md`](data-repository/assets/AuthRepositoryTemplate.md)
 - `:feature:*`
   - `:feature:foo-list`
     - [`FooListViewModelTemplate.md`](ui-viewmodel/assets/FooListViewModelTemplate.md)
@@ -286,12 +289,15 @@ agent.
     - [`FooDetailViewModelTemplate_Pattern2.md`](ui-viewmodel/assets/FooDetailViewModelTemplate_Pattern2.md) (Pattern 2)
     - [`FooDetailScreenTemplate.md`](ui-screen/assets/FooDetailScreenTemplate.md) (Pattern 1)
     - [`FooDetailScreenTemplate_Pattern2.md`](ui-screen/assets/FooDetailScreenTemplate_Pattern2.md) (Pattern 2)
+  - `:feature:auth`
+    - [`LoginViewModelTemplate.md`](ui-viewmodel/assets/LoginViewModelTemplate.md)
 - `:core:*`
   - `:core:ui`
     - [`OfflineBannerTemplate.md`](core-ui/assets/OfflineBannerTemplate.md)
     - [`EmptyStateTemplate.md`](core-ui/assets/EmptyStateTemplate.md)
     - [`ErrorStateTemplate.md`](core-ui/assets/ErrorStateTemplate.md)
     - [`EngagementRowTemplate.md`](core-ui/assets/EngagementRowTemplate.md)
+    - [`DataErrorToStringResTemplate.md`](core-ui/assets/DataErrorToStringResTemplate.md)
   - `:core:image`
     - [`AsyncImageTemplate.md`](ui-coil-asyncimage/assets/AsyncImageTemplate.md)
     - [`ImageRequestTemplate.md`](ui-coil-asyncimage/assets/ImageRequestTemplate.md)
@@ -311,7 +317,7 @@ agent.
     - [`AuthTokenInterceptorTemplate.md`](core-network/assets/AuthTokenInterceptorTemplate.md)
     - [`AuthTokenManagerTemplate.md`](core-network/assets/AuthTokenManagerTemplate.md)
     - [`TokenAuthenticatorTemplate.md`](core-network/assets/TokenAuthenticatorTemplate.md)
-    - [`NetworkResultTemplate.md`](core-network/assets/NetworkResultTemplate.md)
+    - [`SafeNetworkCallTemplate.md`](core-network/assets/SafeNetworkCallTemplate.md)
     - [`NetworkHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
   - `:core:database`
     - [`AppDatabaseTemplate.md`](core-database-item-dao/assets/AppDatabaseTemplate.md)
@@ -326,6 +332,7 @@ agent.
   - `:core:concurrency`
     - [`CoroutinesHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md)
   - `:core:utils`
+    - [`RootErrorTemplate.md`](core-utils/assets/RootErrorTemplate.md)
     - [`DataErrorTemplate.md`](core-utils/assets/DataErrorTemplate.md)
     - [`ResultTemplate.md`](core-utils/assets/ResultTemplate.md)
 - `src/test` & `src/androidTest` (5-Layer Test Pyramid)

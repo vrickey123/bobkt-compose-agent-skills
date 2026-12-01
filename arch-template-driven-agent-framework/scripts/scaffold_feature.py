@@ -568,50 +568,62 @@ dependencies {
     write_file(utils_dir / "build.gradle.kts", utils_gradle)
     print("  [OK] Generated core/utils/build.gradle.kts")
 
-    err_tmpl = repo_root / "core-utils/assets/DomainErrorTemplate.md"
+    root_err_tmpl = repo_root / "core-utils/assets/RootErrorTemplate.md"
+    root_err_code = (
+        extract_code_block(root_err_tmpl.read_text(encoding="utf-8"))
+        if root_err_tmpl.exists()
+        else "sealed interface RootError\n"
+    )
+    if "package com.example.core.utils" not in root_err_code:
+        root_err_code = f"package com.example.core.utils\n\n{root_err_code.strip()}\n"
+    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/RootError.kt", root_err_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/RootError.kt")
+
+    err_tmpl = repo_root / "core-utils/assets/DataErrorTemplate.md"
     err_code = (
         extract_code_block(err_tmpl.read_text(encoding="utf-8"))
         if err_tmpl.exists()
-        else """sealed interface DomainError {
-    data object NotFound : DomainError
-    data object Forbidden : DomainError
-    data object BadInput : DomainError
-    data class Unknown(val code: Int) : DomainError
-}
+        else """sealed interface DataError : RootError {
+    enum class Network : DataError {
+        NO_INTERNET,
+        REQUEST_TIMEOUT,
+        UNAUTHORIZED,
+        FORBIDDEN,
+        NOT_FOUND,
+        TOO_MANY_REQUESTS,
+        SERVER_ERROR,
+        SERIALIZATION,
+        BAD_INPUT,
+        UNKNOWN
+    }
 
-class DomainException(val error: DomainError) : Exception()
+    enum class Local : DataError {
+        DISK_FULL,
+        NOT_FOUND,
+        CORRUPTED
+    }
+}
 """
     )
     if "package com.example.core.utils" not in err_code:
         err_code = f"package com.example.core.utils\n\n{err_code.strip()}\n"
-    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/DomainError.kt", err_code)
-    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/DomainError.kt")
+    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/DataError.kt", err_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/DataError.kt")
 
-    catch_tmpl = repo_root / "core-utils/assets/catchDomainErrorTemplate.md"
-    catch_code = (
-        extract_code_block(catch_tmpl.read_text(encoding="utf-8"))
-        if catch_tmpl.exists()
-        else """inline fun <T> kotlinx.coroutines.flow.Flow<T>.catchDomainError(
-    crossinline action: suspend (DomainError) -> Unit
-): kotlinx.coroutines.flow.Flow<T> = kotlinx.coroutines.flow.catch { exception ->
-    val mappedError = when (exception) {
-        is DomainException -> exception.error
-        else -> DomainError.Unknown(500)
-    }
-    action(mappedError)
+    res_tmpl = repo_root / "core-utils/assets/ResultTemplate.md"
+    res_code = (
+        extract_code_block(res_tmpl.read_text(encoding="utf-8"))
+        if res_tmpl.exists()
+        else """sealed interface Result<out D, out E : RootError> {
+    data class Success<out D>(val data: D) : Result<D, Nothing>
+    data class Error<out E : RootError>(val error: E) : Result<Nothing, E>
 }
 """
     )
-    if "package com.example.core.utils" not in catch_code:
-        catch_code = f"""package com.example.core.utils
-
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-
-{catch_code.strip()}
-"""
-    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/catchDomainError.kt", catch_code)
-    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/catchDomainError.kt")
+    if "package com.example.core.utils" not in res_code:
+        res_code = f"package com.example.core.utils\n\n{res_code.strip()}\n"
+    write_file(utils_dir / "src/main/kotlin/com/example/core/utils/Result.kt", res_code)
+    print("  [OK] Generated core/utils/src/main/kotlin/com/example/core/utils/Result.kt")
 
     # 3. :core:designsystem
     ds_dir = core_base / "designsystem"
@@ -824,19 +836,13 @@ data class NetworkOutboxActionResponse(
         write_file(net_dir / "src/main/kotlin/com/example/core/network/observer/NetworkObserver.kt", obs_code)
         print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/observer/NetworkObserver.kt")
 
-    run_net_tmpl = repo_root / "core-network/assets/runNetworkCatchingTemplate.md"
-    if run_net_tmpl.exists():
-        rnc_code = extract_code_block(run_net_tmpl.read_text(encoding="utf-8"))
-        if "package com.example.core.network.util" not in rnc_code:
-            rnc_code = f"""package com.example.core.network.util
-
-import com.example.core.utils.DomainError
-import com.example.core.utils.DomainException
-
-{rnc_code.strip()}
-"""
-        write_file(net_dir / "src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt", rnc_code)
-        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/util/runNetworkCatching.kt")
+    safe_net_tmpl = repo_root / "core-network/assets/SafeNetworkCallTemplate.md"
+    if safe_net_tmpl.exists():
+        snc_code = extract_code_block(safe_net_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.core.network.util" not in snc_code:
+            snc_code = f"package com.example.core.network.util\n\n{snc_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/core/network/util/SafeNetworkCall.kt", snc_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/core/network/util/SafeNetworkCall.kt")
 
     auth_manager_tmpl = repo_root / "core-network/assets/AuthTokenManagerTemplate.md"
     if auth_manager_tmpl.exists():

@@ -37,6 +37,7 @@ metadata:
 - [FooListViewModelTemplate.md](assets/FooListViewModelTemplate.md): Feed ViewModel with stateIn(5_000) and NetworkObserver.
 - [FooDetailViewModelTemplate.md](assets/FooDetailViewModelTemplate.md): Pattern 1 shared-model detail ViewModel.
 - [FooDetailViewModelTemplate_Pattern2.md](assets/FooDetailViewModelTemplate_Pattern2.md): Pattern 2 dedicated full-content detail ViewModel.
+- [LoginViewModelTemplate.md](assets/LoginViewModelTemplate.md): Transactional ViewModel mapping `Result.Error` via `DataError.Network.toStringRes()`.
 
 ## References
 - [ViewModel Reference Documentation](references/documentation.md)

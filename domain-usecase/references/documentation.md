@@ -18,12 +18,12 @@ A `UseCase` is a lightweight, pure Kotlin class that contains the business logic
 
 | UseCase / Operator | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `ObserveFooItemsUseCase.invoke()` | None | `Flow<List<FooItem>>` | Cold `Flow` | Observes real-time item list from `FooItemsRepository`. |
-| `ObserveFooItemStaleWhileRevalidateUseCase.invoke()` | `itemId: String, isOnline: Boolean` | `Flow<FooItem?>` | Cold `Flow` | Executes stale-while-revalidate caching and refresh strategy. |
-| `GetFooItemDetailUseCase.invoke()` | `itemId: String` | `Flow<FooItemDetail>` | Cold `Flow` | Combines item observer and comment observer into composite presentation model (Pattern 1). |
-| `RefreshFooItemsUseCase.invoke()` | None | `Unit` | `suspend` | Triggers list data refresh from `FooItemsRepository`. |
-| `RefreshFooDetailUseCase.invoke()` | `itemId: String` | `Unit` | `suspend` | Triggers full-content detail data refresh from `FooDetailRepository`. |
-| `PerformFooActionUseCase.invoke()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Unit` | `suspend` | Validates domain invariants and delegates optimistic execution to `FooItemsRepository`. |
+| `ObserveFooItemsUseCase.invoke()` | None | `Flow<Result<List<FooItem>, DataError.Local>>` | Cold `Flow` | Observes real-time item list from `FooItemsRepository`. |
+| `ObserveFooItemStaleWhileRevalidateUseCase.invoke()` | `itemId: String, isOnline: Boolean` | `Flow<Result<FooItem, DataError.Local>>` | Cold `Flow` | Executes stale-while-revalidate caching and refresh strategy. |
+| `GetFooItemDetailUseCase.invoke()` | `itemId: String` | `Flow<Result<FooItemDetail, DataError.Local>>` | Cold `Flow` | Combines item observer and comment observer into composite presentation model (Pattern 1). |
+| `RefreshFooItemsUseCase.invoke()` | None | `Result<Unit, DataError.Network>` | `suspend` | Triggers list data refresh from `FooItemsRepository` (Option 1). |
+| `RefreshFooDetailUseCase.invoke()` | `itemId: String` | `Result<Unit, DataError.Network>` | `suspend` | Triggers full-content detail data refresh from `FooDetailRepository` (Option 1). |
+| `PerformFooActionUseCase.invoke()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Result<Unit, DataError.Network>` | `suspend` | Validates domain invariants and delegates optimistic execution to `FooItemsRepository`. |
 
 ---
 
@@ -47,7 +47,7 @@ A `UseCase` is a lightweight, pure Kotlin class that contains the business logic
 class ObserveFooItemsUseCase @Inject constructor(
     private val fooItemsRepository: FooItemsRepository
 ) {
-    operator fun invoke(): Flow<List<FooItem>> =
+    operator fun invoke(): Flow<Result<List<FooItem>, DataError.Local>> =
         fooItemsRepository.observeItems()
 }
 ```
@@ -93,6 +93,7 @@ If a `UseCase` is merely a 1-line pass-through delegating directly to a reposito
 - [PerformFooActionUseCaseTemplate.md](../assets/PerformFooActionUseCaseTemplate.md)
 - [GetFooItemDetailUseCaseTemplate.md](../assets/GetFooItemDetailUseCaseTemplate.md)
 - [RefreshFooItemsUseCaseTemplate.md](../assets/RefreshFooItemsUseCaseTemplate.md)
+- [ObserveFooDetailUseCaseTemplate.md](../assets/ObserveFooDetailUseCaseTemplate.md)
 - [RefreshFooDetailUseCaseTemplate.md](../assets/RefreshFooDetailUseCaseTemplate.md)
 
 ---

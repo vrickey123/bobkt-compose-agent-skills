@@ -1,9 +1,12 @@
 ```kotlin
 package com.example.feature.foo_list.ui
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.core.network.observer.NetworkObserver
+import com.example.core.ui.error.toStringRes
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
 import com.example.feature.foo_list.api.usecase.ObserveFooItemsUseCase
@@ -14,14 +17,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface FooListUiState {
     data class Loading(val isRefreshing: Boolean = false) : FooListUiState
-    data class Success(val items: List<FooItem>) : FooListUiState
-    data class Error(val message: String) : FooListUiState
+    data class Success(
+        val items: List<FooItem>,
+        @StringRes val syncErrorRes: Int? = null
+    ) : FooListUiState
+    data class Error(@StringRes val messageRes: Int) : FooListUiState
 }
 
 @HiltViewModel
@@ -33,10 +40,11 @@ class FooListViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val isRefreshing = MutableStateFlow(false)
+    private val syncError = MutableStateFlow<Int?>(null)
 
     // Drives top-level non-blocking offline banner (Return Zero DD4)
     val isOffline: StateFlow<Boolean> = networkObserver.isOnline
-        .combine(isRefreshing) { isOnline, _ -> !isOnline }
+        .map { isOnline -> !isOnline }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -50,12 +58,19 @@ class FooListViewModel @Inject constructor(
      */
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItemsUseCase(),
-        isRefreshing
-    ) { items, refreshing ->
-        if (refreshing) {
-            FooListUiState.Loading(isRefreshing = true)
-        } else {
-            FooListUiState.Success(items = items ?: emptyList())
+        isRefreshing,
+        syncError
+    ) { dbResult, refreshing, transientSyncError ->
+        when {
+            refreshing && dbResult !is Result.Success -> FooListUiState.Loading(isRefreshing = true)
+            dbResult is Result.Success -> FooListUiState.Success(
+                items = dbResult.data,
+                syncErrorRes = transientSyncError
+            )
+            dbResult is Result.Error -> FooListUiState.Error(
+                messageRes = dbResult.error.toStringRes()
+            )
+            else -> FooListUiState.Loading(isRefreshing = refreshing)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -66,11 +81,19 @@ class FooListViewModel @Inject constructor(
     fun onRefresh() {
         viewModelScope.launch {
             isRefreshing.value = true
+            syncError.value = null
             try {
-                refreshFooItemsUseCase()
-            } catch (e: Exception) {
-                // Network error handled via repository/retry; UI can surface toast if needed
+                when (val result = refreshFooItemsUseCase()) {
+                    is Result.Success -> {
+                        // Room Flow emits updated items automatically
+                    }
+                    is Result.Error -> {
+                        // Keep cached items visible and surface non-blocking error resource
+                        syncError.value = result.error.toStringRes()
+                    }
+                }
             } finally {
+                // Always reset refreshing state while letting CancellationException propagate
                 isRefreshing.value = false
             }
         }
@@ -79,7 +102,10 @@ class FooListViewModel @Inject constructor(
     fun onLikeClicked(itemId: String) {
         viewModelScope.launch {
             // Optimistic update executes in <16ms via Repository + Outbox (DD3)
-            performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)
+            when (val result = performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)) {
+                is Result.Success -> Unit
+                is Result.Error -> syncError.value = result.error.toStringRes()
+            }
         }
     }
 }
