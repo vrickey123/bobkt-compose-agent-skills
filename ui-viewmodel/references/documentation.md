@@ -137,6 +137,7 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 
 ---
 ## Implementation Patterns & Templates
+- [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
 - [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)
 - [FooDetailViewModelTemplate_Pattern2.md](../assets/FooDetailViewModelTemplate_Pattern2.md)

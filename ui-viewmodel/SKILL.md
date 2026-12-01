@@ -34,6 +34,7 @@ metadata:
 6. **Complete UiState Test Coverage**: All ViewModel test suites (`*ViewModelTest.kt`) MUST contain test cases covering every sealed `UiState` variant (`Loading`, `Success`, `Error`).
 
 ## Code Templates & Assets
+- [FooListViewModelTemplate.md](assets/FooListViewModelTemplate.md): Pure single-stream MVVM list ViewModel (`Loading`, `Success`, `Error`) with `stateIn(5_000)`.
 - [FooListPullToRefreshViewModelTemplate.md](assets/FooListPullToRefreshViewModelTemplate.md): Stale-while-revalidate pull-to-refresh ViewModel (`Live`, `Cached`, `Offline`, `Empty`) with `stateIn(5_000)` and `NetworkObserver`.
 - [FooDetailViewModelTemplate.md](assets/FooDetailViewModelTemplate.md): Pattern 1 shared-model detail ViewModel.
 - [FooDetailViewModelTemplate_Pattern2.md](assets/FooDetailViewModelTemplate_Pattern2.md): Pattern 2 dedicated full-content detail ViewModel.
