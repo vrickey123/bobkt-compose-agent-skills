@@ -4,7 +4,8 @@
 // =========================================================================
 package com.example.feature.foo_list.api.repository
 
-import com.example.core.utils.DomainException
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.Comment
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
@@ -13,15 +14,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 interface FooItemsRepository {
-    fun observeItems(): Flow<List<FooItem>>
-    fun observeItem(itemId: String): Flow<FooItem> = emptyFlow()
-    fun observeComments(itemId: String): Flow<List<Comment>> = emptyFlow()
+    fun observeItems(): Flow<Result<List<FooItem>, DataError.Local>>
+    fun observeItem(itemId: String): Flow<Result<FooItem, DataError.Local>> = emptyFlow()
+    fun observeComments(itemId: String): Flow<Result<List<Comment>, DataError.Local>> = emptyFlow()
     
-    @Throws(DomainException::class, CancellationException::class)
-    suspend fun refresh(): List<FooItem>
+    suspend fun refresh(): Result<Unit, DataError.Network>
     
-    @Throws(DomainException::class, CancellationException::class)
-    suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null)
+    suspend fun performAction(itemId: String, kind: FooActionKind, payload: String? = null): Result<Unit, DataError.Network>
 }
 ```
 
@@ -37,9 +36,10 @@ import com.example.core.database.dao.FooItemEntityDao
 import com.example.core.database.dao.OutboxActionDao
 import com.example.core.database.entity.OutboxActionEntity
 import com.example.core.network.client.RetrofitRemoteDataSource
+import com.example.core.network.util.safeNetworkCall
 import com.example.core.outbox.OutboxDispatcher
-import com.example.core.utils.DomainException
-import com.example.core.utils.toDomainException
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.Comment
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.model.FooItem
@@ -51,7 +51,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -68,37 +71,36 @@ class OfflineFirstFooItemsRepository @Inject constructor(
 ) : FooItemsRepository {
 
     // L1 in-memory StateFlow: hot mirror of L2 Room cache for <100ms cold start
-    private val l1 = MutableStateFlow<List<FooItem>>(emptyList())
+    private val l1 = MutableStateFlow<Result<List<FooItem>, DataError.Local>?>(null)
 
     init {
         // Room's reactive Flow continuously hydrates the L1 in-memory mirror
         fooItemEntityDao.observeItems()
-            .onEach { entities -> l1.value = entities.toDomain() }
+            .map { entities -> Result.Success(entities.toDomain()) }
+            .catch { emit(Result.Error(DataError.Local.CORRUPTED)) }
+            .onEach { result -> l1.value = result }
             .launchIn(scope)
     }
 
-    override fun observeItems(): Flow<List<FooItem>> = l1
+    override fun observeItems(): Flow<Result<List<FooItem>, DataError.Local>> = l1.filterNotNull()
 
-    @Throws(DomainException::class, CancellationException::class)
-    override suspend fun refresh(): List<FooItem> = withContext(dispatcher) {
-        try {
-            val page = remote.getItems(cursor = null)
-            // Batch write to L2 Room database; L1 automatically hydrates via observer
-            fooItemEntityDao.upsertAll(page.items.toEntities())
-            page.items.toDomain()
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (t: Throwable) {
-            throw t.toDomainException()
+    override suspend fun refresh(): Result<Unit, DataError.Network> = withContext(dispatcher) {
+        val response = safeNetworkCall { remote.getItems(cursor = null) }
+        when (response) {
+            is Result.Success -> {
+                // Batch write to L2 Room database; L1 automatically hydrates via observer
+                fooItemEntityDao.upsertAll(response.data.items.toEntities())
+                Result.Success(Unit)
+            }
+            is Result.Error -> Result.Error(response.error)
         }
     }
 
-    @Throws(DomainException::class, CancellationException::class)
     override suspend fun performAction(
         itemId: String,
         kind: FooActionKind,
         payload: String?
-    ): Unit = withContext(dispatcher) {
+    ): Result<Unit, DataError.Network> = withContext(dispatcher) {
         try {
             val actionId = UUID.randomUUID().toString()
 
@@ -117,10 +119,13 @@ class OfflineFirstFooItemsRepository @Inject constructor(
 
             // Best-effort wake WorkManager to drain outbox
             outboxDispatcher.kick()
+            Result.Success(Unit)
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            throw t.toDomainException()
+            // Outbox mutations rarely fail via network layer synchronously, 
+            // but we map unexpected runtime DB failures here.
+            Result.Error(DataError.Network.UNKNOWN)
         }
     }
 

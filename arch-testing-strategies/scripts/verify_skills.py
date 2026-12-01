@@ -957,6 +957,54 @@ def verify_core_ui_component_previews(root_dir: Path, result: VerificationResult
                 result.add_pass()
 
 
+def verify_repository_error_modeling(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that Repositories adhere to the error modeling invariants:
+    1. No e.printStackTrace() or println(e).
+    2. one-shot suspend functions (refresh) return Result.Success or Result.Error.
+    3. flow functions (observe) emit Result.Success or Result.Error.
+    """
+    if verbose:
+        print("  [REPOSITORY-ERRORS] Checking repository error modeling invariants...")
+
+    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+
+    # Check both real source files and markdown templates containing repositories
+    repo_files = list(proj_root.rglob("*Repository*.kt")) + list(root_dir.rglob("data-repository/assets/*Repository*.md"))
+
+    for repo_file in repo_files:
+        if "build/" in str(repo_file) or ".gradle/" in str(repo_file):
+            continue
+
+        rel_path = str(repo_file.relative_to(proj_root))
+        content = repo_file.read_text(encoding="utf-8", errors="replace")
+
+        # 1. No silent error swallowing
+        if "printStackTrace()" in content or "println(e)" in content:
+            result.add_fail(f"Repository Error Violation in {rel_path}: Found 'printStackTrace()' or 'println(e)'. Repositories must explicitly return or emit Result.Error instead of swallowing exceptions.")
+            continue
+
+        # 2. Return types check
+        if "interface " in content or "class " in content:
+            # Look for refresh / performAction signatures
+            for suspend_match in re.finditer(r"suspend fun (?:refresh|performAction)[^(]*\([^)]*\)\s*:\s*([\w<>,. ?]+)", content):
+                if "Result" not in suspend_match.group(1):
+                    result.add_fail(f"Repository Error Violation in {rel_path}: One-shot suspend function returns '{suspend_match.group(1)}' instead of 'Result<T, E>'.")
+
+            # Look for observe signatures
+            for flow_match in re.finditer(r"fun observe[^(]*\([^)]*\)\s*:\s*Flow<([^>]+)>", content):
+                if "Result" not in flow_match.group(1):
+                    result.add_fail(f"Repository Error Violation in {rel_path}: Flow function emits '{flow_match.group(1)}' instead of 'Result<T, E>'.")
+            if flow_match and "Result" not in flow_match.group(1):
+                result.add_fail(f"Repository Error Violation in {rel_path}: Flow function emits '{flow_match.group(1)}' instead of 'Result<T, E>'.")
+
+            # Look for catch and emit
+            if "Flow<Result" in content and "catch" not in content and "emit(Result.Error" not in content:
+                result.add_fail(f"Repository Error Violation in {rel_path}: Flow observer missing '.catch { emit(Result.Error(...)) }' block for downstream safety.")
+
+        result.add_pass()
+
+
 def verify_viewmodel_uistate_test_coverage(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
     Verify that all ViewModel test suites (*ViewModelTest.kt) test cases cover every UiState variant
@@ -1072,6 +1120,8 @@ def main():
         verify_project_remote_datasource_endpoints(workspace_root, result, args.verbose)
         verify_module_namespace_naming_conventions(workspace_root, result, args.verbose)
         verify_core_ui_component_previews(workspace_root, result, args.verbose)
+        verify_viewmodel_uistate_test_coverage(workspace_root, result, args.verbose)
+        verify_repository_error_modeling(workspace_root, result, args.verbose)
         verify_viewmodel_uistate_test_coverage(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
