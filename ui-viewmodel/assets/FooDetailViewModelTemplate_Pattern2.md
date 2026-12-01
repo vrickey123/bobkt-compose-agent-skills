@@ -9,12 +9,15 @@ import com.example.core.ui.error.toStringRes
 import com.example.core.utils.Result
 import com.example.feature.foo_detail.api.model.FooDetail
 import com.example.feature.foo_detail.api.usecase.ObserveFooDetailUseCase
+import com.example.feature.foo_detail.api.usecase.RefreshFooDetailUseCase
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.usecase.PerformFooActionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,13 +30,14 @@ sealed interface FooDetailPattern2UiState {
 
 /**
  * ViewModel for Pattern 2 (Dedicated Detail Model - vrickey123 specification).
- * Consumes itemId from SavedStateHandle, observes typed Result stream via [ObserveFooDetailUseCase],
- * and maps [com.example.core.utils.DataError] failures via [toStringRes].
+ * Triggers a one-shot initial refresh lazily on first UI subscription via [onStart]
+ * without blocking cached Room emissions, and maps typed [Result] failures via [toStringRes].
  */
 @HiltViewModel
 class FooDetailPattern2ViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeFooDetailUseCase: ObserveFooDetailUseCase,
+    private val refreshFooDetailUseCase: RefreshFooDetailUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase
 ) : ViewModel() {
 
@@ -41,11 +45,27 @@ class FooDetailPattern2ViewModel @Inject constructor(
         "itemId navigation argument missing"
     }
 
-    val uiState: StateFlow<FooDetailPattern2UiState> = observeFooDetailUseCase(itemId)
-        .map { result ->
-            when (result) {
-                is Result.Success -> FooDetailPattern2UiState.Success(result.data)
-                is Result.Error -> FooDetailPattern2UiState.Error(result.error.toStringRes())
+    private var initialRefresh = true
+    private val _errorStringRes = MutableStateFlow<Int?>(null)
+
+    val uiState: StateFlow<FooDetailPattern2UiState> = combine(
+        observeFooDetailUseCase(itemId),
+        _errorStringRes
+    ) { dbResult, errorStringRes ->
+        when (dbResult) {
+            is Result.Success -> FooDetailPattern2UiState.Success(dbResult.data)
+            is Result.Error -> FooDetailPattern2UiState.Error(errorStringRes ?: dbResult.error.toStringRes())
+        }
+    }
+        .onStart {
+            if (initialRefresh) {
+                initialRefresh = false
+                viewModelScope.launch {
+                    when (val result = refreshFooDetailUseCase(itemId)) {
+                        is Result.Success -> _errorStringRes.value = null
+                        is Result.Error -> _errorStringRes.value = result.error.toStringRes()
+                    }
+                }
             }
         }
         .stateIn(
