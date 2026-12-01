@@ -148,7 +148,7 @@ Prompt your coding agent to scaffold tests across official Android testing categ
 | Application | `AppNav`            | Android | AndroidJUnit4               | `androidTest` | Scaffold an AppNav E2E instrumentation test with bobkt templates.                 |
 | Feature     | `FooScreen`         | Android | AndroidJUnit4               | `androidTest` | Scaffold an ArticleScreen Compose UI test with bobkt templates.                   |
 | Feature     | `FooSyncWorker`     | JVM     | AndroidJUnit4 (Robolectric) | `test`        | Scaffold an ArticleSyncWorker Robolectric test with bobkt templates.              |
-| Component   | `FooListItemCard`   | JVM     | JUnit4 (Paparazzi)          | `test`        | Scaffold an ArticleListItemCard Paparazzi screenshot test with bobkt templates.   |
+| Component   | `FooListItemCard`   | Android | AndroidJUnit4               | `androidTest` | Scaffold an ArticleListItemCard Compose UI test with bobkt templates.   |
 | Component   | `FooItemEntityDao`  | JVM     | AndroidJUnit4 (Robolectric) | `test`        | Scaffold an ArticleItemEntityDao Robolectric test with bobkt templates.           |
 | Component   | `FooViewModel`      | JVM     | JUnit4                      | `test`        | Scaffold an ArticleListViewModel coroutines test with bobkt templates.            |
 | Unit        | `FooMapper`         | JVM     | JUnit4                      | `test`        | Scaffold an ArticleMapper unit test with bobkt templates.                         |

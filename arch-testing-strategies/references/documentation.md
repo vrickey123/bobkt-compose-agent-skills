@@ -1,14 +1,14 @@
 # Testing Strategies & 5-Layer Test Pyramid (Architecture)
 
-Comprehensive architectural specification and test methodology for modern Android and Kotlin Compose applications, synthesizing the canonical Return Zero 5-layer test pyramid, shift-left testing discipline, coroutines under test, the Meszaros test double taxonomy, Paparazzi golden screenshots, and Gradle Managed Device (GMD) orchestration.
+Comprehensive architectural specification and test methodology for modern Android and Kotlin Compose applications, synthesizing the canonical Return Zero 5-layer test pyramid, shift-left testing discipline, coroutines under test, the Meszaros test double taxonomy, official Compose Preview Screenshot Testing, and Gradle Managed Device (GMD) orchestration.
 
 ## Component Overview
 
 | Attribute | Specification |
 |:---|:---|
 | **Layer & Scope** | Architecture / Testing (`src/test` & `src/androidTest` across all modules) |
-| **Primary API** | 5-Layer Test Pyramid + Meszaros Double Taxonomy + MockK + Coroutines Test + Robolectric + Paparazzi |
-| **Key Collaborators** | JUnit 4, Google Truth, MockK, Coroutines Test, Robolectric, Paparazzi, Hilt Testing |
+| **Primary API** | 5-Layer Test Pyramid + Meszaros Double Taxonomy + MockK + Coroutines Test + Robolectric + Compose UI Test |
+| **Key Collaborators** | JUnit 4, Google Truth, MockK, Coroutines Test, Robolectric, Compose UI Test, Hilt Testing |
 
 ## Public API: Test Drivers & Framework Contracts
 
@@ -21,11 +21,10 @@ Comprehensive architectural specification and test methodology for modern Androi
 | **`runTest`** | `context: CoroutineContext = EmptyCoroutineContext`, `testBody: suspend TestScope.() -> Unit` | `TestResult` (JVM Unit / Robolectric) | `StandardTestDispatcher` (Virtual Clock) | Executes suspending tests with auto-skipping `delay()`, virtual time advancement, and uncaught coroutine exception tracking. |
 | **`backgroundScope`** | `TestScope.backgroundScope: CoroutineScope` | `CoroutineScope` | `UnconfinedTestDispatcher` | CoroutineScope cancelled at test completion; paired with `UnconfinedTestDispatcher` to collect `StateFlow` / `Flow` emissions synchronously. |
 | **`MainDispatcherRule`** | `val testDispatcher: TestDispatcher = StandardTestDispatcher()` | `TestWatcher` (JUnit 4 Rule) | Main thread replacement | Swaps `Dispatchers.Main` with a `TestDispatcher` before test execution and resets to platform Main after `@After`. |
-| **`createComposeRule()`** | None | `ComposeContentTestRule` | Compose Recomposer Sync | Standalone Compose test rule for headless composables; exposes `setContent { ... }` and semantics matchers on JVM/device. |
-| **`createAndroidComposeRule<A>()`** | Activity class: `Class<A>` | `AndroidComposeTestRule<ActivityScenarioRule<A>, A>` | Activity Lifecycle Sync | Hosts composable within a real `ComponentActivity` or `MainActivity`; used for screen-level and navigation integration tests. |
-| **`Paparazzi.snapshot`** | `composable: @Composable () -> Unit`, `name: String? = null` | `Unit` | LayoutLib (JVM Headless) | Renders composable to a JVM off-screen canvas using Android Studio LayoutLib and diffs against committed golden PNGs. |
+| **`createComposeRule()`** | None | `ComposeContentTestRule` | Compose Recomposer Sync | Standalone Compose test rule for composables in `src/androidTest`; exposes `setContent { ... }` and semantics matchers. |
+| **`createAndroidComposeRule<A>()`** | Activity class: `Class<A>` | `AndroidComposeTestRule<ActivityScenarioRule<A>, A>` | Activity Lifecycle Sync | Hosts composable within a real `ComponentActivity` or `MainActivity`; used for screen-level and navigation integration tests in `src/androidTest`. |
 | **`@TestInstallIn`** | `components: Array<KClass<*>>`, `replaces: Array<KClass<*>>` | Class / Object Annotation | Hilt Compile-Time | Globally replaces a production Hilt module with a test module across the entire test runner process. |
-| **`WorkManagerTestInitHelper`** | `context: Context`, `configuration: Configuration` | `Unit` | Synchronous Test Driver | Initializes `WorkManager` with an in-memory executor for synchronous outbox worker execution in Robolectric tests. |
+| **`WorkManagerTestInitHelper`** | `context: Context`, `configuration: Configuration` | `Unit` | Synchronous Test Driver | Initializes `WorkManager` with an in-memory executor for synchronous outbox worker execution in tests. |
 
 ## Data Models & Test Configurations
 
@@ -35,9 +34,9 @@ Comprehensive architectural specification and test methodology for modern Androi
 |:---|:---|:---|:---|:---|:---|
 | **Application** | `AppNav` | Android | AndroidJUnit4 | `androidTest` | Scaffold an AppNav E2E instrumentation test with bobkt templates. |
 | **Feature** | `FooScreen` | Android | AndroidJUnit4 | `androidTest` | Scaffold an ArticleScreen Compose UI test with bobkt templates. |
-| **Feature** | `FooSyncWorker` | JVM | AndroidJUnit4 (Robolectric) | `test` | Scaffold an ArticleSyncWorker Robolectric test with bobkt templates. |
-| **Component** | `FooListItemCard` | JVM | JUnit4 (Paparazzi) | `test` | Scaffold an ArticleListItemCard Paparazzi screenshot test with bobkt templates. |
-| **Component** | `FooItemEntityDao` | JVM | AndroidJUnit4 (Robolectric) | `test` | Scaffold an ArticleItemEntityDao Robolectric test with bobkt templates. |
+| **Feature** | `FooSyncWorker` | JVM | AndroidJUnit4 (Robolectric) | `test` | Scaffold an ArticleSyncWorker test with bobkt templates. |
+| **Component** | `FooListItemCard` | Android | AndroidJUnit4 | `androidTest` | Scaffold an ArticleListItemCard Compose UI test with bobkt templates. |
+| **Component** | `FooItemEntityDao` | JVM | AndroidJUnit4 (Robolectric) | `test` | Scaffold an ArticleItemEntityDao test with bobkt templates. |
 | **Component** | `FooViewModel` | JVM | JUnit4 | `test` | Scaffold an ArticleListViewModel coroutines test with bobkt templates. |
 | **Unit** | `FooMapper` | JVM | JUnit4 | `test` | Scaffold an ArticleMapper unit test with bobkt templates. |
 | **Unit** | `FooUseCase` | JVM | JUnit4 | `test` | Scaffold an ArticleUseCase unit test with bobkt templates. |
@@ -48,19 +47,19 @@ Comprehensive architectural specification and test methodology for modern Androi
 |:---|:---|:---|:---|:---|:---|
 | **Layer 1: Pure JVM Unit** | Domain Logic & Mappers | Plain JVM (`src/test`) | `< 10 ms` | JUnit 4, Google Truth, AssertK | Pure business rules, UseCase validation, Two-way DTO mappers. |
 | **Layer 2: ViewModel Coroutines** | ViewModels & StateFlows | Plain JVM (`src/test`) | `< 50 ms` | `kotlinx-coroutines-test`, `MainDispatcherRule` | `StateFlow<UiState>` emission sequences, `WhileSubscribed(5_000)` debounce, LCE state transitions. |
-| **Layer 3: Robolectric Storage** | SQLite & Workers | Shadowed Android JVM (`src/test`) | `50 – 200 ms` | Robolectric (API 34), Room in-memory, WorkManager Test Driver | Room DAOs, SQLite foreign keys, database migrations, Outbox sync workers. |
-| **Layer 4: Compose UI & Snapshot** | Visuals & Semantics | JVM (Paparazzi) or Device | `100 – 500 ms` | Paparazzi (LayoutLib) / `createComposeRule` | Golden image pixel regression, dark/light theme parity, semantics tree node clicks. |
+| **Layer 3: Storage & Workers** | SQLite & Workers | JVM (`src/test`) or Device | `50 – 200 ms` | Robolectric / Room in-memory, WorkManager Test Driver | Room DAOs, SQLite foreign keys, database migrations, Outbox sync workers. |
+| **Layer 4: Compose UI & Screenshot** | Visuals & Semantics | Device / GMD (`src/androidTest`) | `100 – 500 ms` | `createComposeRule` / Compose Screenshot Testing | Preview screenshot regression, dark/light theme parity, semantics tree node clicks. |
 | **Layer 5: Instrumentation E2E** | Full Navigation & Activity | Emulator / GMD (`src/androidTest`) | `2 – 15 seconds` | AndroidX Test, Android Test Orchestrator, Hilt | Real `MainActivity`, navigation back-stack, system dialogs, inter-module graph integration. |
 
-### 3. Meszaros Test Double Taxonomy for Android
+---
 
-| Double Type | Role & Behavior | When to Use in Android Architecture | Implementation Example |
-|:---|:---|:---|:---|
-| **Dummy** | Passed around but never actually used; fills parameter lists. | Unused callbacks, non-null identifiers in constructor arguments. | `onItemClick = {}` |
-| **Stub** | Provides canned, hardcoded answers to calls made during test. | Pure read-only collaborators with static responses. | `every { clock.instant() } returns Instant.parse("2026-09-15T00:00:00Z")` |
-| **Fake** | Working implementation with in-memory shortcuts (no disk/network). | **Preferred for Repositories & Data Sources**. Retains realistic StateFlow behavior. | `FakeFooItemsRepository` backed by `MutableStateFlow<List<FooItem>>` |
-| **Spy** | Wraps a real object while recording calls made to it. | Verifying side effects on legacy classes or platform loggers. | `spyk(realRepository)` |
-| **Mock** | Pre-programmed with expectations of calls; asserts interactions. | Strictly for verification of non-state side-effects (analytics, telemetry, push tokens). Preferred library: **[MockK](https://github.com/mockk/mockk)** over Mockito-Kotlin due to native coroutine support (`coEvery`, `coVerify`), relaxed mocks, and final class mocking. | `coVerify(exactly = 1) { analytics.track("item_liked", capture(slot)) }` |
+## Compose Screenshot Testing & Skill Reference
+
+For Compose Preview Screenshot testing, refer to the official Android documentation and CLI skills:
+- **Official Documentation**: [Compose Screenshot Testing with Test Suites](https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites)
+- **Official Skill**: Install via `android skills add testing-setup`.
+
+---
 
 ## Architectural Rules & Guardrails
 
@@ -69,16 +68,15 @@ Comprehensive architectural specification and test methodology for modern Androi
 3. **Flow State-Faking Rule**: Collaborators that expose `StateFlow` or `Flow` MUST be faked using a working in-memory `MutableStateFlow` container. Mocking `Flow` via MockK stubs causes brittle re-stubbing and fails to simulate asynchronous collection dynamics.
 4. **Hermeticity Requirement**: Every test MUST be hermetic. No test may hit live network servers, read the unmocked wall clock, or rely on ambient device locales. Wrap clocks in `java.time.Clock` and pin locales to `Locale.US` and `UTC`.
 5. **Hilt Rule Ordering Guardrail**: In instrumentation tests, `HiltAndroidRule` MUST be configured with `order = 0`, and `createAndroidComposeRule` with `order = 1`. Inverting this order launches the activity before Hilt injects dependencies, causing immediate `UninitializedPropertyAccessException` crashes.
-6. **One-Process-Per-Test Invariant**: For instrumented UI suites larger than 50 tests, Gradle build files MUST configure `ANDROIDX_TEST_ORCHESTRATOR` with `clearPackageData = true` to prevent state leakage across tests.
+6. **Compose UI Test Placement**: All Compose UI and semantics tests using `createComposeRule` MUST be placed in `src/androidTest/` using `@RunWith(AndroidJUnit4::class)`.
 
-## Anti-Patterns & Pitfalls
+## Anti-Patterns
 
 | Anti-Pattern | Why It Fails | Canonical Remediation |
 |:---|:---|:---|
 | **Hardcoding `Dispatchers.IO` in Logic** | Virtual time in `runTest` cannot intercept hardcoded platform pools; `advanceUntilIdle()` hangs or skips nothing. | Inject `CoroutineDispatcher` via Hilt `@IoDispatcher`; bind `StandardTestDispatcher(testScheduler)` in tests. |
 | **Mocking StateFlows with MockK** | Stubs do not emit updates on mutation, fail to simulate backpressure, and miss race conditions in `combine()`. | Use the Meszaros taxonomy: build a stateful `FakeRepository` backed by `MutableStateFlow`. |
 | **Inverted Test Pyramid ("Ice Cream Cone")** | Pushing business logic into Layer 5 instrumentation tests makes the CI pipeline slow (40+ mins) and brittle to flakiness. | Shift left: write 70% of tests as Layer 1/2 JVM tests, 20% as Layer 3/4, and reserve Layer 5 for critical paths. |
-| **Screenshotting Animated Surfaces** | Taking visual golden diffs during infinite animations or shimmer loaders causes random pixel mismatch failures. | Disable animations in Paparazzi / Compose tests; snapshot only deterministic, static UI states. |
 | **Unordered Test Rules in Hilt** | Declaring `@get:Rule val compose = createAndroidComposeRule()` before `val hilt = HiltAndroidRule()` launches the Activity prior to injection. | Specify explicit rule orders: `@get:Rule(order = 0) val hilt = HiltAndroidRule(this)` and `@get:Rule(order = 1) val compose = ...`. |
 | **Non-Hermetic Wall Clock in Tests** | Calling `System.currentTimeMillis()` or `Instant.now()` yields different results based on execution time, breaking assertion diffs. | Inject a `Clock` primitive and bind `Clock.fixed(Instant.parse(...), ZoneOffset.UTC)` in tests. |
 
@@ -94,62 +92,9 @@ Comprehensive architectural specification and test methodology for modern Androi
 - [ViewModelCoroutinesTestTemplate.md](../assets/ViewModelCoroutinesTestTemplate.md) - Layer 2 ViewModel coroutines, virtual clock, and backgroundScope StateFlow tests.
 - [RoomDaoRobolectricTestTemplate.md](../assets/RoomDaoRobolectricTestTemplate.md) - Layer 3 headless in-memory Room SQLite DAO queries and Flow observation.
 - [WorkManagerRobolectricTestTemplate.md](../assets/WorkManagerRobolectricTestTemplate.md) - Layer 3 background outbox worker execution using `TestListenableWorkerBuilder`.
-- [ComposeUiTestTemplate.md](../assets/ComposeUiTestTemplate.md) - Layer 4 headless UI test verifying semantics nodes, accessibility, and clicks.
-- [ScreenshotPaparazziTestTemplate.md](../assets/ScreenshotPaparazziTestTemplate.md) - Layer 4 JVM golden image pixel-diff regression test rendered via LayoutLib.
+- [ComposeUiTestTemplate.md](../assets/ComposeUiTestTemplate.md) - Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
 - [NavigationE2ETestTemplate.md](../assets/NavigationE2ETestTemplate.md) - Layer 5 end-to-end integration test with `MainActivity`, `@TestInstallIn`, and rule ordering.
 
 ## Automated Verification Scripts
 
 - [verify_skills.py](../scripts/verify_skills.py) - Automated test suite verifying agentskills.io compliance, relative link integrity, Kotlin syntax, README template catalogs, and 5-Layer Test Pyramid architectural rules across all 22 skill modules.
-
-## References
-
-- [domain-usecase](../../domain-usecase/references/documentation.md) - Pure Kotlin business logic interactors (Layer 1 target).
-- [data-repository](../../data-repository/references/documentation.md) - Two-tier caching and outbox synchronization (Layer 1–3 target).
-- [ui-viewmodel](../../ui-viewmodel/references/documentation.md) - StateFlow lifecycle and UDF mapping (Layer 2 target).
-- [core-database-item-dao](../../core-database-item-dao/references/documentation.md) - Room DAO local storage (Layer 3 target).
-- [ui-screen](../../ui-screen/references/documentation.md) - Stateless Compose screen components (Layer 4 target).
-- [app-navigation](../../app-navigation/references/documentation.md) - AppNavHost and Navigation 3 integration (Layer 5 target).
-
-## Documentation Web Links
-
-- [MockK Kotlin Mocking Library](https://github.com/mockk/mockk) | [Return Zero Testing Guide](https://returnzero.dev/study/mobile/design/android-app-template#testing)
-- [Android Official Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies) | [Return Zero Build Systems](https://returnzero.dev/study/mobile/design/android-app-template#build-systems)
-- [Kotlinx Coroutines Test Guide](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
-- [CashApp Paparazzi Library](https://github.com/cashapp/paparazzi) | [Robolectric JVM Android Shadows](https://robolectric.org/)
-
-## Dependencies (Version Catalog)
-
-```toml
-[versions]
-junit4 = "4.13.2"
-truth = "1.4.2"
-mockk = "1.13.12"
-kotlinx-coroutines = "1.9.0"
-robolectric = "4.13"
-paparazzi = "1.3.4"
-androidx-test = "1.6.1"
-androidx-test-orchestrator = "1.5.0"
-hilt = "2.51.1"
-
-[libraries]
-# Layer 1 & 2: JVM Unit & Coroutine Testing
-test-junit4 = { module = "junit:junit", version.ref = "junit4" }
-test-truth = { module = "com.google.truth:truth", version.ref = "truth" }
-test-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-test-mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
-test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
-# Layer 3: Robolectric Local Storage
-test-robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
-test-room = { module = "androidx.room:room-testing", version.ref = "room" }
-test-workmanager = { module = "androidx.work:work-testing", version.ref = "workManager" }
-# Layer 4: Screenshot & Compose Testing
-test-compose-ui = { module = "androidx.compose.ui:ui-test-junit4" }
-test-compose-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
-# Layer 5: Instrumentation & Hilt
-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }
-test-rules = { module = "androidx.test:rules", version.ref = "androidx-test" }
-test-orchestrator = { module = "androidx.test:orchestrator", version.ref = "androidx-test-orchestrator" }
-test-hilt = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
-test-hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
-```

@@ -1,6 +1,6 @@
 ---
 name: arch-testing-strategies
-description: Implement the 5-layer Android test pyramid across pure JVM unit tests, ViewModel coroutines tests, Robolectric local storage, Paparazzi screenshots, and GMD navigation tests.
+description: Implement the 5-layer Android test pyramid across pure JVM unit tests, ViewModel coroutines tests, Robolectric local storage, Compose screenshot tests, and GMD navigation tests.
 license: Apache-2.0
 metadata:
   author: vrickey123
@@ -9,7 +9,7 @@ metadata:
   - Testing Strategies
   - Test Pyramid
   - Robolectric
-  - Paparazzi
+  - Compose Screenshot Testing
   - MockK
   - Coroutines Test
   - Compose UI Test
@@ -24,7 +24,7 @@ metadata:
 | Layer 1: JVM Unit Tests | Pure Kotlin business logic, UseCases, and Three-Model mappers in `src/test` (<10ms). |
 | Layer 2: ViewModel Coroutines | StateFlow emissions, `WhileSubscribed(5_000)`, `StandardTestDispatcher`, and `kotlinx-coroutines-test` in `src/test` (<50ms). |
 | Layer 3: Storage & Workers | Headless Room SQLite DAOs and WorkManager background sync using Robolectric (`src/test`) or Fake DAOs. |
-| Layer 4: Compose UI & Paparazzi | Golden screenshot pixel-diff on JVM (Paparazzi) or Instrumented Compose UI tests in `src/androidTest`. |
+| Layer 4: Compose UI & Screenshot Testing | Golden preview screenshot tests or Instrumented Compose UI tests in `src/androidTest`. |
 | Layer 5: Instrumentation E2E | Real device / GMD navigation flows with Hilt `@TestInstallIn` in `src/androidTest`. |
 | Test Doubles Taxonomy | Stateful Fakes (preferred for state/Flows) and MockK (mandatory for interaction verification). |
 
@@ -37,6 +37,7 @@ metadata:
 5. **Hilt Rule Ordering (Layer 5)**: In instrumentation tests, `HiltAndroidRule(this)` must have `order = 0` before `createAndroidComposeRule` (`order = 1`).
 6. **Directory Placement for Compose UI Tests (`src/androidTest`)**: Instrumented Compose UI & Semantics tests (`createComposeRule`, `createAndroidComposeRule`) MUST be located in `src/androidTest/kotlin/` using `@RunWith(AndroidJUnit4::class)` per official Android Compose testing documentation.
 7. **Directory Placement for JVM Unit Tests (`src/test`)**: Pure Kotlin UseCases, Mappers, ViewModels, and Fake DAOs / Fake Data Sources MUST be located in `src/test/kotlin/` using plain JUnit 4 / `kotlinx-coroutines-test` for instant (<10ms) execution.
+8. **Official Compose Screenshot Testing**: For Compose Preview Screenshot testing, refer to the official Android documentation (`https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites`) or install the official Android `testing-setup` skill (`android skills add testing-setup`). Do not use Paparazzi.
 
 ## Code Templates & Assets
 
@@ -51,7 +52,6 @@ metadata:
 - [RoomDaoRobolectricTestTemplate.md](assets/RoomDaoRobolectricTestTemplate.md): Layer 3 Robolectric test for Room SQLite DAO.
 - [WorkManagerRobolectricTestTemplate.md](assets/WorkManagerRobolectricTestTemplate.md): Layer 3 Robolectric test for background outbox workers.
 - [ComposeUiTestTemplate.md](assets/ComposeUiTestTemplate.md): Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
-- [ScreenshotPaparazziTestTemplate.md](assets/ScreenshotPaparazziTestTemplate.md): Layer 4 JVM golden screenshot pixel-diff test.
 - [NavigationE2ETestTemplate.md](assets/NavigationE2ETestTemplate.md): Layer 5 Hilt-instrumented navigation integration test in `src/androidTest`.
 
 ## Executable Scripts
@@ -63,9 +63,10 @@ metadata:
 - [Testing Strategies Documentation](references/documentation.md)
 - [MockK Kotlin Mocking Library](https://github.com/mockk/mockk)
 - [Android Official Testing Strategies](https://developer.android.com/training/testing/fundamentals/strategies)
+- [Android Compose Screenshot Testing](https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites)
 
 ## Trigger Phrases
 
 - "5-layer test pyramid", "MainDispatcherRule", "Robolectric Room test"
-- "Paparazzi screenshot test", "MockK unit test", "shift-left testing"
-- "src/androidTest Compose UI test", "ComposeUiTestTemplate"
+- "Compose screenshot test", "MockK unit test", "shift-left testing"
+- "src/androidTest Compose UI test", "ComposeUiTestTemplate", "android skills add testing-setup"

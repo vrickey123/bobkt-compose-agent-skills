@@ -193,7 +193,7 @@ for testing prompt recipes:
 | Application | `AppNav`           | Android | composeTestRule    | `androidTest` | Scaffold an AppNav E2E instrumentation test with bobkt templates.                 |
 | Feature     | `FooScreen`        | Android | composeTestRule    | `androidTest` | Scaffold an ArticleScreen Compose UI test with bobkt templates.                   |
 | Feature     | `FooSyncWorker`    | JVM     | Robolectric        | `test`        | Scaffold an ArticleSyncWorker Robolectric test with bobkt templates.              |
-| Component   | `FooListItemCard`  | JVM     | JUnit4 (Paparazzi) | `test`        | Scaffold an ArticleListItemCard Paparazzi screenshot test with bobkt templates.   |
+| Component   | `FooListItemCard`  | Android | composeTestRule    | `androidTest` | Scaffold an ArticleListItemCard Compose UI test with bobkt templates.   |
 | Component   | `FooItemEntityDao` | JVM     | Robolectric        | `test`        | Scaffold an ArticleItemEntityDao Robolectric test with bobkt templates.           |
 | Component   | `FooViewModel`     | JVM     | JUnit4             | `test`        | Scaffold an ArticleListViewModel coroutines test with bobkt templates.            |
 | Unit        | `FooMapper`        | JVM     | JUnit4             | `test`        | Scaffold an ArticleMapper unit test with bobkt templates.                         |
@@ -342,7 +342,6 @@ agent.
     - [`WorkManagerRobolectricTestTemplate.md`](arch-testing-strategies/assets/WorkManagerRobolectricTestTemplate.md)
   - Layer 4 (Compose UI & Screenshot)
     - [`ComposeUiTestTemplate.md`](arch-testing-strategies/assets/ComposeUiTestTemplate.md)
-    - [`ScreenshotPaparazziTestTemplate.md`](arch-testing-strategies/assets/ScreenshotPaparazziTestTemplate.md)
   - Layer 5 (E2E Instrumentation)
     - [`NavigationE2ETestTemplate.md`](arch-testing-strategies/assets/NavigationE2ETestTemplate.md)
   - Test Scaffolding Prompts
