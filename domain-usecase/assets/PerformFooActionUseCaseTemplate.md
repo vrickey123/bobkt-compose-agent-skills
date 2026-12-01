@@ -1,6 +1,8 @@
 ```kotlin
 package com.example.feature.foo_list.api.usecase
 
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_list.api.model.FooActionKind
 import com.example.feature.foo_list.api.repository.FooItemsRepository
 import javax.inject.Inject
@@ -21,7 +23,7 @@ class PerformFooActionUseCase @Inject constructor(
         itemId: String,
         kind: FooActionKind,
         payload: String? = null
-    ) {
+    ): Result<Unit, DataError.Network> {
         // Business logic validation
         if (kind == FooActionKind.COMMENT) {
             require(!payload.isNullOrBlank()) { "Comment body cannot be blank" }
@@ -29,7 +31,7 @@ class PerformFooActionUseCase @Inject constructor(
         }
 
         // Delegate mutation to repository (which executes atomic cache update + outbox queue)
-        repository.performAction(itemId = itemId, kind = kind, payload = payload)
+        return repository.performAction(itemId = itemId, kind = kind, payload = payload)
     }
 }
 ```

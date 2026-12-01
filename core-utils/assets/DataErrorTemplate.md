@@ -22,6 +22,7 @@ sealed interface DataError : RootError {
         TOO_MANY_REQUESTS,
         SERVER_ERROR,
         SERIALIZATION,
+        BAD_INPUT,
         UNKNOWN
     }
 

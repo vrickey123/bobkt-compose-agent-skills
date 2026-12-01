@@ -1,6 +1,8 @@
 ```kotlin
 package com.example.feature.foo_detail.api.usecase
 
+import com.example.core.utils.DataError
+import com.example.core.utils.Result
 import com.example.feature.foo_detail.api.model.FooItemDetail
 import com.example.feature.foo_list.api.repository.FooItemsRepository
 import kotlinx.coroutines.flow.Flow
@@ -14,12 +16,18 @@ import javax.inject.Inject
 class GetFooItemDetailUseCase @Inject constructor(
     private val fooItemsRepository: FooItemsRepository
 ) {
-    operator fun invoke(itemId: String): Flow<FooItemDetail> =
+    operator fun invoke(itemId: String): Flow<Result<FooItemDetail, DataError.Local>> =
         combine(
             fooItemsRepository.observeItem(itemId),
             fooItemsRepository.observeComments(itemId)
-        ) { item, comments ->
-            FooItemDetail(item = item, comments = comments)
+        ) { itemResult, commentsResult ->
+            when {
+                itemResult is Result.Error -> Result.Error(itemResult.error)
+                commentsResult is Result.Error -> Result.Error(commentsResult.error)
+                itemResult is Result.Success && commentsResult is Result.Success ->
+                    Result.Success(FooItemDetail(item = itemResult.data, comments = commentsResult.data))
+                else -> Result.Error(DataError.Local.CORRUPTED)
+            }
         }
 }
 ```

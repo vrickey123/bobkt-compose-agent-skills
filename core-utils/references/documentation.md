@@ -1,6 +1,6 @@
 # Core Utilities (Core / Domain)
 
-The `core-utils` module provides fundamental domain error primitives, sealed exception hierarchies, and performance-optimized Kotlin Coroutines/Flow operators used across application layers. In the Return Zero architecture (Deep Dive 04: "Errors are normal, not exceptional"), it strictly differentiates between transient infrastructure errors and permanent client domain errors.
+The `core-utils` module provides fundamental typed domain error primitives (`RootError`, `DataError`, `AuthError`) and a custom sealed `Result<D, E>` wrapper used across application layers. In the Return Zero architecture, it enforces compile-time exhaustive error handling without throwing raw exceptions or leaking `Throwable`.
 
 ---
 
@@ -9,55 +9,39 @@ The `core-utils` module provides fundamental domain error primitives, sealed exc
 | Attribute | Specification |
 | :--- | :--- |
 | **Layer & Scope** | Core Utilities (`:core:utils`) |
-| **Primary API** | `DomainError`, `DomainException`, `catchDomainError` |
+| **Primary API** | `RootError`, `DataError`, `AuthError`, `Result<D, E>` |
 | **Key Collaborators** | Repositories, ViewModels, UseCases |
 
 ---
 
 ## Public API
 
-| Function / Type | Parameters | Return Type | Concurrency / Dispatcher | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `DomainError` | None | `sealed interface` | Pure Type | Strongly-typed hierarchy of domain-level errors (NotFound, Forbidden, BadInput, Unknown). |
-| `DomainException` | `error: DomainError` | `class : Exception()` | Pure Exception | Exception wrapper for carrying typed domain errors across coroutine boundaries. |
-| `catchDomainError()` | `action: suspend (DomainError) -> Unit` | `Flow<T>` | `inline` Flow operator | Zero-allocation Flow exception interceptor and mapper. |
-
----
-
-## Data Models & Schema
-
-### `DomainError` (`Domain Sealed Hierarchy`)
-*Model representing permanent, business-meaningful error outcomes.*
-
-| Variant | Underlying Cause | HTTP Code | UI Presentation |
+| Type | Variant / Properties | Supertype | Description |
 | :--- | :--- | :--- | :--- |
-| `DomainError.NotFound` | Requested resource slug/ID does not exist. | 404 | "Item not found" empty container. |
-| `DomainError.Forbidden` | Authenticated user lacks permission. | 403 | "Access denied" warning container. |
-| `DomainError.BadInput` | Malformed parameter or validation failure. | 400 | Inline form field validation error. |
-| `DomainError.Unknown` | Unmapped error or non-recoverable failure. | 500+ | Generic retry state container. |
+| `RootError` | None | `sealed interface` | Root marker interface for all domain error trees. |
+| `DataError.Network` | `NO_INTERNET`, `REQUEST_TIMEOUT`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `SERVER_ERROR`, `SERIALIZATION`, `BAD_INPUT`, `UNKNOWN` | `DataError : RootError` | Typed network errors mapped from HTTP codes and I/O exceptions. |
+| `DataError.Local` | `DISK_FULL`, `NOT_FOUND`, `CORRUPTED` | `DataError : RootError` | Typed local storage errors emitted by Room observation flows. |
+| `AuthError` | `Registration.EMAIL_TAKEN`, `Registration.PASSWORD_TOO_WEAK` | `RootError` | Modular domain error tree extending `RootError`. |
+| `Result<out D, out E : RootError>` | `Success(data: D)`, `Error(error: E)` | `sealed interface` | Custom typed result wrapper replacing `kotlin.Result`. |
 
 ---
 
 ## Code Example
 
 ```kotlin
-sealed interface DomainError {
-    data object NotFound : DomainError
-    data object Forbidden : DomainError
-    data object BadInput : DomainError
-    data class Unknown(val code: Int) : DomainError
+sealed interface RootError
+
+sealed interface DataError : RootError {
+    enum class Network : DataError {
+        NO_INTERNET, REQUEST_TIMEOUT, UNAUTHORIZED, FORBIDDEN,
+        NOT_FOUND, TOO_MANY_REQUESTS, SERVER_ERROR, SERIALIZATION, BAD_INPUT, UNKNOWN
+    }
+    enum class Local : DataError { DISK_FULL, NOT_FOUND, CORRUPTED }
 }
 
-class DomainException(val error: DomainError) : Exception()
-
-inline fun <T> Flow<T>.catchDomainError(
-    crossinline action: suspend (DomainError) -> Unit
-): Flow<T> = catch { exception ->
-    val mappedError = when (exception) {
-        is DomainException -> exception.error
-        else -> DomainError.Unknown(500)
-    }
-    action(mappedError)
+sealed interface Result<out D, out E : RootError> {
+    data class Success<out D>(val data: D) : Result<D, Nothing>
+    data class Error<out E : RootError>(val error: E) : Result<Nothing, E>
 }
 ```
 
@@ -66,13 +50,13 @@ inline fun <T> Flow<T>.catchDomainError(
 ## Architectural Rules & Guardrails
 
 ### 1. Zero Android Platform Dependencies
-`core-utils` must remain pure Kotlin. Domain error types and Flow extension operators must not import Android SDK classes (`android.*`), maintaining testability and cross-module portability.
+`core-utils` must remain pure JVM Kotlin. Domain error types and `Result` must not import Android SDK classes (`android.*`), maintaining fast unit testability and cross-module portability.
 
-### 2. Zero-Allocation Flow Operators
-High-frequency hot flows (such as feed item streams or search queries) must not allocate closure objects on every emission or error check. Use `inline` and `crossinline` on Flow extension functions to eliminate lambda runtime allocations.
+### 2. Avoid `kotlin.Result<T>` at Repository Boundaries
+`kotlin.Result<T>` hardcodes failures to `Throwable` and traps `CancellationException` inside `runCatching`. Always use the custom `Result<D, E : RootError>` sealed interface.
 
-### 3. Model Permanent Domain Failures Explicitly
-Never expose raw HTTP status codes (e.g. 404, 403) or Retrofit `HttpException` directly to the UI layer. All permanent failures must be converted into domain types before reaching ViewModels or Composables.
+### 3. Model Domain Failures Exhaustively
+Never expose raw HTTP status codes (e.g. 404, 403) or Retrofit `HttpException` to UseCases or ViewModels. Repositories must map infrastructure exceptions into typed `DataError` values before returning or emitting.
 
 ---
 
@@ -80,21 +64,20 @@ Never expose raw HTTP status codes (e.g. 404, 403) or Retrofit `HttpException` d
 
 | Anti-Pattern | Why It Fails | Canonical Remediation |
 | :--- | :--- | :--- |
-| **Leaking HTTP Exceptions to UI** | Propagating `IOException` or `HttpException` to ViewModels forces UI layers to know about network transport details. | Convert HTTP exceptions to `DomainError` in repository before emitting. |
-| **Treating 5xx Errors as Domain Errors** | Transient errors (500, 502, timeouts) belong to network retry budgets; converting to domain errors aborts automatic retry recovery. | Let OkHttp retry interceptor manage 5xx errors. |
-| **Non-Inlined Hot Flow Operators** | Allocates new closure objects on every emission, triggering GC pauses during fast list scrolling. | Mark utility Flow operators as `inline` with `crossinline` lambdas. |
+| **Leaking HTTP Exceptions to UI** | Propagating `IOException` or `HttpException` couples UI layers to network transport details. | Map exceptions to `DataError` via `safeNetworkCall` in Repository. |
+| **Using `kotlin.Result` / `runCatching`** | `runCatching` catches `CancellationException` and loses compile-time error types. | Return custom `Result<D, E : RootError>` and rethrow `CancellationException`. |
+| **Swallowing Errors with `println(e)`** | Hides failures from callers and stalls UI loading spinners indefinitely. | Explicitly return or emit `Result.Error(...)`. |
 
 ## Implementation Patterns & Templates
-- [DomainErrorTemplate.md](../assets/DomainErrorTemplate.md)
-- [catchDomainErrorTemplate.md](../assets/catchDomainErrorTemplate.md)
+- [DataErrorTemplate.md](../assets/DataErrorTemplate.md)
+- [ResultTemplate.md](../assets/ResultTemplate.md)
 
 ## References
-- [documentation.md](../../arch-error-handling/references/documentation.md)
+- [error_modeling.md](../../data-repository/references/error_modeling.md)
 - [documentation.md](../../core-network/references/documentation.md)
 
 ## Documentation Web Links
 - https://returnzero.dev/study/mobile/design/android-app-template#dd4
-- https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/catch.html
 
 ## Dependencies
 - `org.jetbrains.kotlinx:kotlinx-coroutines-core`

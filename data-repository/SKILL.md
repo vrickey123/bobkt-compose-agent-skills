@@ -26,12 +26,13 @@ metadata:
 | Three-Model Mappers | Lossless mapping across Network DTOs, Room Entities, and Domain Models. |
 
 ## Core Rules & Guardrails
-1. **Convergence Exclusivity**: Upper layers only observe cold `Flow<T>`, oblivious to network vs cache origin.
+1. **Convergence Exclusivity**: Upper layers observe `Flow<Result<T, DataError.Local>>`, oblivious to network vs cache origin.
 2. **Two-Tier Cache Hierarchy**: Read from L1 in-memory mirror first, hydrate from L2 Room, fetch network in background.
 3. **Atomic Outbox Mutations**: Apply local database update and enqueue `OutboxActionEntity` in one atomic transaction.
 4. **Opaque Cursor Pagination**: Drive pagination strictly via `RemoteMediator` and Room `PagingSource`.
 5. **Pattern 1 Default**: Default to `OfflineFirstFooItemsRepositoryTemplate.md`; use `OfflineFirstFooDetailRepositoryTemplate.md` only when requested.
-6. **Repository Exception Modeling**: One-shot and refresh repository methods MUST NOT return `Result<T>`. Instead, wrap HTTP calls, catch infrastructure errors, and throw strongly-typed `DomainException(DomainError)` mapped via `Throwable.toDomainException()`.
+6. **Typed Result Error Modeling**: Never throw `DomainException` or swallow errors (`println(e)`, `printStackTrace()`). `observe*` MUST return `Flow<Result<T, DataError.Local>>` with `.catch { emit(Result.Error(DataError.Local.CORRUPTED)) }`. `refresh*` / `performAction` MUST return `Result<Unit, DataError.Network>` via `safeNetworkCall`.
+7. **Mapping Isolation**: All mapping between Network DTOs, Room Entities, and Domain Models happens exclusively inside the Repository, never in UseCases.
 
 ## Code Templates & Assets
 - [OfflineFirstFooItemsRepositoryTemplate.md](assets/OfflineFirstFooItemsRepositoryTemplate.md): Single source of truth repository interface and implementation.

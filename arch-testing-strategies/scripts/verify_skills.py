@@ -740,6 +740,16 @@ def verify_readme_templates(root_dir: Path, result: VerificationResult, verbose:
             result.add_pass()
 
 
+def find_project_root(root_dir: Path) -> Path:
+    """Locate the Android project root containing settings.gradle.kts."""
+    for parent in root_dir.parents:
+        if (parent / "settings.gradle.kts").exists():
+            return parent
+    if (Path.cwd() / "settings.gradle.kts").exists():
+        return Path.cwd()
+    return root_dir.parents[2] if len(root_dir.parents) >= 3 else Path.cwd()
+
+
 def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
     Verify that all Feature, Core, and Hilt DI dependencies are added
@@ -749,12 +759,9 @@ def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult
         print("  [GRADLE] Checking build.gradle.kts dependencies across all modules...")
 
     search_dirs = [root_dir]
-    if len(root_dir.parents) >= 2:
-        proj_root = root_dir.parents[1]
-        if (proj_root / "settings.gradle.kts").exists():
-            search_dirs.append(proj_root)
-    if (Path.cwd() / "settings.gradle.kts").exists() and Path.cwd() not in search_dirs:
-        search_dirs.append(Path.cwd())
+    proj_root = find_project_root(root_dir)
+    if (proj_root / "settings.gradle.kts").exists() and proj_root not in search_dirs:
+        search_dirs.append(proj_root)
 
     seen_files = set()
     for s_dir in search_dirs:
@@ -843,7 +850,7 @@ def verify_project_remote_datasource_endpoints(root_dir: Path, result: Verificat
     if verbose:
         print("  [REMOTE-DATASOURCE] Checking RemoteDataSource endpoints usage across project...")
 
-    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    proj_root = find_project_root(root_dir)
     remote_ds_files = list(proj_root.rglob("RemoteDataSource.kt"))
 
     for r_file in remote_ds_files:
@@ -889,12 +896,9 @@ def verify_module_namespace_naming_conventions(root_dir: Path, result: Verificat
         print("  [NAMESPACE] Checking module build.gradle.kts namespace naming conventions...")
 
     search_dirs = [root_dir]
-    if len(root_dir.parents) >= 2:
-        proj_root = root_dir.parents[1]
-        if (proj_root / "settings.gradle.kts").exists():
-            search_dirs.append(proj_root)
-    if (Path.cwd() / "settings.gradle.kts").exists() and Path.cwd() not in search_dirs:
-        search_dirs.append(Path.cwd())
+    proj_root = find_project_root(root_dir)
+    if (proj_root / "settings.gradle.kts").exists() and proj_root not in search_dirs:
+        search_dirs.append(proj_root)
 
     # Detect base app package from app/build.gradle.kts if present
     base_app_package = "com.example.fooapp"
@@ -943,7 +947,7 @@ def verify_core_ui_component_previews(root_dir: Path, result: VerificationResult
     if verbose:
         print("  [CORE-UI] Checking core/ui component @Preview annotations...")
 
-    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    proj_root = find_project_root(root_dir)
     for comp_file in proj_root.rglob("core/ui/src/main/kotlin/**/*.kt"):
         if "build/" in str(comp_file) or ".gradle/" in str(comp_file):
             continue
@@ -961,48 +965,117 @@ def verify_repository_error_modeling(root_dir: Path, result: VerificationResult,
     """
     Verify that Repositories adhere to the error modeling invariants:
     1. No e.printStackTrace() or println(e).
-    2. one-shot suspend functions (refresh) return Result.Success or Result.Error.
-    3. flow functions (observe) emit Result.Success or Result.Error.
+    2. One-shot suspend functions (refresh, performAction) return Result<T, E> and concrete
+       implementations explicitly return Result.Success or Result.Error.
+    3. Flow functions (observe) emit Result<T, E> and concrete implementations include
+       .catch { emit(Result.Error(...)) }.
     """
     if verbose:
         print("  [REPOSITORY-ERRORS] Checking repository error modeling invariants...")
 
-    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    proj_root = find_project_root(root_dir)
 
-    # Check both real source files and markdown templates containing repositories
-    repo_files = list(proj_root.rglob("*Repository*.kt")) + list(root_dir.rglob("data-repository/assets/*Repository*.md"))
+    project_repo_files = [
+        f for f in proj_root.rglob("*Repository*.kt")
+        if "build/" not in str(f) and ".gradle/" not in str(f) and "agents/skills" not in str(f)
+    ]
+    template_repo_files = list(root_dir.rglob("data-repository/assets/*Repository*.md"))
+    repo_files = project_repo_files + template_repo_files
 
     for repo_file in repo_files:
-        if "build/" in str(repo_file) or ".gradle/" in str(repo_file):
-            continue
-
         rel_path = str(repo_file.relative_to(proj_root))
         content = repo_file.read_text(encoding="utf-8", errors="replace")
+        is_test_file = repo_file.name.endswith("Test.kt")
 
         # 1. No silent error swallowing
         if "printStackTrace()" in content or "println(e)" in content:
-            result.add_fail(f"Repository Error Violation in {rel_path}: Found 'printStackTrace()' or 'println(e)'. Repositories must explicitly return or emit Result.Error instead of swallowing exceptions.")
+            result.add_fail(
+                f"Repository Error Violation in {rel_path}: Found 'printStackTrace()' or 'println(e)'. "
+                "Repositories must explicitly return or emit Result.Error instead of swallowing exceptions."
+            )
             continue
 
-        # 2. Return types check
-        if "interface " in content or "class " in content:
+        # 2. Return types and concrete Result handling check
+        if not is_test_file and ("interface " in content or "class " in content):
             # Look for refresh / performAction signatures
-            for suspend_match in re.finditer(r"suspend fun (?:refresh|performAction)[^(]*\([^)]*\)\s*:\s*([\w<>,. ?]+)", content):
-                if "Result" not in suspend_match.group(1):
-                    result.add_fail(f"Repository Error Violation in {rel_path}: One-shot suspend function returns '{suspend_match.group(1)}' instead of 'Result<T, E>'.")
+            suspend_matches = list(re.finditer(r"suspend\s+fun\s+(?:refresh\w*|performAction)\s*\([^)]*\)\s*:\s*([^\s{=]+)", content))
+            for suspend_match in suspend_matches:
+                return_type = suspend_match.group(1)
+                if "Result" not in return_type:
+                    result.add_fail(
+                        f"Repository Error Violation in {rel_path}: One-shot suspend function returns '{return_type}' instead of 'Result<T, E>'."
+                    )
+
+            # Concrete repository implementations must explicitly return Result.Success / Result.Error
+            if re.search(r"\bclass\s+OfflineFirst\w*Repository\b", content) and suspend_matches:
+                if "Result.Success" not in content and "Result.Error" not in content:
+                    result.add_fail(
+                        f"Repository Error Violation in {rel_path}: Concrete repository must explicitly return Result.Success or Result.Error."
+                    )
 
             # Look for observe signatures
-            for flow_match in re.finditer(r"fun observe[^(]*\([^)]*\)\s*:\s*Flow<([^>]+)>", content):
-                if "Result" not in flow_match.group(1):
-                    result.add_fail(f"Repository Error Violation in {rel_path}: Flow function emits '{flow_match.group(1)}' instead of 'Result<T, E>'.")
-            if flow_match and "Result" not in flow_match.group(1):
-                result.add_fail(f"Repository Error Violation in {rel_path}: Flow function emits '{flow_match.group(1)}' instead of 'Result<T, E>'.")
+            for flow_match in re.finditer(r"fun\s+observe\w*\s*\([^)]*\)\s*:\s*Flow<([^>]+(?:<[^>]+>)*)>", content):
+                emitted_type = flow_match.group(1)
+                if "Result" not in emitted_type:
+                    result.add_fail(
+                        f"Repository Error Violation in {rel_path}: Flow function emits '{emitted_type}' instead of 'Result<T, E>'."
+                    )
 
-            # Look for catch and emit
-            if "Flow<Result" in content and "catch" not in content and "emit(Result.Error" not in content:
-                result.add_fail(f"Repository Error Violation in {rel_path}: Flow observer missing '.catch { emit(Result.Error(...)) }' block for downstream safety.")
+            # Concrete Flow observers must catch errors and emit Result.Error
+            if re.search(r"\bclass\s+OfflineFirst\w*Repository\b", content) and "Flow<Result" in content:
+                if "catch" not in content or "emit(Result.Error" not in content:
+                    result.add_fail(
+                        f"Repository Error Violation in {rel_path}: Flow observer missing '.catch { emit(Result.Error(...)) }' block for downstream safety."
+                    )
 
         result.add_pass()
+
+
+def verify_domain_usecase_isolation(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that Domain UseCases maintain strict data mapping isolation:
+    1. Scan all files containing 'UseCase' (project source and skill templates).
+    2. Fail if any UseCase imports or references Network* DTOs, *Entity classes,
+       or calls .toDomain() / .toEntity() / .toEntities() mapping functions.
+    """
+    if verbose:
+        print("  [USECASE-ISOLATION] Checking Domain UseCase mapping isolation invariants...")
+
+    proj_root = find_project_root(root_dir)
+    project_usecase_files = [
+        f for f in proj_root.rglob("*UseCase*.kt")
+        if "build/" not in str(f) and ".gradle/" not in str(f) and "agents/skills" not in str(f)
+    ]
+    template_usecase_files = list(root_dir.rglob("domain-usecase/assets/*UseCase*.md"))
+
+    for uc_file in project_usecase_files + template_usecase_files:
+        if uc_file.name.endswith("Test.kt"):
+            continue
+
+        rel_path = str(uc_file.relative_to(proj_root))
+        content = uc_file.read_text(encoding="utf-8", errors="replace")
+
+        network_dto_match = re.search(r"\bNetwork[A-Z][a-zA-Z0-9_]*\b", content)
+        entity_match = re.search(r"\b[A-Z][a-zA-Z0-9_]*Entity\b", content)
+        mapper_call_match = re.search(r"\.(toDomain|toEntity|toEntities)\s*\(", content)
+
+        if network_dto_match:
+            result.add_fail(
+                f"Domain UseCase Isolation Violation in {rel_path}: "
+                f"References Network DTO '{network_dto_match.group(0)}'. UseCases must never import or map Network DTOs."
+            )
+        elif entity_match:
+            result.add_fail(
+                f"Domain UseCase Isolation Violation in {rel_path}: "
+                f"References Room Entity '{entity_match.group(0)}'. UseCases must never import or map Room Entities."
+            )
+        elif mapper_call_match:
+            result.add_fail(
+                f"Domain UseCase Isolation Violation in {rel_path}: "
+                f"Calls data mapper '{mapper_call_match.group(0)}'. All data mapping happens exclusively inside the Repository."
+            )
+        else:
+            result.add_pass()
 
 
 def verify_viewmodel_uistate_test_coverage(root_dir: Path, result: VerificationResult, verbose: bool = False):
@@ -1013,7 +1086,7 @@ def verify_viewmodel_uistate_test_coverage(root_dir: Path, result: VerificationR
     if verbose:
         print("  [VIEWMODEL-TEST] Checking ViewModelTest UiState coverage (Loading, Success, Error)...")
 
-    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    proj_root = find_project_root(root_dir)
     vm_test_files = list(proj_root.rglob("*ViewModelTest.kt"))
 
     for vm_file in vm_test_files:
@@ -1113,6 +1186,10 @@ def main():
             print(f"{BLUE}Checking root README.md template links...{RESET}")
         verify_readme_templates(workspace_root, result, args.verbose)
 
+    if run_all or args.rules or args.gradle:
+        verify_repository_error_modeling(workspace_root, result, args.verbose)
+        verify_domain_usecase_isolation(workspace_root, result, args.verbose)
+
     if run_all or args.gradle:
         if args.verbose:
             print(f"{BLUE}Checking build.gradle.kts module dependencies & namespace conventions...{RESET}")
@@ -1120,8 +1197,6 @@ def main():
         verify_project_remote_datasource_endpoints(workspace_root, result, args.verbose)
         verify_module_namespace_naming_conventions(workspace_root, result, args.verbose)
         verify_core_ui_component_previews(workspace_root, result, args.verbose)
-        verify_viewmodel_uistate_test_coverage(workspace_root, result, args.verbose)
-        verify_repository_error_modeling(workspace_root, result, args.verbose)
         verify_viewmodel_uistate_test_coverage(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
