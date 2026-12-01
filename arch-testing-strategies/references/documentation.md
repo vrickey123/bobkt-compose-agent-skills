@@ -90,9 +90,11 @@ For Compose Preview Screenshot testing, refer to the official Android documentat
 - [MainDispatcherRuleTemplate.md](../assets/MainDispatcherRuleTemplate.md) - Reusable JUnit 4 test watcher swapping `Dispatchers.Main` with `StandardTestDispatcher`.
 - [FakeFooItemsRepositoryTemplate.md](../assets/FakeFooItemsRepositoryTemplate.md) - Working in-memory fake repository backed by `MutableStateFlow`.
 - [ViewModelCoroutinesTestTemplate.md](../assets/ViewModelCoroutinesTestTemplate.md) - Layer 2 ViewModel coroutines, virtual clock, and backgroundScope StateFlow tests.
+- [ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md](../assets/ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md) - Layer 2 ViewModel tests for discriminated `Live`/`Cached`/`Offline`/`Empty` pull-to-refresh states.
 - [RoomDaoRobolectricTestTemplate.md](../assets/RoomDaoRobolectricTestTemplate.md) - Layer 3 headless in-memory Room SQLite DAO queries and Flow observation.
 - [WorkManagerRobolectricTestTemplate.md](../assets/WorkManagerRobolectricTestTemplate.md) - Layer 3 background outbox worker execution using `TestListenableWorkerBuilder`.
 - [ComposeUiTestTemplate.md](../assets/ComposeUiTestTemplate.md) - Layer 4 instrumented Compose UI semantics and node interaction test in `src/androidTest`.
+- [ComposeUiTestStaleWhileRevalidateTemplate.md](../assets/ComposeUiTestStaleWhileRevalidateTemplate.md) - Layer 4 instrumented Compose UI test for `FooListStaleWhileRevalidateScreen`.
 - [NavigationE2ETestTemplate.md](../assets/NavigationE2ETestTemplate.md) - Layer 5 end-to-end integration test with `MainActivity`, `@TestInstallIn`, and rule ordering.
 
 ## Automated Verification Scripts

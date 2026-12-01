@@ -20,8 +20,9 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- | :--- | :--- | :--- |
 | `uiState` (`FooListViewModel`) | None | `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes current list LCE state; configured with `SharingStarted.WhileSubscribed(5_000)` to preserve state across rotation. |
 | `isOffline` (`FooListViewModel`) | None | `StateFlow<Boolean>` | Hot `StateFlow` (`viewModelScope`) | Exposes active connectivity state for non-blocking offline banner (Return Zero DD4). |
-| `onRefresh()` (`FooListViewModel`) | None | `Unit` | `viewModelScope.launch` | Triggers head-page refresh via `RefreshFooItemsUseCase`; toggles transient `isRefreshing` state. |
+| `onRefresh()` (`FooListViewModel`) | None | `Unit` | `viewModelScope.launch` | Triggers head-page refresh via `RefreshFooItemsUseCase`; toggles `isRefreshing` and maps errors via `toStringRes()`. |
 | `onLikeClicked()` (`FooListViewModel`) | `itemId: String` | `Unit` | `viewModelScope.launch` | Dispatches optimistic mutation (<16ms) via `PerformFooActionUseCase`. |
+| `onSnackbarMessageShown()` (`FooListViewModel`) | `messageId: Long` | `Unit` | Main Thread | Clears consumed `UserMessage` from state after snackbar display. |
 | `uiState` (`FooDetailViewModel`) | None | `StateFlow<FooDetailUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes detail presentation model stream (`FooItemDetail`) combining item and comments (Pattern 1). |
 | `uiState` (`FooDetailPattern2ViewModel`) | None | `StateFlow<FooDetailPattern2UiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes full-content detail model stream (`FooDetail`) with polymorphic insets (Pattern 2). |
 | `onLikeClicked()` (`FooDetailViewModel`) | None | `Unit` | `viewModelScope.launch` | Dispatches optimistic like action for the current item ID bound via `SavedStateHandle`. |
@@ -30,15 +31,15 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 
 ## Data Models & Schema
 
-### `FooListUiState` (`UI State`)
-*LCE hierarchy modeling list loading, success, and error states.*
+### `FooListUiState` (`Discriminated Stale-While-Revalidate`)
+*Freshness & connectivity hierarchy for pull-to-refresh list screens (`Live`, `Cached`, `Offline`, `Empty`).*
 
 | State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `FooListUiState.Loading.isRefreshing` | `Boolean` | Required | `false` | True when pull-to-refresh swipe indicator is active. |
-| `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Cached domain items emitted from Room via `ObserveFooItemsUseCase()`. |
-| `FooListUiState.Success.syncErrorRes` | `@StringRes Int?` | Nullable | `null` | Non-blocking sync error resource mapped from `DataError.Network.toStringRes()`. |
-| `FooListUiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized error resource mapped from `DataError.Local.toStringRes()`. |
+| `FooListUiState.Live` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items online without active refresh. |
+| `FooListUiState.Cached` | `items: List<FooItem>, refreshing: Boolean` | Required | — | Cached items displayed during pull-to-refresh revalidation. |
+| `FooListUiState.Offline` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items offline (never shows spinner); optional snackbar message. |
+| `FooListUiState.Empty` | `data object` | N/A | — | Empty state when no local cache is available. |
 
 ### `FooDetailUiState` (`UI State`)
 *LCE hierarchy modeling detail item state (Pattern 1).*
@@ -75,18 +76,22 @@ class FooListViewModel @Inject constructor(
 
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItemsUseCase(),
-        isRefreshing
-    ) { dbResult, refreshing ->
-        when {
-            refreshing && dbResult !is Result.Success -> FooListUiState.Loading(isRefreshing = true)
-            dbResult is Result.Success -> FooListUiState.Success(items = dbResult.data)
-            dbResult is Result.Error -> FooListUiState.Error(dbResult.error.toStringRes())
-            else -> FooListUiState.Loading(isRefreshing = refreshing)
+        isRefreshing,
+        isOffline,
+        userMessage
+    ) { result, refreshing, offline, message ->
+        when (result) {
+            is Result.Success -> when {
+                offline -> FooListUiState.Offline(result.data, message)
+                refreshing -> FooListUiState.Cached(result.data, refreshing = true)
+                else -> FooListUiState.Live(result.data, message)
+            }
+            is Result.Error -> FooListUiState.Empty
         }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = FooListUiState.Loading(isRefreshing = false)
+        initialValue = FooListUiState.Empty
     )
 
     fun onRefresh() {
@@ -131,31 +136,24 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 | **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it, or use `try / finally` without a broad `catch (e: Exception)` when calling UseCases that return typed `Result`. |
 
 ---
-
 ## Implementation Patterns & Templates
-- [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
+- [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
 - [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)
 - [FooDetailViewModelTemplate_Pattern2.md](../assets/FooDetailViewModelTemplate_Pattern2.md)
 - [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md)
 - [DataErrorToStringResTemplate.md](../../core-ui/assets/DataErrorToStringResTemplate.md)
 - [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
 
----
-
 ## References
 - [documentation.md](../../arch-mobile-client-unidirectional-data-flow/references/documentation.md)
 - [documentation.md](../../ui-screen/references/documentation.md)
 - [documentation.md](../../app-navigation/references/documentation.md)
-
----
 
 ## Documentation Web Links
 - https://returnzero.dev/study/mobile/concepts/architecture
 - https://returnzero.dev/study/mobile/concepts/state-management
 - https://developer.android.com/topic/libraries/architecture/viewmodel
 - https://developer.android.com/kotlin/flow/stateflow-and-sharedflow
-
----
 
 ## Dependencies
 - `androidx.lifecycle:lifecycle-viewmodel-ktx`

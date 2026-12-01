@@ -117,7 +117,7 @@ While this library intentionally avoids cloud-specific vendor SDKs or backend he
 | Template Archetype | Location | Abstracted Role & Invariant Guardrails |
 | :--- | :--- | :--- |
 | **`FooListScreenTemplate.md`** | `ui-screen/assets/` | Stateless Compose UI screen with pull-to-refresh, stable `LazyColumn` keys, hoisted callbacks, and zero nested `Scaffold` composables. |
-| **`FooListViewModelTemplate.md`** | `ui-viewmodel/assets/` | Hilt ViewModel combining cold domain repository flows with `NetworkObserver` via `stateIn(SharingStarted.WhileSubscribed(5_000))`. |
+| **`FooListPullToRefreshViewModelTemplate.md`** | `ui-viewmodel/assets/` | Hilt ViewModel combining cold domain repository flows with `NetworkObserver` and pull-to-refresh via `stateIn(SharingStarted.WhileSubscribed(5_000))`. |
 | **`OfflineFirstFooItemsRepositoryTemplate.md`** | `data-repository/assets/` | Two-tier caching ladder (L1 `MutableStateFlow` <100ms cold start, L2 Room DB) with atomic `@Transaction` optimistic outbox writes. |
 | **`FooItemTemplate.md`** | `data-model/assets/` | Clean domain entity completely isolated from Android SDK imports, Room annotations, and network wire serialization. |
 | **`FooListItemCardTemplate.md`** | `ui-screen/assets/` | Modular Tier-4 card composable encapsulating media previews, title/body layout, and interactive engagement slots. |

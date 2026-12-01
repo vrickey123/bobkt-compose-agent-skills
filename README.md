@@ -274,15 +274,17 @@ agent.
     - [`AuthRepositoryTemplate.md`](data-repository/assets/AuthRepositoryTemplate.md)
 - `:feature:*`
   - `:feature:foo-list`
-    - [`FooListViewModelTemplate.md`](ui-viewmodel/assets/FooListViewModelTemplate.md)
+    - [`FooListPullToRefreshViewModelTemplate.md`](ui-viewmodel/assets/FooListPullToRefreshViewModelTemplate.md)
     - [`FooUiStateTemplate.md`](arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md)
     - [`FooListScreenTemplate.md`](ui-screen/assets/FooListScreenTemplate.md)
+    - [`FooListScreenStaleWhileRevalidateTemplate.md`](ui-screen/assets/FooListScreenStaleWhileRevalidateTemplate.md)
     - [`FooListContentTemplate.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListContentTemplate.md)
     - [`FooListTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListTemplate_MVVM.md)
     - [`FooListItemTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListItemTemplate_MVVM.md)
     - [`FooListScreenTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListScreenTemplate_MVVM.md)
     - [`FooListViewModelTemplate_MVVM.md`](arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
     - [`FooScreenPreviewsTemplate.md`](ui-screen/assets/FooScreenPreviewsTemplate.md)
+    - [`FooScreenPreviewsStaleWhileRevalidateTemplate.md`](ui-screen/assets/FooScreenPreviewsStaleWhileRevalidateTemplate.md)
     - [`HiltViewModelTemplate_FeatureViewModel.md`](arch-hilt-dependency-injection/assets/HiltViewModelTemplate_FeatureViewModel.md)
   - `:feature:foo-detail`
     - [`FooDetailViewModelTemplate.md`](ui-viewmodel/assets/FooDetailViewModelTemplate.md) (Pattern 1)
@@ -342,6 +344,7 @@ agent.
     - [`MockkInteractionUnitTestTemplate.md`](arch-testing-strategies/assets/MockkInteractionUnitTestTemplate.md)
   - Layer 2 (ViewModel Coroutines)
     - [`ViewModelCoroutinesTestTemplate.md`](arch-testing-strategies/assets/ViewModelCoroutinesTestTemplate.md)
+    - [`ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md`](arch-testing-strategies/assets/ViewModelCoroutinesTestStaleWhileRevalidateTemplate.md)
     - [`MainDispatcherRuleTemplate.md`](arch-testing-strategies/assets/MainDispatcherRuleTemplate.md)
     - [`FakeFooItemsRepositoryTemplate.md`](arch-testing-strategies/assets/FakeFooItemsRepositoryTemplate.md)
   - Layer 3 (Robolectric Storage)
@@ -349,6 +352,7 @@ agent.
     - [`WorkManagerRobolectricTestTemplate.md`](arch-testing-strategies/assets/WorkManagerRobolectricTestTemplate.md)
   - Layer 4 (Compose UI & Screenshot)
     - [`ComposeUiTestTemplate.md`](arch-testing-strategies/assets/ComposeUiTestTemplate.md)
+    - [`ComposeUiTestStaleWhileRevalidateTemplate.md`](arch-testing-strategies/assets/ComposeUiTestStaleWhileRevalidateTemplate.md)
   - Layer 5 (E2E Instrumentation)
     - [`NavigationE2ETestTemplate.md`](arch-testing-strategies/assets/NavigationE2ETestTemplate.md)
   - Test Scaffolding Prompts

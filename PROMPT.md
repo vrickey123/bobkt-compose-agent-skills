@@ -65,8 +65,8 @@ When you only need to scaffold a single specific class or entity, prompt your ag
 | **Remote DataSource** | `RemoteDataSourceTemplate.md` | Scaffold an 'ArticleRemoteDataSource' interface using `RemoteDataSourceTemplate.md`. |
 | **Room Entity** | `FooItemEntityTemplate.md` | Scaffold an 'ArticleEntity' using `FooItemEntityTemplate.md`. |
 | **Room DAO** | `FooItemEntityDaoTemplate.md` | Scaffold an 'ArticleEntityDao' using `FooItemEntityDaoTemplate.md`. |
-| **UI Screen** | `FooListScreenTemplate.md` | Scaffold an 'ArticleListScreen' composable using `FooListScreenTemplate.md`. |
-| **UI ViewModel** | `FooListViewModelTemplate.md` | Scaffold an 'ArticleListViewModel' using `FooListViewModelTemplate.md`. |
+| **UI Screen** | `FooListScreenTemplate.md` | Scaffold an 'ArticleListScreen' composable using `FooListScreenTemplate.md` (or `FooListScreenStaleWhileRevalidateTemplate.md` for pull-to-refresh). |
+| **UI ViewModel** | `FooListPullToRefreshViewModelTemplate.md` | Scaffold an 'ArticleListViewModel' using `FooListPullToRefreshViewModelTemplate.md`. |
 | **UI State** | `FooUiStateTemplate.md` | Scaffold an 'ArticleUiState' using `FooUiStateTemplate.md`. |
 | **Hilt DI Module** | `FooItemsRepositoryHiltModuleTemplate.md` | Scaffold an 'ArticleRepositoryHiltModule' using `FooItemsRepositoryHiltModuleTemplate.md`. |
 
