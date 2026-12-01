@@ -22,7 +22,7 @@ metadata:
 | `*Route` Composable | Stateful screen container collecting ViewModel UiState and hoisting navigation. |
 | `*Screen` Composable | Pure stateless composable taking immutable `UiState` and event lambdas. |
 | `LazyColumn` Keying | Recomposition-stable item identity (`key = { it.id }`) preventing layout jank. |
-| 6-Tier UI Hierarchy | Architectural ladder (`App` $\rightarrow$ `Screen` $\rightarrow$ `Page` $\rightarrow$ `Card` $\rightarrow$ `Component` $\rightarrow$ `Token`). |
+| 8-Tier UI Hierarchy | Architectural ladder (`App` $\rightarrow$ `Route` $\rightarrow$ `Screen` $\rightarrow$ `Pager (Optional)` $\rightarrow$ `Content` $\rightarrow$ `List (Optional)` $\rightarrow$ `Component` $\rightarrow$ `Token`). |
 | Screen Previews | Headless `@Preview` composables rendering Loading, Content, and Error states. |
 
 ## Core Rules & Guardrails

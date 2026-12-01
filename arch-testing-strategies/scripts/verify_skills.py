@@ -563,6 +563,18 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                     else:
                         result.add_pass()
 
+        # Rule 16: Core UI Component Dedicated @Preview Invariant
+        if ("Component" in md_file.name or skill_name == "core-ui" or "ui-screen" in skill_name) and not md_file.name.endswith("Test.md"):
+            for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+                if "@Composable" in code and ("Headline" in code or "Card" in code or "Body" in code or "Row" in code or "State" in code):
+                    if "@Preview" not in code:
+                        result.add_fail(
+                            f"UI Hierarchy Preview Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                            "UI Component or Card composable is missing a dedicated @Preview annotation."
+                        )
+                    else:
+                        result.add_pass()
+
         # Rule 12: Three-Model Mapper Function Usage Invariant
         if ("Repository" in md_file.name or skill_name == "data-repository") and "class OfflineFirst" in content:
             has_to_domain_mapper = bool(re.search(r"\.toDomain\(\)", content))
@@ -924,6 +936,27 @@ def verify_module_namespace_naming_conventions(root_dir: Path, result: Verificat
                 result.add_pass()
 
 
+def verify_core_ui_component_previews(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Verify that all Composable functions in core/ui/ have dedicated @Preview annotations.
+    """
+    if verbose:
+        print("  [CORE-UI] Checking core/ui component @Preview annotations...")
+
+    proj_root = root_dir.parents[1] if len(root_dir.parents) >= 2 else Path.cwd()
+    for comp_file in proj_root.rglob("core/ui/src/main/kotlin/**/*.kt"):
+        if "build/" in str(comp_file) or ".gradle/" in str(comp_file):
+            continue
+        comp_code = comp_file.read_text(encoding="utf-8", errors="replace")
+        rel_comp = str(comp_file.relative_to(proj_root))
+
+        if "@Composable" in comp_code:
+            if "@Preview" not in comp_code:
+                result.add_fail(f"{rel_comp}: Composable in core/ui is missing a dedicated @Preview annotation.")
+            else:
+                result.add_pass()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Comprehensive Skill Assertion Testing & Automated Verification"
@@ -1001,6 +1034,7 @@ def main():
         verify_module_gradle_dependencies(workspace_root, result, args.verbose)
         verify_project_remote_datasource_endpoints(workspace_root, result, args.verbose)
         verify_module_namespace_naming_conventions(workspace_root, result, args.verbose)
+        verify_core_ui_component_previews(workspace_root, result, args.verbose)
 
     duration = time.time() - start_time
 

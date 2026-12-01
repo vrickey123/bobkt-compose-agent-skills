@@ -24,14 +24,16 @@ and skips any unaffected UI.
 | `FooDetailPattern2Route` | `onBackClick: () -> Unit, modifier: Modifier = Modifier, vm: FooDetailPattern2ViewModel = hiltViewModel()` | `Unit` | `@Composable` (Main) | Stateful detail route destination; injects `FooDetailPattern2ViewModel`, binds item ID, and hoists back navigation (Pattern 2). |
 | `FooDetailPattern2Screen` | `uiState: FooDetailPattern2UiState, onBackClick: () -> Unit, onLikeClick: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier` | `Unit` | `@Composable` (Stateless) | Pure visual function of `FooDetailPattern2UiState`; renders heterogeneous insets (Paragraph, Image, Video, Header, Quote) with LazyColumn (Pattern 2). |
 
-## UI Hierarchy: App -> Screen -> Page -> Card -> Component -> Design Token
-Jetpack Compose layouts in this library adhere to a strict 6-tier hierarchy:
+## UI Hierarchy: App -> Route -> Screen -> Pager (Optional) -> Content -> List (Optional) -> Component -> Token
+Jetpack Compose layouts in this library adhere to a strict 8-tier hierarchy:
 1. **App**: Root container (`AppNav`) that owns the single root `Scaffold`, `NavHost`, and bottom navigation.
-2. **Screen**: Top-level destination (`*Route` wired to ViewModel, `*Screen` pure UI). **Never declares a Scaffold**.
-3. **Page**: Tabbed or swipeable sub-views (e.g. `HorizontalPager` / `VerticalPager`).
-4. **Card**: Visually distinct item surface in a list or grid with stable keys.
-5. **Component**: Reusable, domain-agnostic UI widgets (buttons, avatars, badges).
-6. **Design Token**: Atomic primitives from `:core:designsystem` (colors, typography, spacing, shapes).
+2. **Route**: Stateful destination (`*Route`) collecting `ViewModel` `UiState` and hoisting navigation callbacks.
+3. **Screen**: Pure stateless presentation function (`*Screen`) rendering `UiState`. **Never declares a Scaffold**.
+4. **Pager (Optional)**: Tabbed or swipeable sub-views (`HorizontalPager` / `VerticalPager`).
+5. **Content**: Section container structuring screen body layout.
+6. **List (Optional)**: Performant lazy scrolling container (`LazyColumn` / `LazyRow`) with stable keys.
+7. **Component**: Reusable, domain-agnostic UI widgets and cards (buttons, avatars, badges).
+8. **Token**: Atomic primitives from `:core:designsystem` (colors, typography, spacing, shapes).
 
 For full details and Mermaid diagrams, see [ui_hierarchy.md](ui_hierarchy.md).
 
