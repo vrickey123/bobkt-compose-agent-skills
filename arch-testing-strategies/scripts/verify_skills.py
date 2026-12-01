@@ -547,6 +547,22 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                     else:
                         result.add_pass()
 
+        # Rule 15: Core-Network Serialization Opt-In Invariant
+        if skill_name == "core-network" or "RemoteDataSource" in md_file.name or ("Network" in md_file.name and "Template" in md_file.name):
+            for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+                if any(kw in code for kw in ("RemoteDataSource", "RetrofitRemoteDataSource", "NetworkItem", "NetworkDetail", "NetworkItemsPage")):
+                    has_internal_ser_import = "import kotlinx.serialization.InternalSerializationApi" in code
+                    has_opt_in_or_anno = ("@OptIn(InternalSerializationApi::class)" in code or "@InternalSerializationApi" in code)
+
+                    if not has_internal_ser_import or not has_opt_in_or_anno:
+                        result.add_fail(
+                            f"Core-Network Serialization Invariant Violation in {md_file.relative_to(root_dir)} (L{start_line}): "
+                            "Network models or client interfaces are missing 'import kotlinx.serialization.InternalSerializationApi' "
+                            "or '@OptIn(InternalSerializationApi::class)' / '@InternalSerializationApi' annotation."
+                        )
+                    else:
+                        result.add_pass()
+
         # Rule 12: Three-Model Mapper Function Usage Invariant
         if ("Repository" in md_file.name or skill_name == "data-repository") and "class OfflineFirst" in content:
             has_to_domain_mapper = bool(re.search(r"\.toDomain\(\)", content))
