@@ -47,12 +47,12 @@ generation for any domain in a **multi-module clean architecture**.
 
 > [!TIP]
 > As engineering teams and projects scale, the benefits of a clean architecture
-> still apply to AI-Driven projects: 
+> still apply to AI-Driven projects:
+>
 > 1. **Avoid Architectural Drift**: enables plugging in new Feature A
 > without risky changes to Feature B or Core Infrastructure C
 > 2. **Time Savings**: parallelized tasks in an agent orchestrator; reduce prompting turns, new feature delivery, build times, & automated test suite runs
 > 3. **Cost Savings**: reduce AI token spend and CI costs; reusue existing core infrastructure without duplication
->
 
 ### agentskills.io Specification
 Each skill folder is a self-contained capability adhering to
