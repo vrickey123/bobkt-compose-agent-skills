@@ -22,6 +22,7 @@ See **[PROMPT.md](PROMPT.md)** for detailed scaffolding instructions, agent prom
 
 1. **[Scaffold Project](PROMPT.md#1-scaffold-project)**: Scaffold a complete multi-module feature triad (List & Detail patterns).
    > *"Scaffold a new 'Article' list feature with bobkt templates."*
+   > 
    > *"Scaffold a new 'Article' detail feature with bobkt templates."*
 2. **[Scaffold Module](PROMPT.md#2-scaffold-module)**: Build out a specific architectural layer (e.g., `core-database-item-dao`, `ui-screen`).
    > *"Scaffold a new Room Database entity and DAO for 'Article' using the `core-database-item-dao` skill."*
@@ -44,6 +45,13 @@ generation for any domain in a **multi-module clean architecture**.
    Kotlin code generated tests
 3. **Token Sipping**: **prevent unbounded AI calls** by driving LLM models and 
    agentic workflows **within closed, clean system architecture**
+
+> [!TIP]
+> As engineering teams and projects scale, the benefits of a clean architecture still apply to AI-Driven projects:
+>
+> 1. **Avoid Architectural Drift**: enables plugging in new Feature A without risky changes to Feature B or Core Infrastructure C
+> 2. **Time Savings**: parallelize tasks in an agent orchestrator; reduce prompting turns, new feature delivery launch time, build time, & automated test suite run time
+> 3. **Cost Savings**: reduce AI token spend and CI costs; reusue existing core infrastructure without duplication
 
 ### agentskills.io Specification
 Each skill folder is a self-contained capability adhering to
