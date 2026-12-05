@@ -32,26 +32,32 @@ See **[PROMPT.md](PROMPT.md)** for detailed scaffolding instructions, agent prom
 ---
 
 ## Goal
-Agent skills that can scaffold `foo-list` and `foo-detail` project using modular 
-code templates within a closed system architecture. 
+`bobkt` provides modular agent skills that can scaffold `foo-list` and `foo-detail` features using modular 
+code templates within a closed clean architecture. 
 
-Aims to minimize **architectural drift** and **token spend** for consistent code 
-generation for any domain in a **multi-module clean architecture**.
+By constraining AI agents to proven templates rather than open-ended generation, it aims to minimize **architectural drift** and **token spend** for any domain in a **multi-module clean architecture**.
 
-1. **Creation: Template-driven** Kotlin Compose code generation following design 
-   pattern
-2. **Verification: Bridge AI and traditional automated testing paradigms** with
-   static template analysis using Ralph loop and 5-layer test pyramid using 
-   Kotlin code generated tests
-3. **Token Sipping**: **prevent unbounded AI calls** by driving LLM models and 
-   agentic workflows **within closed, clean system architecture**
+1. **Creation: Template-driven** Generate Kotlin & Compose code following clean architecture design pattern.
+2. **Evaluation: Bridge AI and Traditional Testing** with static template analysis using Ralph loop with generated Kotlin unit, integration, and UI tests across the 5-layer test pyramid.
+3. **Token Sipping**: prevent unbounded AI calls by driving LLM models and agentic workflows within hierarchical context protocol inside a closed clean architecture.
+
+### The Three Horsemen of AI Productivity
+*Architectural Drift, Agent Sprawl, and Token Spend*
+
+![The Three Horsemen of AI Productivity](assets/three-horsemen-of-ai-productivity.png)
+
+- **Architectural Drift:** When unconstrained agents generate code in isolation, the codebase loses architectural consistency and feature releases become risky.
+- **Agent Sprawl:** Without clear task orchestration toward a shared goal, parallel agents overlap, diverge, and stall iterative delivery.
+- **Token Spend:** Token usage and CI costs inflate unless agents are constrained to reuse existing core infrastructure.
+
+All three compound with technical and organizational scale.
 
 > [!TIP]
-> As engineering teams and projects scale, the benefits of a clean architecture still apply to AI-Driven projects:
+> As engineering teams and codebases scale, clean architecture pays the same dividends for AI-driven development—directly countering all three horsemen:
 >
-> 1. **Avoid Architectural Drift**: enables plugging in new Feature A without risky changes to Feature B or Core Infrastructure C
-> 2. **Time Savings**: parallelize tasks in an agent orchestrator; reduce prompting turns, new feature delivery launch time, build time, & automated test suite run time
-> 3. **Cost Savings**: reduce AI token spend and CI costs; reusue existing core infrastructure without duplication
+> 1. **Prevent Architectural Drift:** Plug in a new `Feature A` cleanly without risky side effects in `Feature B` or `Core Infrastructure C`.
+> 2. **Curb Agent Sprawl & Save Time:** Parallelize isolated tasks in an agent orchestrator while cutting prompting turns, feature delivery cycles, build times, and test suite runs.
+> 3. **Control Token & CI Spend:** Lower token usage and CI overhead by constraining agents to reuse existing core infrastructure instead of duplicating it.
 
 ### agentskills.io Specification
 Each skill folder is a self-contained capability adhering to
@@ -89,14 +95,9 @@ Empirical comparisons from the **[bobkt-weather](https://github.com/vrickey123/b
 | **Ingested Context Tokens** *(Logs, Reads, Diffs)* | **~224,000 tokens** | **~900,000 – 1,600,000 tokens** | **~75% Token Savings** |
 | **Gradle Builds & Test Runs Executed** | **21 builds / test passes** | **60 – 90 test iterations** | **~80% fewer build iterations** |
 
-Incremental feature and test additions measured directly from session transcripts in [`bobkt-weather`](https://github.com/vrickey123/bobkt-weather):
-
-| Feature / Component | Prompts / Turns | Incremental Tokens *(Uncached In + Out)* | Estimated USD Cost |
-| :--- | :---: | :---: | :---: |
-| **Pull-to-Refresh & `WeatherUiState` Refactor** | 1 prompt (20 turns) | **122,297** *(87,899 in + 34,398 out)* | **~$0.7797 USD** |
-| **`AppThemeComposeTest.kt`** | 2 prompts (22 turns) | **117,609** *(107,017 in + 10,592 out)* | **~$0.4799 USD** |
-| **Daily Forecast Feature** | 4 prompts (52 turns) | **251,320** *(211,219 in + 40,101 out)* | **~$1.2352 USD** |
-| **Add Weather Icons Feature** | 2 prompts (13 turns) | **65,653** *(48,824 in + 16,829 out)* | **~$0.3989 USD** |
+<p align="center">
+  <img src="assets/bobkt-weather-screenshot.png" alt="bobkt-weather Compose UI screenshot" width="300" />
+</p>
 
 > [!NOTE]
 > See the **[bobkt-weather](https://github.com/vrickey123/bobkt-weather)** repository and its full **[Scaffolding Token Usage & Efficiency Report](https://github.com/vrickey123/bobkt-weather/blob/feature/scaffold-project/SCAFFOLDING_TOKEN_REPORT.md)** for complete phase-by-phase breakdowns, cache-read totals, and verification logs.
