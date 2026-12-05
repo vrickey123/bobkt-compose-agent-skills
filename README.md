@@ -5,8 +5,7 @@ template-driven AI agent skill repository for Android and Kotlin Multiplatform
 applications following the [agentskills.io](https://agentskills.io/home) specification.
 
 Its goal is to minimize **architectural drift** and **token spend** with 
-***modular code templates*** for consistent code generation for any domain in a 
-***multi-module clean architecture***.
+***modular code templates*** for any domain in a ***multi-module clean architecture***.
 
 The name "bobkt" is a play on ["Uncle Bob" (Robert C. Martin)](https://www.google.com/search?q=uncle+bob+programming),
 the software engineer credited with popularizing clean architecture, and [Kotlin's](https://kotlinlang.org/)
