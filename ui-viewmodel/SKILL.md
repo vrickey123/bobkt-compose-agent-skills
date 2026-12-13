@@ -42,6 +42,7 @@ metadata:
 
 ## References
 - [ViewModel Reference Documentation](references/documentation.md)
+- [State Combining Patterns & Gotchas](references/state_combining_patterns.md)
 - [Google Architecture Guide: UI Layer State Production](https://developer.android.com/topic/architecture/ui-layer/state-production)
 
 ## Trigger Phrases

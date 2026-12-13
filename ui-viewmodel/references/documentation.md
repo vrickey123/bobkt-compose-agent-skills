@@ -146,6 +146,7 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 - [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
 
 ## References
+- [state_combining_patterns.md](state_combining_patterns.md)
 - [documentation.md](../../arch-mobile-client-unidirectional-data-flow/references/documentation.md)
 - [documentation.md](../../ui-screen/references/documentation.md)
 - [documentation.md](../../app-navigation/references/documentation.md)
