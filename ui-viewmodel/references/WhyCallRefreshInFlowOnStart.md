@@ -83,7 +83,7 @@ When the app stays in the background for more than 5 seconds and returns to the 
 
 ## 5. Surfacing Initial Refresh Errors (Return Zero Pattern)
 
-When you also want to surface initial refresh failures to the user without wiping cached items, combine `observeFooItems()` with a private `_userMessage = MutableStateFlow<UserMessage?>(null)` (see [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md) and [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)):
+When you also want to surface initial refresh failures to the user without wiping cached items, combine `observeFooItems()` with a private `_userMessage = MutableStateFlow<UserMessage?>(null)` (see [snackbar_user_message_pattern.md](snackbar_user_message_pattern.md), [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md), and [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)):
 
 - If `refreshFooItems()` returns `Result.Error` while cached items exist → keep `Success(items, snackbarMessage)` visible and show a non-blocking Snackbar.
 - If `refreshFooItems()` returns `Result.Error` while the cache is empty → show full-screen `Error(messageRes)`.
@@ -94,6 +94,7 @@ When you also want to surface initial refresh failures to the user without wipin
 ## References
 - [ViewModel Reference Documentation](documentation.md)
 - [State Combining Patterns & Gotchas](state_combining_patterns.md)
+- [Return Zero UserMessage Pattern](snackbar_user_message_pattern.md)
 - [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)

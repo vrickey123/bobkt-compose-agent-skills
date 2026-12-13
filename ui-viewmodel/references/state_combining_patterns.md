@@ -67,7 +67,7 @@ _localState.update { it.copy(isRefreshing = true) }
 
 `MutableStateFlow.update { ... }` uses a compare-and-set loop, preventing lost updates if two coroutines update different fields of `_localState` concurrently (e.g., a refresh completing while the user types a search query).
 
-It is also the safe way to clear transient one-time UI state conditionally—for example, clearing a snackbar message only if its ID matches the message that was just dismissed (see [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md) and [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)):
+It is also the safe way to clear transient one-time UI state conditionally—for example, clearing a snackbar message only if its ID matches the message that was just dismissed (see [snackbar_user_message_pattern.md](snackbar_user_message_pattern.md), [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md), and [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)):
 
 ```kotlin
 fun onSnackbarMessageShown(messageId: Long) {
@@ -115,6 +115,7 @@ val state: StateFlow<LoginUiState> = _state.asStateFlow()
 ## References
 - [ViewModel Reference Documentation](documentation.md)
 - [Why Call Refresh in Flow.onStart](WhyCallRefreshInFlowOnStart.md)
+- [Return Zero UserMessage Pattern](snackbar_user_message_pattern.md)
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
 - [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md)

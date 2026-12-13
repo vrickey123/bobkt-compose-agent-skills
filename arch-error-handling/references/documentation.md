@@ -93,3 +93,4 @@ Network outages must not trigger modal error dialogs. Surface a persistent `Offl
 - [documentation.md](../../core-network/references/documentation.md)
 - [documentation.md](../../core-utils/references/documentation.md)
 - [error_modeling.md](../../data-repository/references/error_modeling.md)
+- [snackbar_user_message_pattern.md](../../ui-viewmodel/references/snackbar_user_message_pattern.md)

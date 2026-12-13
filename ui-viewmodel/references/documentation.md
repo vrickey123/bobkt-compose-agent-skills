@@ -135,7 +135,6 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 | **Using `SharingStarted.Eagerly`** | Keeps upstream database and network streams continuously active even when the screen is in the background. | Use `SharingStarted.WhileSubscribed(5_000)`. |
 | **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it, or use `try / finally` without a broad `catch (e: Exception)` when calling UseCases that return typed `Result`. |
 
----
 ## Implementation Patterns & Templates
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
@@ -148,6 +147,7 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 ## References
 - [state_combining_patterns.md](state_combining_patterns.md)
 - [WhyCallRefreshInFlowOnStart.md](WhyCallRefreshInFlowOnStart.md)
+- [snackbar_user_message_pattern.md](snackbar_user_message_pattern.md)
 - [documentation.md](../../arch-mobile-client-unidirectional-data-flow/references/documentation.md)
 - [documentation.md](../../ui-screen/references/documentation.md)
 - [documentation.md](../../app-navigation/references/documentation.md)
