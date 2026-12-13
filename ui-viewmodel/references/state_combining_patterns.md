@@ -86,7 +86,7 @@ fun onSnackbarMessageShown(messageId: Long) {
 - **`MutableStateFlow` inputs never stall `combine`:** Because every `MutableStateFlow` requires an initial value at construction, it emits immediately upon subscription.
 - **Cold domain streams determine initial loading duration:** While `observeFooItemsUseCase()` is awaiting its first Room/L1 emission, `.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = FooListUiState.Loading)` emits `FooListUiState.Loading`.
 - **Beware flows without an initial value:** Never pass a `SharedFlow(replay = 0)` or a cold stream that may never emit into `combine(...)` without `.onStart { emit(defaultValue) }`, or `uiState` will remain stuck on `initialValue` indefinitely.
-- **Launch initial refreshes asynchronously inside `.onStart`:** When triggering a one-shot `Refresh*UseCase()` on first subscription, wrap it in `viewModelScope.launch { ... }` with a `private var initialRefresh = true` guard (as in [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md) and [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)). Calling a `suspend` fetch directly inside `.onStart` blocks cached Room/L1 emissions, while omitting the guard causes redundant network calls on every >5s `WhileSubscribed(5_000)` background restart.
+- **Launch initial refreshes asynchronously inside `.onStart`:** When triggering a one-shot `Refresh*UseCase()` on first subscription, wrap it in `viewModelScope.launch { ... }` with a `private var initialRefresh = true` guard (as in [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md) and [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md); see [WhyCallRefreshInFlowOnStart.md](WhyCallRefreshInFlowOnStart.md)). Calling a `suspend` fetch directly inside `.onStart` blocks cached Room/L1 emissions, while omitting the guard causes redundant network calls on every >5s `WhileSubscribed(5_000)` background restart.
 
 ---
 
@@ -114,6 +114,7 @@ val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
 ## References
 - [ViewModel Reference Documentation](documentation.md)
+- [Why Call Refresh in Flow.onStart](WhyCallRefreshInFlowOnStart.md)
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
 - [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md)

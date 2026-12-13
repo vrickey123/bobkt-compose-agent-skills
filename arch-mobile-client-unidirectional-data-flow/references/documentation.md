@@ -111,6 +111,7 @@ Trigger one-shot initial network refreshes lazily inside `.onStart` via `viewMod
 ## References
 - [documentation.md](../../ui-screen/references/documentation.md)
 - [documentation.md](../../ui-viewmodel/references/documentation.md)
+- [WhyCallRefreshInFlowOnStart.md](../../ui-viewmodel/references/WhyCallRefreshInFlowOnStart.md)
 - [documentation.md](../../domain-usecase/references/documentation.md)
 - [documentation.md](../../data-repository/references/documentation.md)
 
