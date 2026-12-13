@@ -61,7 +61,7 @@ If something is unclear, read the png image in the next section.
 ### Implementation Patterns & Templates
 
 - **UiState Sealed Hierarchy**: [`FooUiStateTemplate.md`](../assets/FooUiStateTemplate.md) — Canonical Loading-Content-Error (LCE) state machine.
-- **ViewModel UDF Implementation**: [`FooListViewModelTemplate_MVVM.md`](../assets/FooListViewModelTemplate_MVVM.md) — Exposes `uiState: StateFlow` using `WhileSubscribed(5_000)` and maps domain streams.
+- **ViewModel UDF Implementation**: [`FooListViewModelTemplate_MVVM.md`](../assets/FooListViewModelTemplate_MVVM.md) — Exposes `uiState: StateFlow` using `WhileSubscribed(5_000)`, triggers a guarded non-blocking `RefreshFooItemsUseCase()` in `.onStart`, and maps domain streams.
 - **Stateful Screen Container**: [`FooListScreenTemplate_MVVM.md`](../assets/FooListScreenTemplate_MVVM.md) — Injects ViewModel, collects state via `collectAsStateWithLifecycle()`, and binds callbacks.
 - **Stateless Content Composable**: [`FooListContentTemplate.md`](../assets/FooListContentTemplate.md) — Pure visual function dispatching to Loading, Error, or Feed content.
 - **Feed List & Item Cards**: [`FooListTemplate_MVVM.md`](../assets/FooListTemplate_MVVM.md) and [`FooListItemTemplate_MVVM.md`](../assets/FooListItemTemplate_MVVM.md) — LazyColumn feed with stable item keys and engagement callbacks.
@@ -80,6 +80,9 @@ The definition of a pure function is a function that defines all of its input pa
 ### 3. Recomposition Scoping with Stable Keys
 Always provide stable identifiers (`key = { it.id }`) inside `LazyColumn` items DSL. When an item is updated, Compose skips recomposition for all unaffected rows, ensuring smooth 60fps / 120fps scrolling.
 
+### 4. Lazy Non-Blocking Initial Refresh via `.onStart`
+Trigger one-shot initial network refreshes lazily inside `.onStart` via `viewModelScope.launch { refreshFooItems() }` guarded by `initialRefresh`. Launching asynchronously lets Room/L1 cache emissions render immediately (<100ms), while the guard prevents redundant network fetches after `WhileSubscribed(5_000)` restarts.
+
 ---
 
 ## Anti-Patterns & Pitfalls
@@ -90,6 +93,7 @@ Always provide stable identifiers (`key = { it.id }`) inside `LazyColumn` items 
 | **Passing ViewModel into Leaf Composables** | Tightly couples leaf widgets to Android ViewModel runtime; breaks Studio Previews. | Hoist state to `*Screen`; pass only domain entities or primitive lambdas down. |
 | **Missing Stable Keys in Lazy Lists** | Triggers full-list recomposition on single-item updates, dropping frames. | Always supply `key = { it.id }` in `items()` blocks. |
 | **Catching Exceptions inside UI Composables** | Hides failure states and leads to silent UI freeze bugs. | Catch and map errors in Repository/ViewModel; model failures via `UiState.Error`. |
+| **Blocking `.onStart` or Eager `init` Refresh** | Calling `suspend refresh()` directly inside `.onStart` blocks cached emissions; calling it in `init` fires eagerly before UI collection. | Launch `RefreshFooItemsUseCase()` asynchronously via `viewModelScope.launch` inside `.onStart` with an `initialRefresh` guard. |
 
 ---
 

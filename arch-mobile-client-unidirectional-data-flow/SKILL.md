@@ -46,6 +46,7 @@ graph TD
 2. **UI as Pure Function**: Given `UiState`, screen rendering is completely deterministic.
 3. **Hot StateFlow in ViewModel**: Convert cold flows using `stateIn(WhileSubscribed(5_000))`.
 4. **Zero ViewModel in Screen**: Stateless screens accept only plain data and callbacks, enabling `@Preview`.
+5. **Lazy Non-Blocking Initial Refresh**: Trigger one-shot `RefreshFooItemsUseCase()` inside `.onStart` via `viewModelScope.launch` with an `initialRefresh` guard so cached Room/L1 items render immediately.
 
 ## References
 - [UDF Reference Documentation](references/documentation.md)

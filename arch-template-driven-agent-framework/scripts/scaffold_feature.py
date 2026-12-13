@@ -348,6 +348,16 @@ def substitute_template(
         res,
     )
     res = re.sub(
+        r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.ObserveFooItemsUseCase",
+        f"import {package}.api.usecase.Observe{pascal_plural}UseCase",
+        res,
+    )
+    res = re.sub(
+        r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.RefreshFooItemsUseCase",
+        f"import {package}.api.usecase.Refresh{pascal_plural}UseCase",
+        res,
+    )
+    res = re.sub(
         r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.PerformFooActionUseCase",
         f"import {package}.api.usecase.Perform{pascal}ActionUseCase",
         res,
@@ -393,6 +403,9 @@ def substitute_template(
         ("GetFooItemDetailUseCase", f"Get{pascal}DetailUseCase"),
         ("GetFooDetailUseCase", f"Get{pascal}DetailUseCase"),
         ("GetFooItemsUseCase", f"Get{pascal_plural}UseCase"),
+        ("ObserveFooItemsUseCase", f"Observe{pascal_plural}UseCase"),
+        ("RefreshFooItemsUseCase", f"Refresh{pascal_plural}UseCase"),
+        ("RefreshFooDetailUseCase", f"Refresh{pascal}DetailUseCase"),
         ("PerformFooActionUseCase", f"Perform{pascal}ActionUseCase"),
         ("FooDetailMapper", f"{pascal}DetailMapper"),
         ("FooItemMapper", f"{pascal}ItemMapper"),
@@ -424,6 +437,10 @@ def substitute_template(
         ("fooItemsRepo", f"{snake_plural}Repo"),
         ("fooDetailRepository", f"{snake}DetailRepository"),
         ("performFooActionUseCase", f"perform{pascal}ActionUseCase"),
+        ("observeFooItemsUseCase", f"observe{pascal_plural}UseCase"),
+        ("refreshFooItemsUseCase", f"refresh{pascal_plural}UseCase"),
+        ("observeFooItems", f"observe{pascal_plural}"),
+        ("refreshFooItems", f"refresh{pascal_plural}"),
         ("getFooItemsUseCase", f"get{pascal_plural}UseCase"),
         ("getFooItemDetailUseCase", f"get{pascal}DetailUseCase"),
         ("getFooDetailUseCase", f"get{pascal}DetailUseCase"),
@@ -1757,6 +1774,8 @@ dependencies {
 
     # Domain UseCases
     usecase_templates = [
+        (repo_root / "domain-usecase/assets/ObserveFooItemsUseCaseTemplate.md", f"api/usecase/Observe{pascal_plural}UseCase.kt"),
+        (repo_root / "domain-usecase/assets/RefreshFooItemsUseCaseTemplate.md", f"api/usecase/Refresh{pascal_plural}UseCase.kt"),
         (repo_root / "domain-usecase/assets/PerformFooActionUseCaseTemplate.md", f"api/usecase/Perform{pascal}ActionUseCase.kt"),
     ]
     if dedicated_detail:

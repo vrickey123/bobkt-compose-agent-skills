@@ -113,7 +113,7 @@ class FooListViewModel @Inject constructor(
 ## Architectural Rules & Guardrails
 
 ### 1. State Preservation via `WhileSubscribed(5_000)`
-Always convert cold repository flows to hot `StateFlow` via `.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = ...)`. The 5,000ms stop timeout prevents upstream teardown during Android configuration changes (such as device rotation) while halting expensive upstream polling if the app is backgrounded.
+Always convert cold repository flows to hot `StateFlow` via `.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = ...)`. The 5,000ms stop timeout prevents upstream teardown during Android configuration changes (such as device rotation) while halting expensive upstream polling if the app is backgrounded. Trigger one-shot initial network refreshes lazily inside `.onStart` via `viewModelScope.launch` with an `initialRefresh` guard so cached Room/L1 items render immediately without blocking.
 
 ### 2. Private Mutable, Public Immutable State
 Never expose `MutableStateFlow` to the UI tier. Always keep mutable state private (`private val _uiState = MutableStateFlow(...)`) and expose it as an immutable public `val uiState: StateFlow<UiState> = _uiState.asStateFlow()`.
