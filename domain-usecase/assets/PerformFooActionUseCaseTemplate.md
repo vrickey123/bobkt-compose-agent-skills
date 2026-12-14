@@ -25,13 +25,17 @@ class PerformFooActionUseCase @Inject constructor(
         payload: String? = null
     ): Result<Unit, DataError.Network> {
         // Business logic validation
-        if (kind == FooActionKind.COMMENT) {
-            require(!payload.isNullOrBlank()) { "Comment body cannot be blank" }
-            require(payload.length <= 500) { "Comment exceeds maximum 500 characters" }
+        when (kind) {
+            FooActionKind.COMMENT -> {
+                require(!payload.isNullOrBlank()) { "Comment body cannot be blank" }
+                require(payload.length <= 500) { "Comment exceeds maximum 500 characters" }
+            }
+            FooActionKind.LIKE,
+            FooActionKind.UNLIKE -> Unit
         }
 
         // Delegate mutation to repository (which executes atomic cache update + outbox queue)
-        return repository.performAction(itemId = itemId, kind = kind, payload = payload)
+        return repository.performAction(itemId, kind, payload)
     }
 }
 ```
