@@ -37,7 +37,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListUiState.Live` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items online without active refresh. |
-| `FooListUiState.Cached` | `items: List<FooItem>, refreshing: Boolean` | Required | — | Cached items displayed during pull-to-refresh revalidation. |
+| `FooListUiState.Cached` | `items: List<FooItem>, refreshing: Boolean, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items displayed during pull-to-refresh revalidation; optional snackbar message. |
 | `FooListUiState.Offline` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items offline (never shows spinner); optional snackbar message. |
 | `FooListUiState.Empty` | `data object` | N/A | — | Empty state when no local cache is available. |
 
@@ -72,19 +72,19 @@ class FooListViewModel @Inject constructor(
     networkObserver: NetworkObserver
 ) : ViewModel() {
 
-    private val isRefreshing = MutableStateFlow(false)
+    private data class LocalState(val isRefreshing: Boolean = false, val userMessage: UserMessage? = null)
+    private val _localState = MutableStateFlow(LocalState())
 
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItemsUseCase(),
-        isRefreshing,
         isOffline,
-        userMessage
-    ) { result, refreshing, offline, message ->
+        _localState
+    ) { result, offline, local ->
         when (result) {
             is Result.Success -> when {
-                offline -> FooListUiState.Offline(result.data, message)
-                refreshing -> FooListUiState.Cached(result.data, refreshing = true)
-                else -> FooListUiState.Live(result.data, message)
+                offline -> FooListUiState.Offline(result.data, local.userMessage)
+                local.isRefreshing -> FooListUiState.Cached(result.data, refreshing = true, local.userMessage)
+                else -> FooListUiState.Live(result.data, local.userMessage)
             }
             is Result.Error -> FooListUiState.Empty
         }

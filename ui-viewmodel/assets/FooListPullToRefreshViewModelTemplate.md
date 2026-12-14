@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -31,7 +31,7 @@ import javax.inject.Inject
 
 data class UserMessage(
     val id: Long = UUID.randomUUID().mostSignificantBits,
-    @StringRes val messageResId: Int
+    @StringRes val messageResId: Int,
 )
 
 /**
@@ -41,56 +41,65 @@ data class UserMessage(
 sealed interface FooListUiState {
     data class Live(
         val items: List<FooItem>,
-        val snackbarMessage: UserMessage? = null
+        val snackbarMessage: UserMessage? = null,
     ) : FooListUiState
 
     data class Cached(
         val items: List<FooItem>,
-        val refreshing: Boolean
+        val refreshing: Boolean,
+        val snackbarMessage: UserMessage? = null,
     ) : FooListUiState
 
     data class Offline(
         val items: List<FooItem>,
-        val snackbarMessage: UserMessage? = null
+        val snackbarMessage: UserMessage? = null,
     ) : FooListUiState
 
     data object Empty : FooListUiState
 }
 
+/**
+ * Stale-while-revalidate Pull-to-Refresh ViewModel.
+ * Bundles ephemeral UI state ([LocalState]) into a single private [MutableStateFlow],
+ * models transient snackbars via ID-tagged [UserMessage], and triggers a guarded,
+ * non-blocking initial refresh in [onStart].
+ */
 @HiltViewModel
 class FooListPullToRefreshViewModel @Inject constructor(
     observeFooItemsUseCase: ObserveFooItemsUseCase,
     private val refreshFooItemsUseCase: RefreshFooItemsUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase,
-    private val networkObserver: NetworkObserver
+    private val networkObserver: NetworkObserver,
 ) : ViewModel() {
 
-    private var initialRefresh = true
-    private val isRefreshing = MutableStateFlow(false)
-    private val userMessage = MutableStateFlow<UserMessage?>(null)
+    private data class LocalState(
+        val isRefreshing: Boolean = false,
+        val userMessage: UserMessage? = null,
+    )
 
-    // Drives offline handling (Return Zero DD4)
+    private var initialRefresh = true
+    private val _localState = MutableStateFlow(LocalState())
+
+    // Drives offline handling (Return Zero DD4) and emits/clears the offline UserMessage lazily
+    // within a single WhileSubscribed(5_000) upstream callbackFlow subscription.
     val isOffline: StateFlow<Boolean> = networkObserver.isOnline
         .map { isOnline -> !isOnline }
+        .distinctUntilChanged()
+        .onEach { offline ->
+            _localState.update { current ->
+                val nextMessage = when {
+                    offline -> UserMessage(messageResId = R.string.error_no_internet)
+                    current.userMessage?.messageResId == R.string.error_no_internet -> null
+                    else -> current.userMessage
+                }
+                current.copy(userMessage = nextMessage)
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = false
+            initialValue = false,
         )
-
-    init {
-        // Emit a new UserMessage when transitioning offline; clear it when back online
-        networkObserver.isOnline
-            .map { isOnline -> !isOnline }
-            .onEach { offline ->
-                userMessage.value = if (offline) {
-                    UserMessage(messageResId = R.string.error_no_internet)
-                } else {
-                    null
-                }
-            }
-            .launchIn(viewModelScope)
-    }
 
     /**
      * Hot StateFlow holding the discriminated stale-while-revalidate screen state.
@@ -99,23 +108,23 @@ class FooListPullToRefreshViewModel @Inject constructor(
      */
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItemsUseCase(),
-        isRefreshing,
         isOffline,
-        userMessage
-    ) { result, refreshing, offline, message ->
+        _localState,
+    ) { result, offline, local ->
         when (result) {
             is Result.Success -> when {
                 offline -> FooListUiState.Offline(
                     items = result.data,
-                    snackbarMessage = message
+                    snackbarMessage = local.userMessage,
                 )
-                refreshing -> FooListUiState.Cached(
+                local.isRefreshing -> FooListUiState.Cached(
                     items = result.data,
-                    refreshing = true
+                    refreshing = true,
+                    snackbarMessage = local.userMessage,
                 )
                 else -> FooListUiState.Live(
                     items = result.data,
-                    snackbarMessage = message
+                    snackbarMessage = local.userMessage,
                 )
             }
             is Result.Error -> FooListUiState.Empty
@@ -124,31 +133,33 @@ class FooListPullToRefreshViewModel @Inject constructor(
         .onStart {
             if (initialRefresh) {
                 initialRefresh = false
-                if (networkObserver.isOnline.first()) {
-                    onRefresh()
+                viewModelScope.launch {
+                    if (networkObserver.isOnline.first()) {
+                        onRefresh()
+                    }
                 }
             }
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = FooListUiState.Empty
+            initialValue = FooListUiState.Empty,
         )
 
     fun onRefresh() {
         viewModelScope.launch {
-            isRefreshing.value = true
+            _localState.update { it.copy(isRefreshing = true) }
             try {
                 // Returns typed Result; map any DataError.Network to localized UserMessage
                 when (val result = refreshFooItemsUseCase()) {
                     is Result.Success -> Unit
-                    is Result.Error -> {
-                        userMessage.value = UserMessage(messageResId = result.error.toStringRes())
+                    is Result.Error -> _localState.update {
+                        it.copy(userMessage = UserMessage(messageResId = result.error.toStringRes()))
                     }
                 }
             } finally {
                 // Always reset refreshing state while letting CancellationException propagate
-                isRefreshing.value = false
+                _localState.update { it.copy(isRefreshing = false) }
             }
         }
     }
@@ -158,8 +169,8 @@ class FooListPullToRefreshViewModel @Inject constructor(
             // Optimistic update executes in <16ms via Repository + Outbox (DD3)
             when (val result = performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)) {
                 is Result.Success -> Unit
-                is Result.Error -> {
-                    userMessage.value = UserMessage(messageResId = result.error.toStringRes())
+                is Result.Error -> _localState.update {
+                    it.copy(userMessage = UserMessage(messageResId = result.error.toStringRes()))
                 }
             }
         }
@@ -167,8 +178,12 @@ class FooListPullToRefreshViewModel @Inject constructor(
 
     // Called by the UI after SnackbarHostState.showSnackbar() completes
     fun onSnackbarMessageShown(messageId: Long) {
-        userMessage.update { current ->
-            if (current?.id == messageId) null else current
+        _localState.update { current ->
+            if (current.userMessage?.id == messageId) {
+                current.copy(userMessage = null)
+            } else {
+                current
+            }
         }
     }
 }

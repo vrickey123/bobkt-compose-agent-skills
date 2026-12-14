@@ -75,6 +75,7 @@ fun FooListStaleWhileRevalidateScreen(
 
     val snackbarMessage = when (uiState) {
         is FooListUiState.Offline -> uiState.snackbarMessage
+        is FooListUiState.Cached -> uiState.snackbarMessage
         is FooListUiState.Live -> uiState.snackbarMessage
         else -> null
     }
