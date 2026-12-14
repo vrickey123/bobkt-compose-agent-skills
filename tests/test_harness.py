@@ -380,13 +380,63 @@ class TestRetrofit3MigrationVerification(unittest.TestCase):
             self.assertIn('retrofit = "3.0.0"', toml)
             self.assertNotIn('retrofit = "2.11.0"', toml)
             self.assertIn('name = "converter-kotlinx-serialization"', toml)
+            self.assertIn('name = "mockwebserver"', toml)
+            self.assertIn('name = "kotlinx-coroutines-test"', toml)
             self.assertNotIn("jakewharton", toml.lower())
 
+            self.assertIn("api(libs.okhttp)", net_gradle)
             self.assertIn("implementation(libs.retrofit)", net_gradle)
             self.assertIn("implementation(libs.retrofit.converter.kotlinx.serialization)", net_gradle)
+            self.assertIn("testImplementation(libs.junit)", net_gradle)
+            self.assertIn("testImplementation(libs.mockwebserver)", net_gradle)
+            self.assertIn("testImplementation(libs.kotlinx.coroutines.test)", net_gradle)
 
             self.assertIn("import retrofit2.converter.kotlinx.serialization.asConverterFactory", net_hilt)
             self.assertNotIn("jakewharton", net_hilt.lower())
+
+            safe_net = (
+                out_path / "core" / "network" / "src" / "main" / "kotlin"
+                / "com" / "example" / "fooapp" / "core" / "network" / "util" / "SafeNetworkCall.kt"
+            ).read_text(encoding="utf-8")
+            self.assertIn("suspend fun <T> safeRemoteCall(", safe_net)
+            self.assertNotIn("suspend inline fun <T> safeRemoteCall(", safe_net)
+
+            # Ephemeral gradle-sync lifecycle: no duplicate catalog files and auto-ignored via .gitignore
+            self.assertFalse((out_path / "gradle-sync" / "libs.versions.toml").exists())
+            self.assertFalse((out_path / "gradle-sync" / "libs_versions_toml_snippet.txt").exists())
+            self.assertTrue((out_path / "gradle-sync" / ".gitignore").exists())
+
+    def test_gradle_sync_is_excluded_from_git_staging(self):
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            subprocess.run(["git", "init"], cwd=tmpdir, capture_output=True, check=True)
+            script_path = REPO_ROOT / "arch-template-driven-agent-framework" / "scripts" / "scaffold_feature.py"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    "--name", "Article",
+                    "--package", "com.example.fooapp.feature.article",
+                    "--output", tmpdir,
+                    "--core-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"scaffold_feature.py failed: {res.stderr}")
+
+            staged = subprocess.run(
+                ["git", "diff", "--cached", "--name-only"],
+                cwd=tmpdir,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.splitlines()
+            self.assertIn("gradle/libs.versions.toml", staged)
+            self.assertFalse(any(p.startswith("gradle-sync/") for p in staged), f"gradle-sync was staged: {staged}")
 
     def test_docs_use_retrofit_3_and_squareup_converter(self):
         core_net_doc = (REPO_ROOT / "core-network" / "references" / "documentation.md").read_text(encoding="utf-8")
@@ -401,9 +451,18 @@ class TestRetrofit3MigrationVerification(unittest.TestCase):
             self.assertIn('retrofit = "3.0.0"', content, f"Expected Retrofit 3.0.0 in {rel_path}")
             self.assertNotIn('retrofit = "2.11.0"', content, f"Legacy Retrofit 2.11.0 found in {rel_path}")
             self.assertIn('name = "converter-kotlinx-serialization"', content, f"Missing converter in {rel_path}")
+            self.assertIn('name = "mockwebserver"', content, f"Missing mockwebserver in {rel_path}")
+            self.assertIn('name = "kotlinx-coroutines-test"', content, f"Missing kotlinx-coroutines-test in {rel_path}")
 
-        sys_design_doc = (REPO_ROOT / "arch-mobile-system-design" / "references" / "documentation.md").read_text(encoding="utf-8")
+        sys_design_doc = (REPO_ROOT / "arch-mobile-system-design" / "references/documentation.md").read_text(encoding="utf-8")
         self.assertIn('name = "converter-kotlinx-serialization"', sys_design_doc)
+
+        mock_test_tmpl = (
+            REPO_ROOT / "arch-testing-strategies" / "assets" / "RetrofitRemoteDataSourceMockWebServerTestTemplate.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("DataError.Network.NOT_FOUND", mock_test_tmpl)
+        self.assertIn("DataError.Network.SERVER_ERROR", mock_test_tmpl)
+        self.assertIn("DataError.Network.SERIALIZATION", mock_test_tmpl)
 
 
 if __name__ == "__main__":

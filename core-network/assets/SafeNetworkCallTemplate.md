@@ -41,9 +41,12 @@ suspend inline fun <T> safeNetworkCall(
 /**
  * Variant for data sources that return decoded DTOs directly and signal HTTP
  * failures via [HttpException].
+ *
+ * Intentionally non-`inline` so [HttpException] remains encapsulated inside `:core:network`
+ * and callers in `:feature:*-data` do not need Retrofit on their compile classpath.
  */
-suspend inline fun <T> safeRemoteCall(
-    crossinline execute: suspend () -> T
+suspend fun <T> safeRemoteCall(
+    execute: suspend () -> T
 ): Result<T, DataError.Network> {
     return try {
         Result.Success(execute())

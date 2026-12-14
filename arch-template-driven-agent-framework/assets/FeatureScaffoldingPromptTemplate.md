@@ -123,7 +123,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | `build.gradle.kts` (root) | Root plugin classpath declarations with `apply false` following `build-gradle-kts/assets/project_build_gradle_kts_template.md` |
 | `app/build.gradle.kts` | App module dependencies and Compose/Hilt configuration following `build-gradle-kts/assets/app_build_gradle_kts_template.md` |
 | `gradle/libs.versions.toml` | Version Catalog defining dependencies and plugins following `build-gradle-kts/assets/libs_versions_toml_template.md` |
-| `gradle-sync/verification_plan.md` | Verification checklist (including Rule 8 AppNavHost NavGraph registration) and bottom-up compilation execution sequence |
+| `gradle-sync/verification_plan.md` | Ephemeral verification checklist (including Rule 8 AppNavHost NavGraph registration) and bottom-up compilation sequence; auto-ignored via `gradle-sync/.gitignore` and safe to delete after Gradle sync succeeds (do not commit `gradle-sync/`) |
 
 ##### Stage 6 Reference: `gradle/libs.versions.toml` (Merge missing plugins, libraries, and versions)
 ```toml
@@ -149,6 +149,7 @@ composeBom = "2024.11.00"
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
@@ -160,6 +161,7 @@ androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "l
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
