@@ -1,14 +1,15 @@
 # Return Zero `UserMessage` Pattern (Events as State for Snackbars)
 
-Following **Return Zero**'s State Management and Error Handling guidelines (*"Errors are normal, not exceptional"*), transient user-facing feedback—such as failed optimistic actions (`onLike`), background refresh errors, or connectivity alerts—is modeled as an **ID-tagged `UserMessage` field inside `UiState`** with an explicit consumed-once callback (`onSnackbarMessageShown(messageId)`), rather than a fire-and-forget `SharedFlow` or raw `@StringRes Int?`.
+Following **Return Zero**'s State Management and Error Handling guidelines (*"Errors are normal, not exceptional"*), **short-duration transient** user-facing feedback—such as failed optimistic actions (`onLike`) or failed background/pull-to-refresh requests—is modeled as an **ID-tagged `UserMessage` field inside `UiState`** with an explicit consumed-once callback (`onSnackbarMessageShown(messageId)`), rather than a fire-and-forget `SharedFlow` or raw `@StringRes Int?`. Persistent environmental status such as device connectivity loss (`isOffline`) should be rendered with a declarative `OfflineBanner` instead of a `UserMessage` snackbar.
 
 ---
 
 ## 1. Core Principles
 
-1. **Non-Blocking Error Presentation:** A failed action or background refresh must **never** wipe out already-loaded content with a full-screen error screen. Keep cached items visible in `Success(items, snackbarMessage)` (or `Live` / `Offline` in stale-while-revalidate) and surface the error as a non-blocking Snackbar. Reserve full-screen `Error(messageRes)` for failed initial loads when there is no cached data to render.
+1. **Non-Blocking Error Presentation:** A failed action or background refresh must **never** wipe out already-loaded content with a full-screen error screen. Keep cached items visible in `Success(items, snackbarMessage)` (or `Live` / `Cached` / `Offline` in stale-while-revalidate) and surface the error as a non-blocking Snackbar. Reserve full-screen `Error(messageRes)` for failed initial loads when there is no cached data to render.
 2. **Events as State:** Embed transient messages inside `StateFlow<UiState>` so they remain part of the single immutable state snapshot, survive configuration changes (rotation), and stay easy to render in `@Preview` and assert in tests.
 3. **Unique Message Identity + Consumed-Once Ack:** Tag each message with a unique `id: Long` so `StateFlow` never deduplicates back-to-back identical errors and the ViewModel only clears the exact message the UI finished displaying.
+4. **Transient Snackbars vs. Persistent `OfflineBanner`:** Reserve `UserMessage` snackbars strictly for short-duration one-shot feedback (failed refresh, failed mutation). Model persistent connectivity loss via a pure `isOffline: StateFlow<Boolean>` driving a declarative `OfflineBanner` (Return Zero DD4) so `isOffline` stays side-effect-free and Compose `LaunchedEffect` never has to manage indefinite snackbar durations.
 
 ---
 

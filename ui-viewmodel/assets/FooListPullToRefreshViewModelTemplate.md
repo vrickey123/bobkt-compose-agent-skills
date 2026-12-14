@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fooapp.core.network.observer.NetworkObserver
-import com.example.fooapp.core.ui.R
 import com.example.fooapp.core.ui.error.toStringRes
 import com.example.fooapp.core.utils.Result
 import com.example.fooapp.feature.foo_list.api.model.FooActionKind
@@ -18,10 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -60,9 +57,10 @@ sealed interface FooListUiState {
 
 /**
  * Stale-while-revalidate Pull-to-Refresh ViewModel.
- * Bundles ephemeral UI state ([LocalState]) into a single private [MutableStateFlow],
- * models transient snackbars via ID-tagged [UserMessage], and triggers a guarded,
- * non-blocking initial refresh in [onStart].
+ * Exposes a pure [isOffline] stream for a persistent `OfflineBanner`, bundles ephemeral UI state
+ * ([LocalState]) into a single private [MutableStateFlow], models short-duration action/refresh
+ * error snackbars via ID-tagged [UserMessage], and triggers a guarded, non-blocking initial
+ * refresh in [onStart].
  */
 @HiltViewModel
 class FooListPullToRefreshViewModel @Inject constructor(
@@ -80,21 +78,10 @@ class FooListPullToRefreshViewModel @Inject constructor(
     private var initialRefresh = true
     private val _localState = MutableStateFlow(LocalState())
 
-    // Drives offline handling (Return Zero DD4) and emits/clears the offline UserMessage lazily
-    // within a single WhileSubscribed(5_000) upstream callbackFlow subscription.
+    // Drives persistent OfflineBanner and FooListUiState.Offline (Return Zero DD4).
+    // Short-duration action/refresh errors are surfaced separately via UserMessage snackbars.
     val isOffline: StateFlow<Boolean> = networkObserver.isOnline
         .map { isOnline -> !isOnline }
-        .distinctUntilChanged()
-        .onEach { offline ->
-            _localState.update { current ->
-                val nextMessage = when {
-                    offline -> UserMessage(messageResId = R.string.error_no_internet)
-                    current.userMessage?.messageResId == R.string.error_no_internet -> null
-                    else -> current.userMessage
-                }
-                current.copy(userMessage = nextMessage)
-            }
-        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

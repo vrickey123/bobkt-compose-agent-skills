@@ -38,7 +38,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListUiState.Live` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items online without active refresh. |
 | `FooListUiState.Cached` | `items: List<FooItem>, refreshing: Boolean, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items displayed during pull-to-refresh revalidation; optional snackbar message. |
-| `FooListUiState.Offline` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items offline (never shows spinner); optional snackbar message. |
+| `FooListUiState.Offline` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items offline (never shows spinner); persistent connectivity status uses `OfflineBanner`, while `snackbarMessage` surfaces optional transient action/refresh errors. |
 | `FooListUiState.Empty` | `data object` | N/A | — | Empty state when no local cache is available. |
 
 ### `FooDetailUiState` (`UI State`)
@@ -75,10 +75,12 @@ class FooListViewModel @Inject constructor(
     private data class LocalState(val isRefreshing: Boolean = false, val userMessage: UserMessage? = null)
     private val _localState = MutableStateFlow(LocalState())
 
+    val isOffline: StateFlow<Boolean> = networkObserver.isOnline
+        .map { !it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     val uiState: StateFlow<FooListUiState> = combine(
-        observeFooItemsUseCase(),
-        isOffline,
-        _localState
+        observeFooItemsUseCase(), isOffline, _localState
     ) { result, offline, local ->
         when (result) {
             is Result.Success -> when {
@@ -88,23 +90,10 @@ class FooListViewModel @Inject constructor(
             }
             is Result.Error -> FooListUiState.Empty
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = FooListUiState.Empty
-    )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FooListUiState.Empty)
 
-    fun onRefresh() {
-        viewModelScope.launch {
-            refreshFooItemsUseCase()
-        }
-    }
-
-    fun onLikeClicked(itemId: String) {
-        viewModelScope.launch {
-            performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)
-        }
-    }
+    fun onRefresh() { viewModelScope.launch { refreshFooItemsUseCase() } }
+    fun onLikeClicked(itemId: String) { viewModelScope.launch { performFooActionUseCase(itemId, FooActionKind.LIKE) } }
 }
 ```
 
@@ -134,6 +123,7 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 | **Exposing MutableStateFlow** | Allows UI composables to mutate state directly, violating Unidirectional Data Flow (UDF). | Expose only read-only `StateFlow<UiState>` via `.asStateFlow()` or `.stateIn()`. |
 | **Using `SharingStarted.Eagerly`** | Keeps upstream database and network streams continuously active even when the screen is in the background. | Use `SharingStarted.WhileSubscribed(5_000)`. |
 | **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it, or use `try / finally` without a broad `catch (e: Exception)` when calling UseCases that return typed `Result`. |
+| **Emitting `UserMessage` inside `isOffline.onEach`** | Couples persistent connectivity status to transient snackbar state and introduces side effects into a pure `StateFlow`. | Expose a pure `isOffline: StateFlow<Boolean>` for persistent `OfflineBanner`; reserve `UserMessage` snackbars for short-duration action/refresh errors. |
 
 ## Implementation Patterns & Templates
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)

@@ -55,9 +55,10 @@ fun FooListStaleWhileRevalidateRoute(
 
 /**
  * Stateless Stale-While-Revalidate Screen Composable.
+ * - Renders a persistent [OfflineBanner] driven by [isOffline] (including on [FooListUiState.Empty]).
  * - Renders cached items during [FooListUiState.Cached] and [FooListUiState.Offline].
  * - Never displays a pull-to-refresh spinner when offline.
- * - Consumes state-driven [UserMessage] snackbars via [SnackbarHost] without declaring a nested Scaffold.
+ * - Consumes short-duration [UserMessage] snackbars (from failed actions/refreshes) via [SnackbarHost] without declaring a nested Scaffold.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

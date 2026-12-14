@@ -36,14 +36,27 @@ fun FooListScreenCachedRefreshingPreview() {
     )
 }
 
+@Preview(name = "Foo List Screen - Live (Transient Error Snackbar)", showBackground = true)
+@Composable
+fun FooListScreenLiveSnackbarPreview() {
+    FooListStaleWhileRevalidateScreen(
+        uiState = FooListUiState.Live(
+            items = sampleItems,
+            snackbarMessage = UserMessage(messageResId = R.string.error_server)
+        ),
+        isOffline = false,
+        onFooItemClick = {},
+        onLikeClick = {},
+        onRefresh = {},
+        onSnackbarMessageShown = {}
+    )
+}
+
 @Preview(name = "Foo List Screen - Offline", showBackground = true)
 @Composable
 fun FooListScreenOfflinePreview() {
     FooListStaleWhileRevalidateScreen(
-        uiState = FooListUiState.Offline(
-            items = sampleItems,
-            snackbarMessage = UserMessage(messageResId = R.string.error_no_internet)
-        ),
+        uiState = FooListUiState.Offline(items = sampleItems),
         isOffline = true,
         onFooItemClick = {},
         onLikeClick = {},
