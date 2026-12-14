@@ -766,6 +766,7 @@ dependencies {{
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }}
@@ -910,6 +911,7 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import javax.inject.Singleton
 
@@ -1195,6 +1197,7 @@ coil-compose = {{ group = "io.coil-kt", name = "coil-compose", version.ref = "co
 # Network
 okhttp = {{ group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }}
 retrofit = {{ group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }}
+retrofit-converter-kotlinx-serialization = {{ group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }}
 
 # Database & Storage
 androidx-room-runtime = {{ group = "androidx.room", name = "room-runtime", version.ref = "room" }}
