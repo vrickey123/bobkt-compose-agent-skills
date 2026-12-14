@@ -79,6 +79,8 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | `data-model/assets/CommentTemplate.md` | `Comment.kt` | `{{$packageRoot}}.api.model` | Discussion entity |
 | `data-model/assets/FooItemDetailTemplate.md` | `{{$featureNamePascal}}Detail.kt` | `{{$packageRoot}}.api.model` | Shared detail model wrapping item & comments (Pattern 1) |
 | `data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md` (Part 1) | `{{$featureNamePascal}}sRepository.kt` | `{{$packageRoot}}.api.repository` | Pure Kotlin domain interface |
+| `domain-usecase/assets/ObserveFooItemsUseCaseTemplate.md` | `Observe{{$featureNamePascal}}sUseCase.kt` | `{{$packageRoot}}.api.usecase` | Reactive list observer use case |
+| `domain-usecase/assets/RefreshFooItemsUseCaseTemplate.md` | `Refresh{{$featureNamePascal}}sUseCase.kt` | `{{$packageRoot}}.api.usecase` | Initial / manual list refresh use case |
 | `domain-usecase/assets/PerformFooActionUseCaseTemplate.md` | `Perform{{$featureNamePascal}}ActionUseCase.kt` | `{{$packageRoot}}.api.usecase` | Action mutation use case |
 | `domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md` | `Get{{$featureNamePascal}}DetailUseCase.kt` | `{{$packageRoot}}.api.usecase` | Detail aggregation use case |
 
@@ -96,7 +98,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | Canonical Foo Template | Target Output File | Target Package | Description |
 |:---|:---|:---|:---|
 | `arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md` | `{{$featureNamePascal}}ListUiState.kt` | `{{$packageRoot}}.ui` | Sealed LCE UI state hierarchy |
-| `arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md` | `{{$featureNamePascal}}ListViewModel.kt` | `{{$packageRoot}}.ui` | Hilt ViewModel with `stateIn(5_000)` (use `ui-viewmodel/assets/FooListPullToRefreshViewModelTemplate.md` + `FooListScreenStaleWhileRevalidateTemplate.md` for pull-to-refresh) |
+| `arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md` | `{{$featureNamePascal}}ListViewModel.kt` | `{{$packageRoot}}.ui` | Hilt ViewModel with `stateIn(5_000)` and guarded `.onStart` initial refresh via `RefreshFooItemsUseCase` (use `ui-viewmodel/assets/FooListPullToRefreshViewModelTemplate.md` + `FooListScreenStaleWhileRevalidateTemplate.md` for pull-to-refresh) |
 | `ui-screen/assets/FooListScreenTemplate.md` | `{{$featureNamePascal}}ListScreen.kt` | `{{$packageRoot}}.ui` | Stateless screen & stateful route |
 
 #### Stage 4: Feature Detail Module (`:feature:{{$featureNameKebab}}-detail` - Pattern 1 Default Detail)

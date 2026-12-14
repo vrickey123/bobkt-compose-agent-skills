@@ -30,9 +30,9 @@ import org.junit.Test
  * - Empty when local cache emits Result.Error
  * - Live when local cache emits Result.Success while online
  * - Cached(refreshing = true) while refresh is in flight, returning to Live in finally
- * - Offline(items, snackbarMessage) when NetworkObserver emits offline
- * - Mapping any Result.Error via result.error.toStringRes() into UserMessage
- * - Clearing snackbarMessage via onSnackbarMessageShown(messageId)
+ * - Pure isOffline StateFlow + Offline(items, snackbarMessage = null) when NetworkObserver emits offline
+ * - Mapping any Result.Error via result.error.toStringRes() into short-duration UserMessage
+ * - Clearing snackbarMessage via onSnackbarMessageShown(messageId) with ID race protection
  */
 class FooListPullToRefreshViewModelTest {
 
@@ -115,10 +115,14 @@ class FooListPullToRefreshViewModelTest {
     }
 
     @Test
-    fun isOffline_transitionsUiStateToOfflineWithSnackbar_andClearsOnShown() = runTest {
+    fun isOffline_transitionsUiStateToOfflineWithoutSnackbar_andReturnsToLiveWhenOnline() = runTest {
         val states = mutableListOf<FooListUiState>()
+        val offlineFlags = mutableListOf<Boolean>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect { states.add(it) }
+        }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.isOffline.collect { offlineFlags.add(it) }
         }
 
         val sampleItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
@@ -126,23 +130,22 @@ class FooListPullToRefreshViewModelTest {
         fakeNetworkObserver.setOnline(false)
         advanceUntilIdle()
 
-        val offlineState = states.last()
-        assertThat(offlineState).isInstanceOf(FooListUiState.Offline::class.java)
-        val offline = offlineState as FooListUiState.Offline
-        assertThat(offline.items).isEqualTo(sampleItems)
-        assertThat(offline.snackbarMessage?.messageResId).isEqualTo(R.string.error_no_internet)
-
-        val messageId = requireNotNull(offline.snackbarMessage?.id)
-        viewModel.onSnackbarMessageShown(messageId)
-        advanceUntilIdle()
-
+        assertThat(offlineFlags.last()).isTrue()
         assertThat(states.last()).isEqualTo(
             FooListUiState.Offline(items = sampleItems, snackbarMessage = null)
+        )
+
+        fakeNetworkObserver.setOnline(true)
+        advanceUntilIdle()
+
+        assertThat(offlineFlags.last()).isFalse()
+        assertThat(states.last()).isEqualTo(
+            FooListUiState.Live(items = sampleItems, snackbarMessage = null)
         )
     }
 
     @Test
-    fun onRefresh_whenNetworkFails_mapsErrorViaToStringRes() = runTest {
+    fun onRefresh_whenNetworkFails_mapsErrorViaToStringRes_andClearsByMessageId() = runTest {
         val states = mutableListOf<FooListUiState>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect { states.add(it) }
@@ -158,6 +161,17 @@ class FooListPullToRefreshViewModelTest {
         val liveState = states.last() as FooListUiState.Live
         assertThat(liveState.items).isEqualTo(sampleItems)
         assertThat(liveState.snackbarMessage?.messageResId).isEqualTo(R.string.error_server)
+
+        val messageId = requireNotNull(liveState.snackbarMessage?.id)
+        viewModel.onSnackbarMessageShown(messageId + 1L) // stale/unrelated ID must not clear active message
+        advanceUntilIdle()
+        assertThat((states.last() as FooListUiState.Live).snackbarMessage?.id).isEqualTo(messageId)
+
+        viewModel.onSnackbarMessageShown(messageId)
+        advanceUntilIdle()
+        assertThat(states.last()).isEqualTo(
+            FooListUiState.Live(items = sampleItems, snackbarMessage = null)
+        )
     }
 
     @Test

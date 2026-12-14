@@ -37,8 +37,8 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | State Variant / Field | Kotlin Type | Required / Nullable | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListUiState.Live` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items online without active refresh. |
-| `FooListUiState.Cached` | `items: List<FooItem>, refreshing: Boolean` | Required | — | Cached items displayed during pull-to-refresh revalidation. |
-| `FooListUiState.Offline` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items offline (never shows spinner); optional snackbar message. |
+| `FooListUiState.Cached` | `items: List<FooItem>, refreshing: Boolean, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items displayed during pull-to-refresh revalidation; optional snackbar message. |
+| `FooListUiState.Offline` | `items: List<FooItem>, snackbarMessage: UserMessage?` | Required / Nullable | `null` | Cached items offline (never shows spinner); persistent connectivity status uses `OfflineBanner`, while `snackbarMessage` surfaces optional transient action/refresh errors. |
 | `FooListUiState.Empty` | `data object` | N/A | — | Empty state when no local cache is available. |
 
 ### `FooDetailUiState` (`UI State`)
@@ -72,39 +72,28 @@ class FooListViewModel @Inject constructor(
     networkObserver: NetworkObserver
 ) : ViewModel() {
 
-    private val isRefreshing = MutableStateFlow(false)
+    private data class LocalState(val isRefreshing: Boolean = false, val userMessage: UserMessage? = null)
+    private val _localState = MutableStateFlow(LocalState())
+
+    val isOffline: StateFlow<Boolean> = networkObserver.isOnline
+        .map { !it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val uiState: StateFlow<FooListUiState> = combine(
-        observeFooItemsUseCase(),
-        isRefreshing,
-        isOffline,
-        userMessage
-    ) { result, refreshing, offline, message ->
+        observeFooItemsUseCase(), isOffline, _localState
+    ) { result, offline, local ->
         when (result) {
             is Result.Success -> when {
-                offline -> FooListUiState.Offline(result.data, message)
-                refreshing -> FooListUiState.Cached(result.data, refreshing = true)
-                else -> FooListUiState.Live(result.data, message)
+                offline -> FooListUiState.Offline(result.data, local.userMessage)
+                local.isRefreshing -> FooListUiState.Cached(result.data, refreshing = true, local.userMessage)
+                else -> FooListUiState.Live(result.data, local.userMessage)
             }
             is Result.Error -> FooListUiState.Empty
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = FooListUiState.Empty
-    )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FooListUiState.Empty)
 
-    fun onRefresh() {
-        viewModelScope.launch {
-            refreshFooItemsUseCase()
-        }
-    }
-
-    fun onLikeClicked(itemId: String) {
-        viewModelScope.launch {
-            performFooActionUseCase(itemId = itemId, kind = FooActionKind.LIKE)
-        }
-    }
+    fun onRefresh() { viewModelScope.launch { refreshFooItemsUseCase() } }
+    fun onLikeClicked(itemId: String) { viewModelScope.launch { performFooActionUseCase(itemId, FooActionKind.LIKE) } }
 }
 ```
 
@@ -113,7 +102,7 @@ class FooListViewModel @Inject constructor(
 ## Architectural Rules & Guardrails
 
 ### 1. State Preservation via `WhileSubscribed(5_000)`
-Always convert cold repository flows to hot `StateFlow` via `.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = ...)`. The 5,000ms stop timeout prevents upstream teardown during Android configuration changes (such as device rotation) while halting expensive upstream polling if the app is backgrounded.
+Always convert cold repository flows to hot `StateFlow` via `.stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = ...)`. The 5,000ms stop timeout prevents upstream teardown during Android configuration changes (such as device rotation) while halting expensive upstream polling if the app is backgrounded. Trigger one-shot initial network refreshes lazily inside `.onStart` via `viewModelScope.launch` with an `initialRefresh` guard so cached Room/L1 items render immediately without blocking.
 
 ### 2. Private Mutable, Public Immutable State
 Never expose `MutableStateFlow` to the UI tier. Always keep mutable state private (`private val _uiState = MutableStateFlow(...)`) and expose it as an immutable public `val uiState: StateFlow<UiState> = _uiState.asStateFlow()`.
@@ -134,8 +123,8 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 | **Exposing MutableStateFlow** | Allows UI composables to mutate state directly, violating Unidirectional Data Flow (UDF). | Expose only read-only `StateFlow<UiState>` via `.asStateFlow()` or `.stateIn()`. |
 | **Using `SharingStarted.Eagerly`** | Keeps upstream database and network streams continuously active even when the screen is in the background. | Use `SharingStarted.WhileSubscribed(5_000)`. |
 | **Catching `CancellationException`** | Swallowing coroutine cancellation breaks lifecycle cancellation and structured concurrency. | Never swallow `CancellationException`; rethrow it, or use `try / finally` without a broad `catch (e: Exception)` when calling UseCases that return typed `Result`. |
+| **Emitting `UserMessage` inside `isOffline.onEach`** | Couples persistent connectivity status to transient snackbar state and introduces side effects into a pure `StateFlow`. | Expose a pure `isOffline: StateFlow<Boolean>` for persistent `OfflineBanner`; reserve `UserMessage` snackbars for short-duration action/refresh errors. |
 
----
 ## Implementation Patterns & Templates
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
@@ -146,6 +135,9 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 - [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)
 
 ## References
+- [state_combining_patterns.md](state_combining_patterns.md)
+- [WhyCallRefreshInFlowOnStart.md](WhyCallRefreshInFlowOnStart.md)
+- [snackbar_user_message_pattern.md](snackbar_user_message_pattern.md)
 - [documentation.md](../../arch-mobile-client-unidirectional-data-flow/references/documentation.md)
 - [documentation.md](../../ui-screen/references/documentation.md)
 - [documentation.md](../../app-navigation/references/documentation.md)

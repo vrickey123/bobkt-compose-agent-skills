@@ -98,6 +98,7 @@ Lists rendered within screens must provide stable item keys (`key = { it.id }`) 
 
 ## References
 - [ui_hierarchy.md](ui_hierarchy.md)
+- [snackbar_user_message_pattern.md](../../ui-viewmodel/references/snackbar_user_message_pattern.md)
 - [documentation.md](../../app-navigation/references/documentation.md)
 - [documentation.md](../../arch-mobile-client-unidirectional-data-flow/references/documentation.md)
 
