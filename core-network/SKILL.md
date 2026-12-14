@@ -33,6 +33,7 @@ metadata:
 6. **Networking Testing Strategy Selection**:
    - Use **`RetrofitRemoteDataSourceMockWebServerTestTemplate.md`** (MockWebServer HTTP server) when verifying Retrofit annotations (`@GET`, `@Query`), OkHttp interceptors, HTTP status codes (200, 401, 503), or `kotlinx.serialization` JSON converter parsing.
    - Use **`FakeRemoteDataSourceTestTemplate.md`** (Pure Kotlin Fake RemoteDataSource) when performing fast (<10ms) zero-overhead unit testing of Repositories and UseCases on the host JVM.
+7. **Retrofit 3.0.0 & Serialization Converter Alignment**: Use Square's official `com.squareup.retrofit2:converter-kotlinx-serialization` with `com.squareup.retrofit2:retrofit` via a shared `version.ref = "retrofit"` (`3.0.0`) rather than Jake Wharton's deprecated `retrofit2-kotlinx-serialization-converter`. For existing consuming projects that already have `retrofit = "2.11.0"` in `gradle/libs.versions.toml`, `scaffold_feature.py`'s `merge_version_catalog` intentionally preserves existing keys so project-pinned versions are not overwritten—agents must manually bump `retrofit = "3.0.0"` in those catalogs when upgrading.
 
 ## Code Templates & Assets
 - [RemoteDataSourceTemplate.md](assets/RemoteDataSourceTemplate.md): Retrofit API interface and remote data source.
