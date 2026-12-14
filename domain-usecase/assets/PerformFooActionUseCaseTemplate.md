@@ -27,7 +27,7 @@ class PerformFooActionUseCase @Inject constructor(
         // Business logic validation
         when (kind) {
             FooActionKind.COMMENT -> {
-                require(payload.isNullOrBlank().not()) { "Comment body cannot be blank" }
+                require(!payload.isNullOrBlank()) { "Comment body cannot be blank" }
                 require(payload.length <= 500) { "Comment exceeds maximum 500 characters" }
             }
             FooActionKind.LIKE,
