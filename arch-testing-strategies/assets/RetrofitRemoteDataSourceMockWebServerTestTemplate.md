@@ -1,7 +1,9 @@
 ```kotlin
 package com.example.fooapp.core.network.client
 
-import com.example.fooapp.core.network.model.NetworkItem
+import com.example.fooapp.core.network.util.safeRemoteCall
+import com.example.fooapp.core.utils.DataError
+import com.example.fooapp.core.utils.Result
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.Json
@@ -22,7 +24,8 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
  * Retrofit annotations (@GET, @Query, @Header), OkHttp interceptors, and kotlinx.serialization JSON parsing.
  *
  * When to Use: Use when verifying HTTP wire serialization, header injection,
- * status code handling (200, 401, 503), or OkHttp retry interceptors.
+ * status code handling (200, 404, 500), malformed JSON handling via [safeRemoteCall],
+ * or OkHttp retry interceptors.
  */
 @OptIn(InternalSerializationApi::class)
 class RetrofitRemoteDataSourceMockWebServerTest {
@@ -82,6 +85,45 @@ class RetrofitRemoteDataSourceMockWebServerTest {
         assertEquals("/v1/items?limit=10", recordedRequest.path)
         assertEquals(1, result.items.size)
         assertEquals("item-1", result.items[0].id)
+    }
+
+    @Test
+    fun getItems_http404_mapsToNotFoundError() = runTest {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(404)
+                .setBody("""{"error":"Not Found"}""")
+        )
+
+        val result = safeRemoteCall { remoteDataSource.getItems(cursor = null, limit = 10) }
+
+        assertEquals(Result.Error(DataError.Network.NOT_FOUND), result)
+    }
+
+    @Test
+    fun getItems_http500_mapsToServerError() = runTest {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(500)
+                .setBody("""{"error":"Internal Server Error"}""")
+        )
+
+        val result = safeRemoteCall { remoteDataSource.getItems(cursor = null, limit = 10) }
+
+        assertEquals(Result.Error(DataError.Network.SERVER_ERROR), result)
+    }
+
+    @Test
+    fun getItems_malformedJson_mapsToSerializationError() = runTest {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("{ invalid json")
+        )
+
+        val result = safeRemoteCall { remoteDataSource.getItems(cursor = null, limit = 10) }
+
+        assertEquals(Result.Error(DataError.Network.SERIALIZATION), result)
     }
 }
 ```

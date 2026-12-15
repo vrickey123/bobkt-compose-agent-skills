@@ -157,5 +157,5 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 - `com.squareup.okhttp3:okhttp`
 - `com.squareup.okhttp3:logging-interceptor`
 - `com.squareup.retrofit2:retrofit`
-- `com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter`
+- `com.squareup.retrofit2:converter-kotlinx-serialization`
 - `org.jetbrains.kotlinx:kotlinx-serialization-json`

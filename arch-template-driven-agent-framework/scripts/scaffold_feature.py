@@ -764,10 +764,15 @@ dependencies {{
     implementation(projects.core.utils)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.okhttp)
+    api(libs.okhttp)
     implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.kotlinx.coroutines.test)
 }}
 """
     write_file(net_dir / "build.gradle.kts", net_gradle)
@@ -910,6 +915,7 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import javax.inject.Singleton
 
@@ -1155,7 +1161,7 @@ datetime = "0.6.1"
 serialization = "1.7.3"
 coil = "2.7.0"
 room = "{room_ver}"
-retrofit = "2.11.0"
+retrofit = "3.0.0"
 okhttp = "4.12.0"
 work = "2.10.0"
 hiltWork = "1.2.0"
@@ -1179,6 +1185,7 @@ material = {{ group = "com.google.android.material", name = "material", version.
 
 # Kotlin & Coroutines
 kotlinx-coroutines-core = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }}
+kotlinx-coroutines-test = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }}
 kotlinx-datetime = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }}
 kotlinx-serialization-json = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }}
 javax-inject = {{ group = "javax.inject", name = "javax.inject", version = "1" }}
@@ -1194,7 +1201,9 @@ coil-compose = {{ group = "io.coil-kt", name = "coil-compose", version.ref = "co
 
 # Network
 okhttp = {{ group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }}
+mockwebserver = {{ group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }}
 retrofit = {{ group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }}
+retrofit-converter-kotlinx-serialization = {{ group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }}
 
 # Database & Storage
 androidx-room-runtime = {{ group = "androidx.room", name = "room-runtime", version.ref = "room" }}
@@ -1312,16 +1321,17 @@ def generate_gradle_sync_artifacts(
     kotlin_version: str = "2.0.21",
 ):
     sync_dir = output_dir / "gradle-sync"
+    write_file(
+        sync_dir / ".gitignore",
+        "# Ephemeral scaffolding sync artifacts — keep untracked and delete after Gradle sync succeeds\n*\n",
+    )
 
-    # 1. Version Catalog (gradle/libs.versions.toml)
+    # 1. Version Catalog (gradle/libs.versions.toml — updated directly as single source of truth)
     catalog_content = get_version_catalog_content(
         agp_version=agp_version,
         is_agp_9_plus=is_agp_9_plus,
         kotlin_version=kotlin_version,
     )
-    write_file(sync_dir / "libs.versions.toml", catalog_content)
-    write_file(sync_dir / "libs_versions_toml_snippet.txt", catalog_content)
-    print("  [OK] Generated gradle-sync/libs.versions.toml")
 
     target_toml = output_dir / "gradle/libs.versions.toml"
     if not target_toml.exists():
@@ -1504,9 +1514,10 @@ def generate_gradle_sync_artifacts(
 
     verif_lines.extend([
         "### Final Post-Scaffolding Steps:",
-        "1. Stage changes with `git add .` so modifications are visible in Android Studio Version Control.",
+        "1. Stage changes with `git add .` so modifications are visible in Android Studio Version Control (`gradle-sync/` is automatically excluded via `gradle-sync/.gitignore`).",
         "2. Run `./gradlew tasks` to sync Gradle modules and warm daemon caches.",
         '3. Click the **"Sync Project with Gradle Files" elephant icon** in the top toolbar of Android Studio.',
+        "4. Once Gradle sync and compilation succeed, delete the ephemeral `gradle-sync/` directory so reference snippets never drift from `gradle/libs.versions.toml`.",
         "",
     ])
 

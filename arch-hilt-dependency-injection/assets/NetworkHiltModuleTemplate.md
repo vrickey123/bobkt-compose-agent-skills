@@ -47,6 +47,10 @@ object NetworkHiltModule {
     ): TokenAuthenticator =
         TokenAuthenticator(authTokenManager)
 
+    /**
+     * Exposes the shared [OkHttpClient] in [SingletonComponent]; `:core:network` declares
+     * `api(libs.okhttp)` so Hilt's generated `SingletonC` in `:app` and Coil image loaders resolve it.
+     */
     @Provides
     @Singleton
     fun provideOkHttpClient(
