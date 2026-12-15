@@ -25,6 +25,7 @@ High-level architectural specification and multi-agent orchestration framework f
 
 | Field | Type | Description |
 |:---|:---|:---|
+| `projectStructure` | `String` | Target topology: `"multi-module"` (default Gradle modules) or `"single-module"` (single `:app` module with architecture as packages). |
 | `featureNamePascal` | `String` | PascalCase entity name for classes (e.g., `Article`, `Podcast`). |
 | `featureNameKebab` | `String` | kebab-case name for Gradle modules (e.g., `article`, `podcast`). |
 | `packageRoot` | `String` | Root package under which all triad sub-packages are scaffolded (`com.example.fooapp.feature.*`). |
@@ -43,14 +44,14 @@ High-level architectural specification and multi-agent orchestration framework f
 
 ## Six-Stage Bottom-Up Scaffolding Workflow
 
-To guarantee that generated code compiles cleanly without unresolved symbol errors, agents MUST execute feature scaffolding bottom-up starting from the lowest level:
+To guarantee that generated code compiles cleanly without unresolved symbol errors, agents MUST execute feature scaffolding bottom-up starting from the lowest level (targeting Gradle subprojects in Multi-Module mode, or Kotlin packages inside `app/src/main/kotlin/<rootPackage>/` in Single-Module mode):
 
-1. **Stage 1: Core Modules (`:core:*`)**: Foundational types, database engine (`AppDatabase`), network client, and shared UI tokens. Compiles first with zero knowledge of features.
-2. **Stage 2: Feature-API Module (`:feature:*-api`)**: Pure Kotlin domain entities (`Item`, `Counters`, `Actions`), repository interfaces, and use cases. Strictly zero Android SDK imports (`android.*`, Compose, Room).
-3. **Stage 3: Feature-Data Module (`:feature:*-data`)**: Room entities, mappers, repository implementations (`*RepositoryImpl`), and Hilt DI modules (`@Binds`).
-4. **Stage 4: Feature Module (`:feature:*`)**: UI State, ViewModels (`stateIn 5s`), stateless screens (zero internal `Scaffold`), and routes.
-5. **Stage 5: App Module (`:app`)**: Route registration and nested feature NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`, root Hilt graph composition, and root `AppScaffold`.
-6. **Stage 6: Project Gradle Sync & Verification**: Module inclusion in `settings.gradle.kts` and incremental compilation check (`./gradlew assembleDebug`).
+1. **Stage 1: Core Infrastructure (`:core:*` modules or `core.*` packages in `:app`)**: Foundational types, database engine (`AppDatabase`), network client, and shared UI tokens. Compiles first with zero knowledge of features.
+2. **Stage 2: Feature-API (`:feature:*-api` module or `feature.*_{list,detail}.api` package)**: Pure Kotlin domain entities (`Item`, `Counters`, `Actions`), repository interfaces, and use cases. Strictly zero Android SDK imports (`android.*`, Compose, Room).
+3. **Stage 3: Feature-Data (`:feature:*-data` module or `feature.*_{list,detail}.data` package)**: Room entities, mappers, repository implementations (`OfflineFirst*Repository`), and Hilt DI modules (`@Binds`).
+4. **Stage 4: Feature UI (`:feature:*` module or `feature.*_{list,detail}.ui` package)**: UI State, ViewModels (`stateIn 5s`), stateless screens (zero internal `Scaffold`), and routes.
+5. **Stage 5: App Root (`:app`)**: Route registration and nested feature NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`, root Hilt graph composition, and root `AppScaffold`.
+6. **Stage 6: Project Gradle Sync & Verification**: Multi-module includes all `:core:*` and `:feature:*` in `settings.gradle.kts`; single-module includes ONLY `include(":app")` with consolidated `app/build.gradle.kts` dependencies, verified via `./gradlew :app:assembleDebug`.
 
 ## Architectural Rules & Guardrails
 
@@ -65,7 +66,8 @@ To guarantee that generated code compiles cleanly without unresolved symbol erro
 4. **Deterministic Identifier Mapping**: All identifier transformations MUST adhere to strict case mapping (`PascalCase`, `camelCase`, `kebab-case`, `snake_case`) without spelling or plurality drift.
 5. **Context Pruning & Anti-Rot Rule**: Agents MUST NOT load all 22 skills into a single prompt. Context MUST be fetched hierarchically according to the Token Sipping Protocol.
 6. **Quality Gate Requirement**: Generated feature code MUST pass the `ArchitectureVerifier` audit across all 9 invariants (including Rule 8 AppNavHost NavGraph registration and Rule 9 AppDatabase database name customization) before being presented to the user or staged in version control.
-7. **Pattern 2 Dedicated Detail Enforcement**: Agents MUST default to Pattern 1 (Shared Item Model) for all general feature prompts. Pattern 2 dedicated detail templates MUST ONLY be selected when the prompt explicitly requests a `"dedicated 'detail' model"`.
+7. **Pattern 2 Dedicated Detail Enforcement**: Agents MUST default to Pattern 1 (Shared Item Model) for all general feature prompts. Pattern 2 dedicated detail templates MUST ONLY be selected when the prompt explicitly requests a `"detail item model"` (or `"dedicated detail model"`).
+8. **Project Structure Routing Enforcement**: Agents MUST default to Multi-Module (`:app`, `:feature:*`, `:core:*`) unless the prompt explicitly requests a `"single-module"` app, in which case ONE `:app` module is created with the `arch-multi-module-project-structure` layers organized as packages while preserving all domain purity and cross-feature decoupling rules.
 
 ## Anti-Patterns & Pitfalls
 

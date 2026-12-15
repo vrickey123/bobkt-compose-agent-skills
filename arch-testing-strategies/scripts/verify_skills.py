@@ -619,40 +619,50 @@ def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationR
 
 def verify_prompt_scaffolding_patterns(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
-    Verify that the three scaffolding prompts:
-    - Pattern 1: List Prompt
-    - Pattern 1: Detail Prompt
-    - Pattern 2: Detail Prompt
+    Verify that both multi-module and single-module scaffolding prompts:
+    - Pattern 1: List Prompt / Single-Module Pattern 1: List Prompt
+    - Pattern 1: Detail Prompt / Single-Module Pattern 1: Detail Prompt
+    - Pattern 2: Detail Prompt / Single-Module Pattern 2: Detail Prompt
     are defined consistently and tested via scenarios in tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml.
     """
     if verbose:
-        print("  [SCAFFOLDING] Checking 3-prompt scaffolding definitions and scenarios...")
+        print("  [SCAFFOLDING] Checking multi-module & single-module scaffolding definitions and scenarios...")
 
-    # 1. Verify PROMPT.md defines all three prompt subheadings
+    expected_subheads = [
+        "_Pattern 1: List Prompt_",
+        "_Pattern 1: Detail Prompt_",
+        "_Pattern 2: Detail Prompt_",
+        "_Single-Module Pattern 1: App Prompt_",
+        "_Single-Module Pattern 1: List Prompt_",
+        "_Single-Module Pattern 1: Detail Prompt_",
+        "_Single-Module Pattern 2: Detail Prompt_",
+    ]
+
+    # 1. Verify PROMPT.md defines all six prompt subheadings
     prompt_file = root_dir / "PROMPT.md"
     if not prompt_file.exists():
         result.add_fail("Missing root PROMPT.md file")
     else:
         content = prompt_file.read_text(encoding="utf-8")
-        for subhead in ["_Pattern 1: List Prompt_", "_Pattern 1: Detail Prompt_", "_Pattern 2: Detail Prompt_"]:
+        for subhead in expected_subheads:
             if subhead in content:
                 result.add_pass()
             else:
                 result.add_fail(f"PROMPT.md missing prompt subheading: '{subhead}'")
 
-    # 2. Verify FeatureScaffoldingPromptTemplate.md defines the 3 prompts
+    # 2. Verify FeatureScaffoldingPromptTemplate.md defines all six prompts
     template_file = root_dir / "arch-template-driven-agent-framework" / "assets" / "FeatureScaffoldingPromptTemplate.md"
     if not template_file.exists():
         result.add_fail("Missing FeatureScaffoldingPromptTemplate.md")
     else:
         t_content = template_file.read_text(encoding="utf-8")
-        for subhead in ["_Pattern 1: List Prompt_", "_Pattern 1: Detail Prompt_", "_Pattern 2: Detail Prompt_"]:
+        for subhead in expected_subheads:
             if subhead in t_content:
                 result.add_pass()
             else:
                 result.add_fail(f"FeatureScaffoldingPromptTemplate.md missing prompt subheading: '{subhead}'")
 
-    # 3. Verify tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml contains the 3 scenarios
+    # 3. Verify tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml contains all six scenarios
     scenarios_yaml = root_dir / "tests" / "scenarios" / "arch-template-driven-agent-framework" / "scenarios.yaml"
     if not scenarios_yaml.exists():
         result.add_fail("Missing tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml")
@@ -662,6 +672,10 @@ def verify_prompt_scaffolding_patterns(root_dir: Path, result: VerificationResul
             "pattern1_list_prompt_scaffolding",
             "pattern1_detail_prompt_scaffolding",
             "pattern2_detail_prompt_scaffolding",
+            "single_module_pattern1_app_prompt_scaffolding",
+            "single_module_pattern1_list_prompt_scaffolding",
+            "single_module_pattern1_detail_prompt_scaffolding",
+            "single_module_pattern2_detail_prompt_scaffolding",
         ]
         for s_name in expected_scenarios:
             if s_name in s_content:
@@ -774,15 +788,28 @@ def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult
 
             # 1. App Module (app/build.gradle.kts)
             if g_file.parent.name == "app":
-                if not (re.search(r'project\(\":feature:', content) or "projects.feature." in content):
-                    result.add_fail(f"{rel_path}: Missing Feature module dependency (e.g. project(\":feature:...\"))")
-                else:
-                    result.add_pass()
+                settings_file = s_dir / "settings.gradle.kts"
+                is_single_module = False
+                if settings_file.exists():
+                    settings_text = settings_file.read_text(encoding="utf-8", errors="replace")
+                    has_subprojects = bool(re.search(r'include\(\s*["\']:(?:feature|core):', settings_text))
+                    is_single_module = not has_subprojects
 
-                if not (re.search(r'project\(\":core:', content) or "projects.core." in content):
-                    result.add_fail(f"{rel_path}: Missing Core module dependency (e.g. project(\":core:...\"))")
+                if is_single_module:
+                    if re.search(r'project\(["\']:(?:feature|core):', content) or "projects.feature." in content or "projects.core." in content:
+                        result.add_fail(f"{rel_path}: Single-module :app must not depend on :feature:* or :core:* subprojects")
+                    else:
+                        result.add_pass()
                 else:
-                    result.add_pass()
+                    if not (re.search(r'project\(\":feature:', content) or "projects.feature." in content):
+                        result.add_fail(f"{rel_path}: Missing Feature module dependency (e.g. project(\":feature:...\"))")
+                    else:
+                        result.add_pass()
+
+                    if not (re.search(r'project\(\":core:', content) or "projects.core." in content):
+                        result.add_fail(f"{rel_path}: Missing Core module dependency (e.g. project(\":core:...\"))")
+                    else:
+                        result.add_pass()
 
                 if not ("hilt" in content and ("ksp" in content or "hilt.android" in content or "hilt.compiler" in content)):
                     result.add_fail(f"{rel_path}: Missing Hilt DI dependency or KSP compiler plugin")

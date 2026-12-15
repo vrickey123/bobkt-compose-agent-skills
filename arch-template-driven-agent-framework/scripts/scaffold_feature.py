@@ -53,6 +53,12 @@ def parse_args():
         help="Opt-in to Pattern 2: Dedicated 'detail' model architecture (FooDetail, DetailInsetItem, FooDetailRepository, etc.). Defaults to False (Pattern 1: Shared Item Model).",
     )
     parser.add_argument(
+        "--single-module",
+        action="store_true",
+        default=False,
+        help="Opt-in to Single-Module App architecture: create one Android :app module with arch-multi-module-project-structure organized as Kotlin packages instead of Gradle modules. Defaults to False (multi-module).",
+    )
+    parser.add_argument(
         "--scaffold-core",
         action="store_true",
         default=False,
@@ -113,6 +119,1210 @@ def extract_code_block(template_content: str) -> str:
     if blocks:
         return blocks[0]
     return template_content
+
+
+def _apply_foo_word_replacements(
+    res: str, pascal: str, snake: str, kebab: str
+) -> str:
+    """Replace Foo type, identifier, and route tokens with strict word boundaries."""
+    pascal_plural = f"{pascal}s" if not pascal.endswith("s") else pascal
+    snake_plural = f"{snake}s" if not snake.endswith("s") else snake
+
+    # Identifiers and types replaced with strict word boundaries (\b) to prevent double substitution
+    word_replacements = [
+        # Pattern 2 ViewModel & Screen variants
+        ("FooDetailPattern2ViewModel", f"{pascal}DetailViewModel"),
+        ("FooDetailPattern2UiState", f"{pascal}DetailUiState"),
+        ("FooDetailPattern2Route", f"{pascal}DetailRoute"),
+        ("FooDetailPattern2Screen", f"{pascal}DetailScreen"),
+        ("FooDetailViewModel", f"{pascal}DetailViewModel"),
+        ("FooDetailUiState", f"{pascal}DetailUiState"),
+        ("FooDetailRoute", f"{pascal}DetailRoute"),
+        ("FooDetailScreen", f"{pascal}DetailScreen"),
+        ("OfflineFirstFooItemsRepository", f"OfflineFirst{pascal_plural}Repository"),
+        ("FooItemsRepositoryImpl", f"OfflineFirst{pascal_plural}Repository"),
+        ("FooItemsRepositoryHiltModule", f"{pascal_plural}RepositoryHiltModule"),
+        ("bindFooItemsRepository", f"bind{pascal_plural}Repository"),
+        ("FooItemsRepository", f"{pascal_plural}Repository"),
+        ("OfflineFirstFooDetailRepository", f"OfflineFirst{pascal}DetailRepository"),
+        ("FooDetailRepositoryImpl", f"OfflineFirst{pascal}DetailRepository"),
+        ("FooDetailRepositoryHiltModule", f"{pascal}DetailRepositoryHiltModule"),
+        ("FooDetailHiltModule", f"{pascal}DetailHiltModule"),
+        ("bindFooDetailRepository", f"bind{pascal}DetailRepository"),
+        ("FooDetailRepository", f"{pascal}DetailRepository"),
+        ("GetFooItemDetailUseCase", f"Get{pascal}DetailUseCase"),
+        ("GetFooDetailUseCase", f"Get{pascal}DetailUseCase"),
+        ("GetFooItemsUseCase", f"Get{pascal_plural}UseCase"),
+        ("ObserveFooItemsUseCase", f"Observe{pascal_plural}UseCase"),
+        ("ObserveFooDetailUseCase", f"Observe{pascal}DetailUseCase"),
+        ("RefreshFooItemsUseCase", f"Refresh{pascal_plural}UseCase"),
+        ("RefreshFooDetailUseCase", f"Refresh{pascal}DetailUseCase"),
+        ("PerformFooActionUseCase", f"Perform{pascal}ActionUseCase"),
+        ("FooDetailMapper", f"{pascal}DetailMapper"),
+        ("FooItemMapper", f"{pascal}ItemMapper"),
+        ("FooListScreen", f"{pascal}ListScreen"),
+        ("FooListRoute", f"{pascal}ListRoute"),
+        ("FooListViewModel", f"{pascal}ListViewModel"),
+        ("FooListUiState", f"{pascal}ListUiState"),
+        ("FooListItemCard", f"{pascal}ListItemCard"),
+        ("FooItemDetail", f"{pascal}Detail"),
+        ("FooDetailEntityDao", f"{pascal}DetailEntityDao"),
+        ("DetailEntityDao", f"{pascal}DetailEntityDao"),
+        ("DetailDao", f"{pascal}DetailDao"),
+        ("FooDetailEntity", f"{pascal}DetailEntity"),
+        ("DetailEntity", f"{pascal}DetailEntity"),
+        ("FooItemEntityDao", f"{pascal}ItemEntityDao"),
+        ("ItemEntityDao", f"{pascal}ItemEntityDao"),
+        ("FooItemEntity", f"{pascal}ItemEntity"),
+        ("ItemEntity", f"{pascal}ItemEntity"),
+        ("FooDetail", f"{pascal}Detail"),
+        ("NetworkDetailInset", f"Network{pascal}DetailInset"),
+        ("NetworkDetail", f"Network{pascal}Detail"),
+        ("FooCounters", f"{pascal}Counters"),
+        ("FooActions", f"{pascal}Actions"),
+        ("FooActionKind", f"{pascal}ActionKind"),
+        ("FooItem", f"{pascal}Item"),
+        ("NetworkItem", f"Network{pascal}Item"),
+        ("NetworkItemsPage", f"Network{pascal_plural}Page"),
+        ("fooItemsRepository", f"{snake_plural}Repository"),
+        ("fooItemsRepo", f"{snake_plural}Repo"),
+        ("fooDetailRepository", f"{snake}DetailRepository"),
+        ("performFooActionUseCase", f"perform{pascal}ActionUseCase"),
+        ("observeFooItemsUseCase", f"observe{pascal_plural}UseCase"),
+        ("observeFooDetailUseCase", f"observe{pascal}DetailUseCase"),
+        ("refreshFooItemsUseCase", f"refresh{pascal_plural}UseCase"),
+        ("refreshFooDetailUseCase", f"refresh{pascal}DetailUseCase"),
+        ("observeFooItems", f"observe{pascal_plural}"),
+        ("refreshFooItems", f"refresh{pascal_plural}"),
+        ("getFooItemsUseCase", f"get{pascal_plural}UseCase"),
+        ("getFooItemDetailUseCase", f"get{pascal}DetailUseCase"),
+        ("getFooDetailUseCase", f"get{pascal}DetailUseCase"),
+        ("fooDetailEntityDao", f"{snake}DetailEntityDao"),
+        ("detailEntityDao", f"{snake}DetailEntityDao"),
+        ("detailDao", f"{snake}DetailDao"),
+        ("fooItemEntityDao", f"{snake}ItemEntityDao"),
+        ("itemEntityDao", f"{snake}ItemEntityDao"),
+        ("fooDetailEntity", f"{snake}DetailEntity"),
+        ("detailEntity", f"{snake}DetailEntity"),
+        ("fooItemEntity", f"{snake}ItemEntity"),
+        ("itemEntity", f"{snake}ItemEntity"),
+        ("fooItems", f"{snake_plural}"),
+        ("fooItem", f"{snake}Item"),
+        ("fooDetail", f"{snake}Detail"),
+    ]
+
+    for old_tok, new_tok in word_replacements:
+        res = re.sub(r"\b" + re.escape(old_tok) + r"\b", new_tok, res)
+
+    # Literal non-word string replacements (routes, resource names)
+    res = res.replace("foo-list", f"{kebab}-list")
+    res = res.replace("foo-detail", f"{kebab}-detail")
+    res = res.replace("foo_list", f"{snake}_list")
+    res = res.replace("foo_detail", f"{snake}_detail")
+
+    return res
+
+
+def substitute_template_single_module(
+    code: str, pascal: str, snake: str, kebab: str, app_pkg: str
+) -> str:
+    """
+    Substitute Foo abstractions for Single-Module (:app) package architecture,
+    preserving distinct feature.<snake>_list.{api,data,ui}, feature.<snake>_detail.{api,data,ui},
+    and core.* packages inside :app.
+    """
+    res = code
+
+    # Align bare feature list/detail UI package declarations to .ui
+    res = re.sub(
+        r"^package com\.example\.fooapp\.feature\.foo_list\s*$",
+        f"package {app_pkg}.feature.{snake}_list.ui",
+        res,
+        flags=re.MULTILINE,
+    )
+    res = re.sub(
+        r"^package com\.example\.fooapp\.feature\.foo_detail\s*$",
+        f"package {app_pkg}.feature.{snake}_detail.ui",
+        res,
+        flags=re.MULTILINE,
+    )
+
+    # Re-root com.example.fooapp to target app package while keeping subpackages intact
+    res = res.replace("com.example.fooapp.feature.foo_list", f"{app_pkg}.feature.{snake}_list")
+    res = res.replace("com.example.fooapp.feature.foo_detail", f"{app_pkg}.feature.{snake}_detail")
+    res = res.replace("com.example.fooapp.core.", f"{app_pkg}.core.")
+    res = res.replace("com.example.fooapp.", f"{app_pkg}.")
+    res = re.sub(r"^package com\.example\.fooapp\s*$", f"package {app_pkg}", res, flags=re.MULTILINE)
+
+    return _apply_foo_word_replacements(res, pascal, snake, kebab)
+
+
+def derive_app_package(output_dir: Path, cli_package: str | None) -> str:
+    """Resolve the root Android application package for single-module scaffolding."""
+    app_dir = output_dir / "app"
+    if app_dir.is_dir():
+        detected = detect_app_package(app_dir)
+        if detected != "com.example.fooapp" or not cli_package:
+            return detected
+
+    if cli_package:
+        pkg = cli_package.strip()
+        if ".feature." in pkg:
+            return pkg.split(".feature.", 1)[0]
+        if pkg.endswith(".core"):
+            return pkg[: -len(".core")]
+        return pkg
+
+    return "com.example.fooapp"
+
+
+def get_android_application_plugins(is_agp_9_plus: bool) -> str:
+    """Build plugins block for a single-module Android :app application module."""
+    plugins = ["    alias(libs.plugins.android.application)"]
+    if not is_agp_9_plus:
+        plugins.append("    alias(libs.plugins.kotlin.android)")
+    plugins.extend([
+        "    alias(libs.plugins.compose)",
+        "    alias(libs.plugins.kotlin.serialization)",
+        "    alias(libs.plugins.ksp)",
+        "    alias(libs.plugins.hilt)",
+    ])
+    return "plugins {\n" + "\n".join(plugins) + "\n}"
+
+
+def get_single_module_app_build_gradle(app_pkg: str, is_agp_9_plus: bool) -> str:
+    """Generate consolidated app/build.gradle.kts for a single-module :app architecture."""
+    app_plugins = get_android_application_plugins(is_agp_9_plus=is_agp_9_plus)
+    return f"""{app_plugins}
+
+android {{
+    namespace = "{app_pkg}"
+    compileSdk = 35
+
+    defaultConfig {{
+        applicationId = "{app_pkg}"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }}
+
+    compileOptions {{
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }}
+
+    buildFeatures {{
+        compose = true
+    }}
+}}
+
+dependencies {{
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.coil.compose)
+
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.javax.inject)
+
+    implementation(libs.okhttp)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+}}
+"""
+
+
+def get_single_module_root_build_gradle_content(is_agp_9_plus: bool = False) -> str:
+    plugins = [
+        "    alias(libs.plugins.android.application) apply false",
+    ]
+    if not is_agp_9_plus:
+        plugins.append("    alias(libs.plugins.kotlin.android) apply false")
+    plugins.extend([
+        "    alias(libs.plugins.kotlin.serialization) apply false",
+        "    alias(libs.plugins.compose) apply false",
+        "    alias(libs.plugins.hilt) apply false",
+        "    alias(libs.plugins.ksp) apply false",
+    ])
+    return "// Top-level build file where you can add configuration options common to all sub-projects/modules.\nplugins {\n" + "\n".join(plugins) + "\n}\n"
+
+
+def _rewrite_core_package(code: str, app_pkg: str) -> str:
+    if app_pkg == "com.example.fooapp":
+        return code
+    return code.replace("com.example.fooapp", app_pkg)
+
+
+def scaffold_core_single_module(
+    repo_root: Path,
+    app_src: Path,
+    app_pkg: str,
+    app_name: str = "app",
+):
+    """Scaffold foundational core.* packages directly inside :app (no core subprojects)."""
+    app_pkg_dir = app_src / app_pkg.replace(".", "/")
+    core_base = app_pkg_dir / "core"
+
+    # 1. core.concurrency
+    coro_tmpl = repo_root / "arch-hilt-dependency-injection/assets/CoroutinesHiltModuleTemplate.md"
+    if coro_tmpl.exists():
+        coro_code = _rewrite_core_package(extract_code_block(coro_tmpl.read_text(encoding="utf-8")), app_pkg)
+        write_file(core_base / "concurrency/di/CoroutinesHiltModule.kt", coro_code)
+        print(f"  [OK] Generated app/.../core/concurrency/di/CoroutinesHiltModule.kt")
+
+    # 2. core.utils
+    root_err_tmpl = repo_root / "core-utils/assets/RootErrorTemplate.md"
+    root_err_code = (
+        extract_code_block(root_err_tmpl.read_text(encoding="utf-8"))
+        if root_err_tmpl.exists()
+        else "sealed interface RootError\n"
+    )
+    if "package com.example.fooapp.core.utils" not in root_err_code:
+        root_err_code = f"package com.example.fooapp.core.utils\n\n{root_err_code.strip()}\n"
+    write_file(core_base / "utils/RootError.kt", _rewrite_core_package(root_err_code, app_pkg))
+    print("  [OK] Generated app/.../core/utils/RootError.kt")
+
+    err_tmpl = repo_root / "core-utils/assets/DataErrorTemplate.md"
+    err_code = (
+        extract_code_block(err_tmpl.read_text(encoding="utf-8"))
+        if err_tmpl.exists()
+        else """sealed interface DataError : RootError {
+    enum class Network : DataError {
+        NO_INTERNET,
+        REQUEST_TIMEOUT,
+        UNAUTHORIZED,
+        FORBIDDEN,
+        NOT_FOUND,
+        TOO_MANY_REQUESTS,
+        SERVER_ERROR,
+        SERIALIZATION,
+        BAD_INPUT,
+        UNKNOWN
+    }
+
+    enum class Local : DataError {
+        DISK_FULL,
+        NOT_FOUND,
+        CORRUPTED
+    }
+}
+"""
+    )
+    if "package com.example.fooapp.core.utils" not in err_code:
+        err_code = f"package com.example.fooapp.core.utils\n\n{err_code.strip()}\n"
+    write_file(core_base / "utils/DataError.kt", _rewrite_core_package(err_code, app_pkg))
+    print("  [OK] Generated app/.../core/utils/DataError.kt")
+
+    res_tmpl = repo_root / "core-utils/assets/ResultTemplate.md"
+    res_code = (
+        extract_code_block(res_tmpl.read_text(encoding="utf-8"))
+        if res_tmpl.exists()
+        else """sealed interface Result<out D, out E : RootError> {
+    data class Success<out D>(val data: D) : Result<D, Nothing>
+    data class Error<out E : RootError>(val error: E) : Result<Nothing, E>
+}
+"""
+    )
+    if "package com.example.fooapp.core.utils" not in res_code:
+        res_code = f"package com.example.fooapp.core.utils\n\n{res_code.strip()}\n"
+    write_file(core_base / "utils/Result.kt", _rewrite_core_package(res_code, app_pkg))
+    print("  [OK] Generated app/.../core/utils/Result.kt")
+
+    # 3. core.design_system
+    theme_code = f"""package {app_pkg}.core.design_system.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+
+private val DarkColorScheme = darkColorScheme()
+private val LightColorScheme = lightColorScheme()
+
+@Composable
+fun AppTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {{
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    MaterialTheme(
+        colorScheme = colorScheme,
+        content = content
+    )
+}}
+"""
+    write_file(core_base / "design_system/theme/Theme.kt", theme_code)
+    print("  [OK] Generated app/.../core/design_system/theme/Theme.kt")
+
+    # 4. core.ui
+    core_ui_templates = [
+        (repo_root / "core-ui/assets/EngagementRowTemplate.md", "EngagementRow.kt"),
+        (repo_root / "core-ui/assets/OfflineBannerTemplate.md", "OfflineBanner.kt"),
+        (repo_root / "core-ui/assets/EmptyStateTemplate.md", "EmptyState.kt"),
+        (repo_root / "core-ui/assets/ErrorStateTemplate.md", "ErrorState.kt"),
+    ]
+    for tmpl, filename in core_ui_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            if "package com.example.fooapp.core.ui.component" not in code:
+                code = f"package com.example.fooapp.core.ui.component\n\n{code.strip()}\n"
+            write_file(core_base / f"ui/component/{filename}", _rewrite_core_package(code, app_pkg))
+            print(f"  [OK] Generated app/.../core/ui/component/{filename}")
+
+    err_mapper_tmpl = repo_root / "core-ui/assets/DataErrorToStringResTemplate.md"
+    if err_mapper_tmpl.exists():
+        err_mapper_code = extract_code_block(err_mapper_tmpl.read_text(encoding="utf-8"))
+        # In single-module :app, Android R class lives in the root :app namespace (<app_pkg>.R)
+        err_mapper_code = err_mapper_code.replace("import com.example.fooapp.core.ui.R", f"import {app_pkg}.R")
+        write_file(core_base / "ui/error/DataErrorToStringRes.kt", _rewrite_core_package(err_mapper_code, app_pkg))
+        print("  [OK] Generated app/.../core/ui/error/DataErrorToStringRes.kt")
+
+    # 5. core.network
+    remote_code = f"""package {app_pkg}.core.network.client
+
+import {app_pkg}.core.network.model.NetworkDetail
+import {app_pkg}.core.network.model.NetworkItem
+import {app_pkg}.core.network.model.NetworkItemsPage
+import {app_pkg}.core.network.model.NetworkOutboxActionRequest
+import {app_pkg}.core.network.model.NetworkOutboxActionResponse
+import kotlinx.serialization.InternalSerializationApi
+
+/**
+ * Public interface for cross-feature network calls.
+ */
+@OptIn(InternalSerializationApi::class)
+interface RemoteDataSource {{
+    suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
+    suspend fun getItemDetail(itemId: String): NetworkItem
+    suspend fun getDetail(itemId: String): NetworkDetail
+    suspend fun performAction(
+        itemId: String,
+        actionId: String,
+        action: NetworkOutboxActionRequest
+    ): NetworkOutboxActionResponse
+}}
+"""
+    write_file(core_base / "network/client/RemoteDataSource.kt", remote_code)
+    print("  [OK] Generated app/.../core/network/client/RemoteDataSource.kt")
+
+    net_models_code = f"""package {app_pkg}.core.network.model
+
+import kotlinx.serialization.InternalSerializationApi
+import kotlinx.serialization.Serializable
+
+@InternalSerializationApi
+@Serializable
+data class NetworkItem(
+    val id: String,
+    val title: String = "",
+    val content: String = ""
+)
+
+@InternalSerializationApi
+@Serializable
+data class NetworkItemsPage(
+    val items: List<NetworkItem> = emptyList(),
+    val nextCursor: String? = null
+)
+
+@InternalSerializationApi
+@Serializable
+data class NetworkDetail(
+    val id: String,
+    val title: String = "",
+    val body: String = ""
+)
+
+@InternalSerializationApi
+@Serializable
+data class NetworkOutboxActionRequest(
+    val actionId: String,
+    val kind: String,
+    val payload: String? = null
+)
+
+@InternalSerializationApi
+@Serializable
+data class NetworkOutboxActionResponse(
+    val success: Boolean = true
+)
+"""
+    write_file(core_base / "network/model/NetworkModels.kt", net_models_code)
+    print("  [OK] Generated app/.../core/network/model/NetworkModels.kt")
+
+    net_templates = [
+        (repo_root / "core-network/assets/NetworkObserverTemplate.md", "network/observer/NetworkObserver.kt", "com.example.fooapp.core.network.observer"),
+        (repo_root / "core-network/assets/SafeNetworkCallTemplate.md", "network/util/SafeNetworkCall.kt", "com.example.fooapp.core.network.util"),
+        (repo_root / "core-network/assets/AuthTokenManagerTemplate.md", "network/auth/AuthTokenManager.kt", "com.example.fooapp.core.network.auth"),
+        (repo_root / "core-network/assets/AuthTokenInterceptorTemplate.md", "network/interceptor/AuthTokenInterceptor.kt", "com.example.fooapp.core.network.interceptor"),
+        (repo_root / "core-network/assets/TokenAuthenticatorTemplate.md", "network/interceptor/TokenAuthenticator.kt", "com.example.fooapp.core.network.interceptor"),
+        (repo_root / "core-network/assets/RetryInterceptorTemplate.md", "network/interceptor/RetryInterceptor.kt", "com.example.fooapp.core.network.interceptor"),
+    ]
+    for tmpl, rel_dest, expected_pkg in net_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            if f"package {expected_pkg}" not in code:
+                code = f"package {expected_pkg}\n\n{code.strip()}\n"
+            write_file(core_base / rel_dest, _rewrite_core_package(code, app_pkg))
+            print(f"  [OK] Generated app/.../core/{rel_dest}")
+
+    net_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md"
+    if net_hilt_tmpl.exists():
+        nhm_code = extract_code_block(net_hilt_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.network.di" not in nhm_code:
+            nhm_code = f"""package com.example.fooapp.core.network.di
+
+import android.content.Context
+import com.example.fooapp.core.network.interceptor.AuthTokenInterceptor
+import com.example.fooapp.core.network.interceptor.RetryInterceptor
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import okhttp3.Cache
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.File
+import javax.inject.Singleton
+
+{nhm_code.strip()}
+"""
+        write_file(core_base / "network/di/NetworkHiltModule.kt", _rewrite_core_package(nhm_code, app_pkg))
+        print("  [OK] Generated app/.../core/network/di/NetworkHiltModule.kt")
+
+    # 6. core.database
+    outbox_entity_code = f"""package {app_pkg}.core.database.entity
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "outbox_actions",
+    indices = [Index(value = ["itemId"])]
+)
+data class OutboxActionEntity(
+    @PrimaryKey val id: String,
+    val itemId: String,
+    val kind: String,
+    val payload: String? = null,
+    val state: String = "PENDING",
+    val createdAt: Long = System.currentTimeMillis()
+)
+"""
+    write_file(core_base / "database/entity/OutboxActionEntity.kt", outbox_entity_code)
+    print("  [OK] Generated app/.../core/database/entity/OutboxActionEntity.kt")
+
+    dao_tmpl = repo_root / "core-database-outbox-dao/assets/OutboxActionDaoTemplate.md"
+    if dao_tmpl.exists():
+        dao_code = extract_code_block(dao_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.database.dao" not in dao_code:
+            dao_code = f"""package com.example.fooapp.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.fooapp.core.database.entity.OutboxActionEntity
+
+{dao_code.strip()}
+"""
+        write_file(core_base / "database/dao/OutboxActionDao.kt", _rewrite_core_package(dao_code, app_pkg))
+        print("  [OK] Generated app/.../core/database/dao/OutboxActionDao.kt")
+
+    app_db_code = f"""package {app_pkg}.core.database
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import {app_pkg}.core.database.dao.OutboxActionDao
+import {app_pkg}.core.database.entity.OutboxActionEntity
+
+@Database(
+    entities = [OutboxActionEntity::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {{
+    abstract fun outboxActionDao(): OutboxActionDao
+}}
+"""
+    write_file(core_base / "database/AppDatabase.kt", app_db_code)
+    print("  [OK] Generated app/.../core/database/AppDatabase.kt")
+
+    db_hilt_code = f"""package {app_pkg}.core.database.di
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import {app_pkg}.core.database.AppDatabase
+import {app_pkg}.core.database.dao.OutboxActionDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseHiltModule {{
+
+    @Provides
+    @Singleton
+    fun provideAppDatabase(
+        @ApplicationContext context: Context
+    ): AppDatabase {{
+        return Room.databaseBuilder(
+            context,
+            AppDatabase::class.java,
+            "{app_name}-appdatabase.db"
+        ).fallbackToDestructiveMigration().build()
+    }}
+
+    @Provides
+    @Singleton
+    fun provideRoomDatabase(database: AppDatabase): RoomDatabase = database
+
+    @Provides
+    fun provideOutboxActionDao(database: AppDatabase): OutboxActionDao = database.outboxActionDao()
+}}
+"""
+    write_file(core_base / "database/di/DatabaseHiltModule.kt", db_hilt_code)
+    print("  [OK] Generated app/.../core/database/di/DatabaseHiltModule.kt")
+
+    # 7. core.outbox
+    dispatcher_tmpl = repo_root / "core-outbox-dispatcher/assets/OutboxDispatcherTemplate.md"
+    if dispatcher_tmpl.exists():
+        disp_code = extract_code_block(dispatcher_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.outbox" not in disp_code:
+            disp_code = f"package com.example.fooapp.core.outbox\n\n{disp_code.strip()}\n"
+        write_file(core_base / "outbox/OutboxDispatcher.kt", _rewrite_core_package(disp_code, app_pkg))
+        print("  [OK] Generated app/.../core/outbox/OutboxDispatcher.kt")
+
+    worker_code = f"""package {app_pkg}.core.outbox
+
+import android.content.Context
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import {app_pkg}.core.database.dao.OutboxActionDao
+import {app_pkg}.core.network.client.RemoteDataSource
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import java.io.IOException
+
+@HiltWorker
+class SyncWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val outboxActionDao: OutboxActionDao,
+    private val api: RemoteDataSource
+) : CoroutineWorker(context, params) {{
+
+    override suspend fun doWork(): Result {{
+        val ops = outboxActionDao.all()
+        if (ops.isEmpty()) return Result.success()
+
+        val acked = try {{
+            ops.map {{ it.id }}
+        }} catch (e: IOException) {{
+            return Result.retry()
+        }}
+
+        outboxActionDao.deleteByOpIds(acked)
+        return if (outboxActionDao.count() == 0) Result.success() else Result.retry()
+    }}
+}}
+"""
+    write_file(core_base / "outbox/SyncWorker.kt", worker_code)
+    print("  [OK] Generated app/.../core/outbox/SyncWorker.kt")
+
+
+def generate_single_module_gradle_sync_artifacts(
+    output_dir: Path,
+    pascal: str,
+    snake: str,
+    app_pkg: str,
+    core_only: bool = False,
+    agp_version: str = "8.7.3",
+    is_agp_9_plus: bool = False,
+    kotlin_version: str = "2.0.21",
+):
+    """Generate single-module (:app only) Gradle sync, root build, and verification artifacts."""
+    sync_dir = output_dir / "gradle-sync"
+    write_file(
+        sync_dir / ".gitignore",
+        "# Ephemeral scaffolding sync artifacts — keep untracked and delete after Gradle sync succeeds\n*\n",
+    )
+
+    # 1. Version Catalog
+    catalog_content = get_version_catalog_content(
+        agp_version=agp_version,
+        is_agp_9_plus=is_agp_9_plus,
+        kotlin_version=kotlin_version,
+    )
+    target_toml = output_dir / "gradle/libs.versions.toml"
+    if not target_toml.exists():
+        write_file(target_toml, catalog_content)
+        print("  [OK] Generated gradle/libs.versions.toml")
+    else:
+        existing_toml = target_toml.read_text(encoding="utf-8")
+        merged_toml = merge_version_catalog(existing_toml, catalog_content)
+        if merged_toml != existing_toml:
+            write_file(target_toml, merged_toml)
+            print("  [OK] Merged missing plugins and dependencies into gradle/libs.versions.toml")
+
+    # 2. Root build.gradle.kts
+    root_build_content = get_single_module_root_build_gradle_content(is_agp_9_plus=is_agp_9_plus)
+    write_file(sync_dir / "root_build_gradle_snippet.txt", root_build_content)
+    print("  [OK] Generated gradle-sync/root_build_gradle_snippet.txt")
+
+    target_root_build = output_dir / "build.gradle.kts"
+    if not target_root_build.exists():
+        write_file(target_root_build, root_build_content)
+        print("  [OK] Generated root build.gradle.kts")
+    else:
+        existing_root_build = target_root_build.read_text(encoding="utf-8")
+        merged_root_build = merge_root_build_gradle(existing_root_build, root_build_content)
+        if merged_root_build != existing_root_build:
+            write_file(target_root_build, merged_root_build)
+            print("  [OK] Updated root build.gradle.kts with plugin declarations")
+
+    # 3. settings.gradle.kts (Single :app module ONLY)
+    settings_snippet = """pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\\\.android.*")
+                includeGroupByRegex("com\\\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "App"
+include(":app")
+"""
+    write_file(sync_dir / "settings_gradle_snippet.txt", settings_snippet)
+    print("  [OK] Generated gradle-sync/settings_gradle_snippet.txt")
+
+    target_settings = output_dir / "settings.gradle.kts"
+    if not target_settings.exists():
+        write_file(target_settings, settings_snippet)
+        print("  [OK] Generated root settings.gradle.kts (single :app module)")
+
+    # 4. gradle.properties
+    props_snippet = (
+        "# Kotlin & AGP compatibility configuration\n"
+        "# Suppress JVM target compatibility validation errors when Gradle daemon runs on Java 25+\n"
+        "kotlin.jvm.target.validation.mode=warning\n"
+        "# Allow KSP and annotation processors to configure Kotlin sourceSets in AGP 9.x+\n"
+        "android.disallowKotlinSourceSets=false\n"
+    )
+    write_file(sync_dir / "gradle_properties_snippet.txt", props_snippet)
+    print("  [OK] Generated gradle-sync/gradle_properties_snippet.txt")
+
+    target_props = output_dir / "gradle.properties"
+    if not target_props.exists():
+        write_file(target_props, props_snippet)
+        print("  [OK] Generated root gradle.properties")
+    else:
+        existing_props = target_props.read_text(encoding="utf-8")
+        modified = False
+        if "android.enableLegacyVariantApi" in existing_props:
+            existing_props = re.sub(r"^.*android\.enableLegacyVariantApi.*$\n?", "", existing_props, flags=re.MULTILINE)
+            modified = True
+        if "kotlin.jvm.target.validation.mode" not in existing_props:
+            existing_props = existing_props.rstrip() + "\nkotlin.jvm.target.validation.mode=warning\n"
+            modified = True
+        if "android.disallowKotlinSourceSets" not in existing_props:
+            existing_props = existing_props.rstrip() + "\nandroid.disallowKotlinSourceSets=false\n"
+            modified = True
+        if modified:
+            write_file(target_props, existing_props)
+            print("  [OK] Updated gradle.properties with compatibility flags")
+
+    # 5. verification_plan.md
+    verif_lines = [
+        f"# Single-Module (:app) Compilation & Verification Plan for {pascal}",
+        "",
+        "### Architecture Mode: Single-Module (`:app` Only — Packages Instead of Modules)",
+        f"- Root package: `{app_pkg}`",
+        "- `settings.gradle.kts` includes ONLY `include(\":app\")` (no `:core:*` or `:feature:*` Gradle subprojects).",
+        f"- Core packages: `{app_pkg}.core.{{concurrency,utils,design_system,ui,network,database,outbox}}`.",
+    ]
+    if not core_only:
+        verif_lines.extend([
+            f"- Feature list packages: `{app_pkg}.feature.{snake}_list.{{api,data,ui}}`.",
+            f"- Feature detail packages: `{app_pkg}.feature.{snake}_detail.{{api,data,ui}}`.",
+        ])
+    verif_lines.extend([
+        "",
+        "### Verification Steps:",
+        "1. Verify package-level Clean Architecture boundaries (`*.api.*` contains zero `android.*` / Compose / Room imports; `core.*` contains zero `feature.*` imports).",
+        "2. Compile `:app` Kotlin sources:",
+        "   ./gradlew :app:compileDebugKotlin",
+        "3. Assemble Application Binary:",
+        "   ./gradlew :app:assembleDebug",
+        "",
+        "### Final Post-Scaffolding Steps:",
+        "1. Stage changes with `git add .` so modifications are visible in Android Studio Version Control (`gradle-sync/` is automatically excluded via `gradle-sync/.gitignore`).",
+        "2. Run `./gradlew tasks` to sync Gradle and warm daemon caches.",
+        '3. Click the **"Sync Project with Gradle Files" elephant icon** in the top toolbar of Android Studio.',
+        "4. Once Gradle sync and compilation succeed, delete the ephemeral `gradle-sync/` directory.",
+        "",
+    ])
+    write_file(sync_dir / "verification_plan.md", "\n".join(verif_lines))
+    print("  [OK] Generated gradle-sync/verification_plan.md")
+
+
+def scaffold_single_module_app(
+    args,
+    repo_root: Path,
+    output_dir: Path,
+    pascal: str,
+    kebab: str,
+    snake: str,
+    pascal_plural: str,
+    dedicated_detail: bool,
+    agp_version: str,
+    is_agp_9_plus: bool,
+    kotlin_version: str,
+):
+    """Scaffold a single Android :app module with arch-multi-module-project-structure as packages."""
+    core_only = args.core_only
+    app_pkg = derive_app_package(output_dir, args.package)
+    app_pkg_path = app_pkg.replace(".", "/")
+    app_dir = output_dir / "app"
+    app_src = (
+        app_dir / "src/main/java"
+        if (app_dir / "src/main/java").is_dir() and not (app_dir / "src/main/kotlin").is_dir()
+        else app_dir / "src/main/kotlin"
+    )
+    app_pkg_dir = app_src / app_pkg_path
+
+    # Ensure consolidated app/build.gradle.kts exists
+    app_gradle_path = app_dir / "build.gradle.kts"
+    if not app_gradle_path.exists():
+        write_file(app_gradle_path, get_single_module_app_build_gradle(app_pkg, is_agp_9_plus))
+        print("  [OK] Generated app/build.gradle.kts (single-module consolidated dependencies)")
+
+    # =========================================================================
+    # Stage 1: Core Infrastructure Packages inside :app
+    # =========================================================================
+    has_existing_core = (
+        (app_pkg_dir / "core/database/AppDatabase.kt").exists()
+        and (app_pkg_dir / "core/ui/component/OfflineBanner.kt").exists()
+    )
+    should_scaffold_core = (
+        args.scaffold_core
+        or core_only
+        or (not args.skip_core and not has_existing_core)
+    )
+
+    if should_scaffold_core:
+        print("[STAGE 1] Scaffolding Core Infrastructure Packages inside :app (core.*)...")
+        app_name_db = f"{kebab}App" if args.name else "app"
+        scaffold_core_single_module(repo_root, app_src, app_pkg, app_name=app_name_db)
+        print("  [OK] Stage 1 Core package scaffolding completed.\n")
+    else:
+        print("[STAGE 1] Skipping / Verifying Core Infrastructure Packages inside :app (core.*)...")
+        for pkg_name in ["concurrency", "utils", "network", "database", "outbox", "ui", "design_system"]:
+            status = "FOUND" if (app_pkg_dir / "core" / pkg_name).is_dir() else "MISSING"
+            print(f"  - Core Package `{app_pkg}.core.{pkg_name}`: {status}")
+        print("  [OK] Stage 1 Core package verification completed.\n")
+
+    if core_only:
+        generate_single_module_gradle_sync_artifacts(
+            output_dir=output_dir,
+            pascal="Core",
+            snake="core",
+            app_pkg=app_pkg,
+            core_only=True,
+            agp_version=agp_version,
+            is_agp_9_plus=is_agp_9_plus,
+            kotlin_version=kotlin_version,
+        )
+        print("=" * 70)
+        print("Single-module (:app) core platform scaffolding completed successfully.")
+        print("=" * 70 + "\n")
+        execute_final_sync_steps(output_dir, repo_root)
+        return
+
+    # =========================================================================
+    # Stage 2: Feature-API Packages inside :app (Pure Kotlin Contracts)
+    # =========================================================================
+    print(f"[STAGE 2] Scaffolding Feature-API Packages inside :app (feature.{snake}_list.api & feature.{snake}_detail.api)...")
+    list_api_dir = app_pkg_dir / "feature" / f"{snake}_list" / "api"
+    detail_api_dir = app_pkg_dir / "feature" / f"{snake}_detail" / "api"
+
+    list_model_templates = [
+        (repo_root / "data-model/assets/FooItemTemplate.md", f"model/{pascal}Item.kt"),
+        (repo_root / "data-model/assets/FooCountersTemplate.md", f"model/{pascal}Counters.kt"),
+        (repo_root / "data-model/assets/FooActionsTemplate.md", f"model/{pascal}Actions.kt"),
+        (repo_root / "data-model/assets/FooActionKindTemplate.md", f"model/{pascal}ActionKind.kt"),
+        (repo_root / "data-model/assets/CommentTemplate.md", "model/Comment.kt"),
+    ]
+    for tmpl, rel in list_model_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(list_api_dir / rel, subbed)
+            print(f"  [OK] Generated app/.../feature/{snake}_list/api/{rel}")
+
+    if dedicated_detail:
+        detail_model_templates = [
+            (repo_root / "data-model/assets/FooDetailTemplate.md", f"model/{pascal}Detail.kt"),
+            (repo_root / "data-model/assets/DetailInsetItemTemplate.md", "model/DetailInsetItem.kt"),
+        ]
+    else:
+        detail_model_templates = [
+            (repo_root / "data-model/assets/FooItemDetailTemplate.md", f"model/{pascal}Detail.kt"),
+        ]
+    for tmpl, rel in detail_model_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(detail_api_dir / rel, subbed)
+            print(f"  [OK] Generated app/.../feature/{snake}_detail/api/{rel}")
+
+    # Domain Repository Interface(s)
+    repo_tmpl = repo_root / "data-repository/assets/OfflineFirstFooItemsRepositoryTemplate.md"
+    if not repo_tmpl.exists():
+        repo_tmpl = repo_root / "data-repository/assets/FooItemsRepositoryTemplate.md"
+    if repo_tmpl.exists():
+        blocks = extract_all_code_blocks(repo_tmpl.read_text(encoding="utf-8"))
+        if blocks:
+            part1_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[0]).strip()
+            subbed_interface = substitute_template_single_module(part1_code, pascal, snake, kebab, app_pkg)
+            write_file(list_api_dir / f"repository/{pascal_plural}Repository.kt", subbed_interface)
+            print(f"  [OK] Generated app/.../feature/{snake}_list/api/repository/{pascal_plural}Repository.kt")
+
+    if dedicated_detail:
+        detail_repo_tmpl = repo_root / "data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md"
+        if not detail_repo_tmpl.exists():
+            detail_repo_tmpl = repo_root / "data-repository/assets/FooDetailRepositoryTemplate.md"
+        if detail_repo_tmpl.exists():
+            blocks = extract_all_code_blocks(detail_repo_tmpl.read_text(encoding="utf-8"))
+            if blocks:
+                part1_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[0]).strip()
+                subbed_interface = substitute_template_single_module(part1_code, pascal, snake, kebab, app_pkg)
+                write_file(detail_api_dir / f"repository/{pascal}DetailRepository.kt", subbed_interface)
+                print(f"  [OK] Generated app/.../feature/{snake}_detail/api/repository/{pascal}DetailRepository.kt")
+
+    # Domain UseCases
+    list_usecase_templates = [
+        (repo_root / "domain-usecase/assets/ObserveFooItemsUseCaseTemplate.md", f"usecase/Observe{pascal_plural}UseCase.kt"),
+        (repo_root / "domain-usecase/assets/RefreshFooItemsUseCaseTemplate.md", f"usecase/Refresh{pascal_plural}UseCase.kt"),
+        (repo_root / "domain-usecase/assets/PerformFooActionUseCaseTemplate.md", f"usecase/Perform{pascal}ActionUseCase.kt"),
+    ]
+    for tmpl, rel in list_usecase_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(list_api_dir / rel, subbed)
+            print(f"  [OK] Generated app/.../feature/{snake}_list/api/{rel}")
+
+    if dedicated_detail:
+        detail_usecase_templates = [
+            (repo_root / "domain-usecase/assets/ObserveFooDetailUseCaseTemplate.md", f"usecase/Observe{pascal}DetailUseCase.kt"),
+            (repo_root / "domain-usecase/assets/RefreshFooDetailUseCaseTemplate.md", f"usecase/Refresh{pascal}DetailUseCase.kt"),
+        ]
+    else:
+        detail_usecase_templates = [
+            (repo_root / "domain-usecase/assets/GetFooItemDetailUseCaseTemplate.md", f"usecase/Get{pascal}DetailUseCase.kt"),
+        ]
+    for tmpl, rel in detail_usecase_templates:
+        if tmpl.exists():
+            code = extract_code_block(tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(detail_api_dir / rel, subbed)
+            print(f"  [OK] Generated app/.../feature/{snake}_detail/api/{rel}")
+
+    print("  [OK] Stage 2 Feature-API package scaffolding completed.\n")
+
+    # =========================================================================
+    # Stage 3: Feature-Data & Core Persistence Packages inside :app
+    # =========================================================================
+    print(f"[STAGE 3] Scaffolding Feature-Data Packages inside :app (feature.{snake}_list.data & core.database)...")
+    list_data_dir = app_pkg_dir / "feature" / f"{snake}_list" / "data"
+    detail_data_dir = app_pkg_dir / "feature" / f"{snake}_detail" / "data"
+
+    entity_tmpl = repo_root / "core-database-item-dao/assets/FooItemEntityTemplate.md"
+    if entity_tmpl.exists():
+        code = extract_code_block(entity_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(app_pkg_dir / f"core/database/entity/{pascal}ItemEntity.kt", subbed)
+        print(f"  [OK] Generated app/.../core/database/entity/{pascal}ItemEntity.kt")
+
+    dao_tmpl = repo_root / "core-database-item-dao/assets/FooItemEntityDaoTemplate.md"
+    if dao_tmpl.exists():
+        code = extract_code_block(dao_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(app_pkg_dir / f"core/database/dao/{pascal}ItemEntityDao.kt", subbed)
+        print(f"  [OK] Generated app/.../core/database/dao/{pascal}ItemEntityDao.kt")
+
+    mapper_tmpl = repo_root / "data-repository/assets/FooItemMapperTemplate.md"
+    if mapper_tmpl.exists():
+        code = extract_code_block(mapper_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(list_data_dir / f"mapper/{pascal}ItemMapper.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_list/data/mapper/{pascal}ItemMapper.kt")
+
+    if repo_tmpl.exists():
+        blocks = extract_all_code_blocks(repo_tmpl.read_text(encoding="utf-8"))
+        if len(blocks) > 1:
+            part2_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[1]).strip()
+            subbed_impl = substitute_template_single_module(part2_code, pascal, snake, kebab, app_pkg)
+            write_file(list_data_dir / f"repository/OfflineFirst{pascal_plural}Repository.kt", subbed_impl)
+            print(f"  [OK] Generated app/.../feature/{snake}_list/data/repository/OfflineFirst{pascal_plural}Repository.kt")
+
+    hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/FooItemsRepositoryHiltModuleTemplate.md"
+    if hilt_tmpl.exists():
+        code = extract_code_block(hilt_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(list_data_dir / f"di/{pascal_plural}RepositoryHiltModule.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_list/data/di/{pascal_plural}RepositoryHiltModule.kt")
+
+    if dedicated_detail:
+        net_detail_tmpl = repo_root / "core-network/assets/NetworkDetailTemplate.md"
+        if net_detail_tmpl.exists():
+            code = extract_code_block(net_detail_tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(app_pkg_dir / f"core/network/model/Network{pascal}Detail.kt", subbed)
+            print(f"  [OK] Generated app/.../core/network/model/Network{pascal}Detail.kt")
+
+        det_entity_tmpl = repo_root / "core-database-item-dao/assets/DetailEntityTemplate.md"
+        if det_entity_tmpl.exists():
+            code = extract_code_block(det_entity_tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(app_pkg_dir / f"core/database/entity/{pascal}DetailEntity.kt", subbed)
+            print(f"  [OK] Generated app/.../core/database/entity/{pascal}DetailEntity.kt")
+
+        det_dao_tmpl = repo_root / "core-database-item-dao/assets/FooDetailEntityDaoTemplate.md"
+        if det_dao_tmpl.exists():
+            code = extract_code_block(det_dao_tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(app_pkg_dir / f"core/database/dao/{pascal}DetailEntityDao.kt", subbed)
+            print(f"  [OK] Generated app/.../core/database/dao/{pascal}DetailEntityDao.kt")
+
+        det_mapper_tmpl = repo_root / "data-repository/assets/FooDetailMapperTemplate.md"
+        if det_mapper_tmpl.exists():
+            code = extract_code_block(det_mapper_tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(detail_data_dir / f"mapper/{pascal}DetailMapper.kt", subbed)
+            print(f"  [OK] Generated app/.../feature/{snake}_detail/data/mapper/{pascal}DetailMapper.kt")
+
+        detail_repo_tmpl = repo_root / "data-repository/assets/OfflineFirstFooDetailRepositoryTemplate.md"
+        if detail_repo_tmpl.exists():
+            blocks = extract_all_code_blocks(detail_repo_tmpl.read_text(encoding="utf-8"))
+            if len(blocks) > 1:
+                part2_code = re.sub(r"^(?://[^\n]*\n|\s*)*package\s+", "package ", blocks[1]).strip()
+                subbed_impl = substitute_template_single_module(part2_code, pascal, snake, kebab, app_pkg)
+                write_file(detail_data_dir / f"repository/OfflineFirst{pascal}DetailRepository.kt", subbed_impl)
+                print(f"  [OK] Generated app/.../feature/{snake}_detail/data/repository/OfflineFirst{pascal}DetailRepository.kt")
+
+        det_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/FooDetailHiltModuleTemplate.md"
+        if det_hilt_tmpl.exists():
+            code = extract_code_block(det_hilt_tmpl.read_text(encoding="utf-8"))
+            subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+            write_file(detail_data_dir / f"di/{pascal}DetailHiltModule.kt", subbed)
+            print(f"  [OK] Generated app/.../feature/{snake}_detail/data/di/{pascal}DetailHiltModule.kt")
+
+    print("  [OK] Stage 3 Feature-Data package scaffolding completed.\n")
+
+    # =========================================================================
+    # Stage 4: Feature UI Packages inside :app
+    # =========================================================================
+    print(f"[STAGE 4] Scaffolding Feature UI Packages inside :app (feature.{snake}_list.ui & feature.{snake}_detail.ui)...")
+    list_ui_dir = app_pkg_dir / "feature" / f"{snake}_list" / "ui"
+    detail_ui_dir = app_pkg_dir / "feature" / f"{snake}_detail" / "ui"
+
+    state_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md"
+    if state_tmpl.exists():
+        raw_state = extract_code_block(state_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(raw_state, pascal, snake, kebab, app_pkg)
+        write_file(list_ui_dir / f"{pascal}ListUiState.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_list/ui/{pascal}ListUiState.kt")
+
+    vm_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md"
+    if vm_tmpl.exists():
+        code = extract_code_block(vm_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(list_ui_dir / f"{pascal}ListViewModel.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_list/ui/{pascal}ListViewModel.kt")
+
+    screen_tmpl = repo_root / "ui-screen/assets/FooListScreenTemplate.md"
+    if screen_tmpl.exists():
+        code = extract_code_block(screen_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(list_ui_dir / f"{pascal}ListScreen.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_list/ui/{pascal}ListScreen.kt")
+
+    if dedicated_detail:
+        det_vm_tmpl = repo_root / "ui-viewmodel/assets/FooDetailViewModelTemplate_Pattern2.md"
+        det_screen_tmpl = repo_root / "ui-screen/assets/FooDetailScreenTemplate_Pattern2.md"
+    else:
+        det_vm_tmpl = repo_root / "ui-viewmodel/assets/FooDetailViewModelTemplate.md"
+        det_screen_tmpl = repo_root / "ui-screen/assets/FooDetailScreenTemplate.md"
+
+    if det_vm_tmpl.exists():
+        code = extract_code_block(det_vm_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(detail_ui_dir / f"{pascal}DetailViewModel.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_detail/ui/{pascal}DetailViewModel.kt")
+
+    if det_screen_tmpl.exists():
+        code = extract_code_block(det_screen_tmpl.read_text(encoding="utf-8"))
+        subbed = substitute_template_single_module(code, pascal, snake, kebab, app_pkg)
+        write_file(detail_ui_dir / f"{pascal}DetailScreen.kt", subbed)
+        print(f"  [OK] Generated app/.../feature/{snake}_detail/ui/{pascal}DetailScreen.kt")
+
+    print("  [OK] Stage 4 Feature UI package scaffolding completed.\n")
+
+    # =========================================================================
+    # Stage 5: App Root & Navigation (:app)
+    # =========================================================================
+    print("[STAGE 5] Generating App Root & Navigation Packages inside :app...")
+    app_nav_dir = app_pkg_dir / "navigation"
+    list_ui_pkg = f"{app_pkg}.feature.{snake}_list.ui"
+    detail_ui_pkg = f"{app_pkg}.feature.{snake}_detail.ui"
+
+    nav_graph = f"""package {app_pkg}.navigation
+
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import {list_ui_pkg}.{pascal}ListRoute
+import {detail_ui_pkg}.{pascal}DetailRoute
+
+fun NavGraphBuilder.{kebab}NavGraph(
+    onNavigateToDetail: (String) -> Unit,
+    onBackClick: () -> Unit
+) {{
+    composable("{kebab}-list") {{
+        {pascal}ListRoute(
+            onItemClick = onNavigateToDetail
+        )
+    }}
+    composable("{kebab}-detail/{{itemId}}") {{
+        {pascal}DetailRoute(
+            onBackClick = onBackClick
+        )
+    }}
+}}
+"""
+    write_file(app_nav_dir / f"{pascal}NavGraph.kt", nav_graph)
+
+    app_nav_host = f"""package {app_pkg}.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import {list_ui_pkg}.{pascal}ListRoute
+import {detail_ui_pkg}.{pascal}DetailRoute
+import kotlinx.serialization.Serializable
+
+@Serializable data object {pascal}Graph
+@Serializable data object {pascal}List
+@Serializable data class {pascal}Detail(val itemId: String)
+
+/**
+ * Root AppNavHost with nested feature NavGraph registration
+ * following app-navigation/assets/NavHostNestedNavGraphTemplate.md.
+ */
+@Composable
+fun AppNavHost(controller: NavHostController) {{
+    NavHost(controller, startDestination = {pascal}Graph) {{
+        navigation<{pascal}Graph>(startDestination = {pascal}List) {{
+            composable<{pascal}List> {{
+                {pascal}ListRoute(
+                    onItemClick = {{ itemId -> controller.navigate({pascal}Detail(itemId)) }}
+                )
+            }}
+            composable<{pascal}Detail> {{
+                {pascal}DetailRoute(
+                    onBackClick = {{ controller.popBackStack() }}
+                )
+            }}
+        }}
+    }}
+}}
+"""
+    write_file(app_nav_dir / "AppNavHost.kt", app_nav_host)
+
+    main_activity_dest = app_pkg_dir / "MainActivity.kt"
+    if not main_activity_dest.exists():
+        main_activity_tmpl = repo_root / "arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md"
+        if main_activity_tmpl.exists():
+            activity_code = _rewrite_core_package(extract_code_block(main_activity_tmpl.read_text(encoding="utf-8")), app_pkg)
+            write_file(main_activity_dest, activity_code)
+            print("  [OK] Generated app/.../MainActivity.kt")
+
+    print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/{pascal}NavGraph.kt")
+    print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/AppNavHost.kt")
+    print("  [OK] Stage 5 App root integration completed.\n")
+
+    # =========================================================================
+    # Stage 6: Project Gradle Sync & Verification (Single :app Module)
+    # =========================================================================
+    print("[STAGE 6] Generating Single-Module (:app Only) Gradle Sync & Verification Plan...")
+    generate_single_module_gradle_sync_artifacts(
+        output_dir=output_dir,
+        pascal=pascal,
+        snake=snake,
+        app_pkg=app_pkg,
+        core_only=False,
+        agp_version=agp_version,
+        is_agp_9_plus=is_agp_9_plus,
+        kotlin_version=kotlin_version,
+    )
+    print("  [OK] Stage 6 Single-Module Gradle Sync & verification configuration completed.\n")
+
+    print("=" * 70)
+    print(f"Single-module (:app) feature '{pascal}' scaffolding completed successfully across all 6 stages.")
+    print("=" * 70 + "\n")
+
+    execute_final_sync_steps(output_dir, repo_root)
 
 
 def substitute_template(
@@ -378,96 +1588,7 @@ def substitute_template(
         res,
     )
 
-    # Identifiers and types replaced with strict word boundaries (\b) to prevent double substitution
-    word_replacements = [
-        # Pattern 2 ViewModel & Screen variants
-        ("FooDetailPattern2ViewModel", f"{pascal}DetailViewModel"),
-        ("FooDetailPattern2UiState", f"{pascal}DetailUiState"),
-        ("FooDetailPattern2Route", f"{pascal}DetailRoute"),
-        ("FooDetailPattern2Screen", f"{pascal}DetailScreen"),
-        ("FooDetailViewModel", f"{pascal}DetailViewModel"),
-        ("FooDetailUiState", f"{pascal}DetailUiState"),
-        ("FooDetailRoute", f"{pascal}DetailRoute"),
-        ("FooDetailScreen", f"{pascal}DetailScreen"),
-        ("OfflineFirstFooItemsRepository", f"OfflineFirst{pascal_plural}Repository"),
-        ("FooItemsRepositoryImpl", f"OfflineFirst{pascal_plural}Repository"),
-        ("FooItemsRepositoryHiltModule", f"{pascal_plural}RepositoryHiltModule"),
-        ("bindFooItemsRepository", f"bind{pascal_plural}Repository"),
-        ("FooItemsRepository", f"{pascal_plural}Repository"),
-        ("OfflineFirstFooDetailRepository", f"OfflineFirst{pascal}DetailRepository"),
-        ("FooDetailRepositoryImpl", f"OfflineFirst{pascal}DetailRepository"),
-        ("FooDetailRepositoryHiltModule", f"{pascal}DetailRepositoryHiltModule"),
-        ("FooDetailHiltModule", f"{pascal}DetailHiltModule"),
-        ("bindFooDetailRepository", f"bind{pascal}DetailRepository"),
-        ("FooDetailRepository", f"{pascal}DetailRepository"),
-        ("GetFooItemDetailUseCase", f"Get{pascal}DetailUseCase"),
-        ("GetFooDetailUseCase", f"Get{pascal}DetailUseCase"),
-        ("GetFooItemsUseCase", f"Get{pascal_plural}UseCase"),
-        ("ObserveFooItemsUseCase", f"Observe{pascal_plural}UseCase"),
-        ("RefreshFooItemsUseCase", f"Refresh{pascal_plural}UseCase"),
-        ("RefreshFooDetailUseCase", f"Refresh{pascal}DetailUseCase"),
-        ("PerformFooActionUseCase", f"Perform{pascal}ActionUseCase"),
-        ("FooDetailMapper", f"{pascal}DetailMapper"),
-        ("FooItemMapper", f"{pascal}ItemMapper"),
-        ("FooListScreen", f"{pascal}ListScreen"),
-        ("FooListRoute", f"{pascal}ListRoute"),
-        ("FooListViewModel", f"{pascal}ListViewModel"),
-        ("FooListUiState", f"{pascal}ListUiState"),
-        ("FooListItemCard", f"{pascal}ListItemCard"),
-        ("FooItemDetail", f"{pascal}Detail"),
-        ("FooDetailEntityDao", f"{pascal}DetailEntityDao"),
-        ("DetailEntityDao", f"{pascal}DetailEntityDao"),
-        ("DetailDao", f"{pascal}DetailDao"),
-        ("FooDetailEntity", f"{pascal}DetailEntity"),
-        ("DetailEntity", f"{pascal}DetailEntity"),
-        ("FooItemEntityDao", f"{pascal}ItemEntityDao"),
-        ("ItemEntityDao", f"{pascal}ItemEntityDao"),
-        ("FooItemEntity", f"{pascal}ItemEntity"),
-        ("ItemEntity", f"{pascal}ItemEntity"),
-        ("FooDetail", f"{pascal}Detail"),
-        ("NetworkDetailInset", f"Network{pascal}DetailInset"),
-        ("NetworkDetail", f"Network{pascal}Detail"),
-        ("FooCounters", f"{pascal}Counters"),
-        ("FooActions", f"{pascal}Actions"),
-        ("FooActionKind", f"{pascal}ActionKind"),
-        ("FooItem", f"{pascal}Item"),
-        ("NetworkItem", f"Network{pascal}Item"),
-        ("NetworkItemsPage", f"Network{pascal_plural}Page"),
-        ("fooItemsRepository", f"{snake_plural}Repository"),
-        ("fooItemsRepo", f"{snake_plural}Repo"),
-        ("fooDetailRepository", f"{snake}DetailRepository"),
-        ("performFooActionUseCase", f"perform{pascal}ActionUseCase"),
-        ("observeFooItemsUseCase", f"observe{pascal_plural}UseCase"),
-        ("refreshFooItemsUseCase", f"refresh{pascal_plural}UseCase"),
-        ("observeFooItems", f"observe{pascal_plural}"),
-        ("refreshFooItems", f"refresh{pascal_plural}"),
-        ("getFooItemsUseCase", f"get{pascal_plural}UseCase"),
-        ("getFooItemDetailUseCase", f"get{pascal}DetailUseCase"),
-        ("getFooDetailUseCase", f"get{pascal}DetailUseCase"),
-        ("fooDetailEntityDao", f"{snake}DetailEntityDao"),
-        ("detailEntityDao", f"{snake}DetailEntityDao"),
-        ("detailDao", f"{snake}DetailDao"),
-        ("fooItemEntityDao", f"{snake}ItemEntityDao"),
-        ("itemEntityDao", f"{snake}ItemEntityDao"),
-        ("fooDetailEntity", f"{snake}DetailEntity"),
-        ("detailEntity", f"{snake}DetailEntity"),
-        ("fooItemEntity", f"{snake}ItemEntity"),
-        ("itemEntity", f"{snake}ItemEntity"),
-        ("fooItems", f"{snake_plural}"),
-        ("fooItem", f"{snake}Item"),
-        ("fooDetail", f"{snake}Detail"),
-    ]
-
-    for old_tok, new_tok in word_replacements:
-        res = re.sub(r"\b" + re.escape(old_tok) + r"\b", new_tok, res)
-
-    # Literal non-word string replacements (routes, resource names)
-    res = res.replace("foo-list", f"{kebab}-list")
-    res = res.replace("foo-detail", f"{kebab}-detail")
-    res = res.replace("foo_list", f"{snake}_list")
-    res = res.replace("foo_detail", f"{snake}_detail")
-
-    return res
+    return _apply_foo_word_replacements(res, pascal, snake, kebab)
 
 
 def write_file(path: Path, content: str):
@@ -1638,8 +2759,10 @@ def main():
     output_dir = Path(args.output).resolve()
     pascal_plural = f"{pascal}s" if not pascal.endswith("s") else pascal
     dedicated_detail = args.dedicated_detail
+    single_module = args.single_module
     agp_version, is_agp_9_plus = detect_agp_version(output_dir, args.agp)
     kotlin_version = detect_kotlin_version(output_dir, args.kotlin, is_agp_9_plus)
+    structure_label = "Single-Module (:app packages)" if single_module else "Multi-Module (Gradle triads & :core:*)"
     pattern_label = (
         "Core Infrastructure Platform Bootstrap"
         if core_only
@@ -1658,12 +2781,29 @@ def main():
     print("\n" + "=" * 70)
     print(f"=== {title_label} ===")
     if not core_only:
-        print(f"Package: {package}")
-    print(f"Pattern: {pattern_label}")
-    print(f"AGP:     {agp_version} (AGP 9+ mode: {is_agp_9_plus})")
-    print(f"Kotlin:  {kotlin_version}")
-    print(f"Output:  {output_dir}")
+        print(f"Package:   {package}")
+    print(f"Structure: {structure_label}")
+    print(f"Pattern:   {pattern_label}")
+    print(f"AGP:       {agp_version} (AGP 9+ mode: {is_agp_9_plus})")
+    print(f"Kotlin:    {kotlin_version}")
+    print(f"Output:    {output_dir}")
     print("=" * 70 + "\n")
+
+    if single_module:
+        scaffold_single_module_app(
+            args=args,
+            repo_root=repo_root,
+            output_dir=output_dir,
+            pascal=pascal,
+            kebab=kebab,
+            snake=snake,
+            pascal_plural=pascal_plural,
+            dedicated_detail=dedicated_detail,
+            agp_version=agp_version,
+            is_agp_9_plus=is_agp_9_plus,
+            kotlin_version=kotlin_version,
+        )
+        return
 
     # =========================================================================
     # Stage 1: Core Modules Verification & Greenfield Scaffolding
