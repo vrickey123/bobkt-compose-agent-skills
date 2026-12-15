@@ -465,6 +465,219 @@ class TestRetrofit3MigrationVerification(unittest.TestCase):
         self.assertIn("DataError.Network.SERIALIZATION", mock_test_tmpl)
 
 
+class TestSingleModuleScaffoldingVerification(unittest.TestCase):
+    """Verifies choosing between multi-module (default) and single-module (:app packages) scaffolding."""
+
+    def test_single_module_prompt_scenarios_pass(self):
+        scenarios_root = find_scenarios_root()
+        report = evaluate_skill(
+            skill_name="arch-template-driven-agent-framework",
+            scenarios_root=scenarios_root,
+            use_mock=True,
+        )
+        self.assertGreaterEqual(report.total_scenarios, 8)
+        self.assertEqual(report.passed_scenarios, report.total_scenarios)
+        self.assertEqual(report.overall_score, 100.0)
+
+        evals = {e.scenario_name: e for e in report.scenario_results}
+        for name in (
+            "single_module_pattern1_app_prompt_scaffolding",
+            "single_module_pattern1_list_prompt_scaffolding",
+            "single_module_pattern1_detail_prompt_scaffolding",
+            "single_module_pattern2_detail_prompt_scaffolding",
+        ):
+            self.assertIn(name, evals)
+            self.assertTrue(evals[name].passed, f"Scenario '{name}' failed")
+            self.assertEqual(evals[name].score, 100.0)
+            self.assertEqual(len(evals[name].matched_forbidden), 0)
+
+        struct_report = evaluate_skill(
+            skill_name="arch-multi-module-project-structure",
+            scenarios_root=scenarios_root,
+            use_mock=True,
+        )
+        self.assertEqual(struct_report.passed_scenarios, struct_report.total_scenarios)
+        struct_evals = {e.scenario_name: e for e in struct_report.scenario_results}
+        self.assertIn("single_module_package_structure_layout", struct_evals)
+        self.assertTrue(struct_evals["single_module_package_structure_layout"].passed)
+
+    def test_scaffolder_cli_single_module_pattern1_creates_only_app_module_with_packages(self):
+        import importlib.util
+        import re
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            script_path = REPO_ROOT / "arch-template-driven-agent-framework" / "scripts" / "scaffold_feature.py"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    "--name", "Article",
+                    "--package", "com.acme.news.feature.article",
+                    "--output", tmpdir,
+                    "--single-module",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"scaffold_feature.py --single-module failed: {res.stderr}")
+
+            out_path = Path(tmpdir)
+            # Only root build.gradle.kts and app/build.gradle.kts should exist — no :core:* or :feature:* Gradle modules
+            gradle_files = sorted(str(p.relative_to(out_path)) for p in out_path.rglob("build.gradle.kts"))
+            self.assertEqual(gradle_files, ["app/build.gradle.kts", "build.gradle.kts"])
+            self.assertFalse((out_path / "core").exists())
+            self.assertFalse((out_path / "feature").exists())
+
+            # settings.gradle.kts includes :app only
+            settings_txt = (out_path / "settings.gradle.kts").read_text(encoding="utf-8")
+            self.assertIn('include(":app")', settings_txt)
+            self.assertNotIn('include(":core:', settings_txt)
+            self.assertNotIn('include(":feature:', settings_txt)
+            self.assertNotIn("TYPESAFE_PROJECT_ACCESSORS", settings_txt)
+
+            # app/build.gradle.kts consolidates dependencies without subproject project references
+            app_gradle = (out_path / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+            self.assertIn('namespace = "com.acme.news"', app_gradle)
+            self.assertIn("libs.hilt.android", app_gradle)
+            self.assertIn("libs.retrofit.converter.kotlinx.serialization", app_gradle)
+            self.assertIn("libs.androidx.room.runtime", app_gradle)
+            self.assertNotIn("projects.core.", app_gradle)
+            self.assertNotIn("projects.feature.", app_gradle)
+
+            pkg_root = out_path / "app" / "src" / "main" / "kotlin" / "com" / "acme" / "news"
+
+            # Core packages exist under :app
+            for rel in (
+                "core/concurrency/di/CoroutinesHiltModule.kt",
+                "core/utils/Result.kt",
+                "core/design_system/theme/Theme.kt",
+                "core/ui/component/OfflineBanner.kt",
+                "core/ui/error/DataErrorToStringRes.kt",
+                "core/network/client/RemoteDataSource.kt",
+                "core/network/di/NetworkHiltModule.kt",
+                "core/database/AppDatabase.kt",
+                "core/database/di/DatabaseHiltModule.kt",
+                "core/database/entity/ArticleItemEntity.kt",
+                "core/database/dao/ArticleItemEntityDao.kt",
+                "core/outbox/OutboxDispatcher.kt",
+                "core/outbox/SyncWorker.kt",
+            ):
+                self.assertTrue((pkg_root / rel).exists(), f"Missing core package file: {rel}")
+
+            # Single-module R import points to root :app namespace, not core.ui.R
+            err_mapper = (pkg_root / "core/ui/error/DataErrorToStringRes.kt").read_text(encoding="utf-8")
+            self.assertIn("import com.acme.news.R", err_mapper)
+            self.assertNotIn("core.ui.R", err_mapper)
+
+            # Parameterized database name preserved in single-module mode
+            db_hilt = (pkg_root / "core/database/di/DatabaseHiltModule.kt").read_text(encoding="utf-8")
+            self.assertIn('"articleApp-appdatabase.db"', db_hilt)
+            self.assertNotIn('"fooApp-appdatabase.db"', db_hilt)
+
+            # Feature list & detail packages separated cleanly
+            for rel in (
+                "feature/article_list/api/model/ArticleItem.kt",
+                "feature/article_list/api/repository/ArticlesRepository.kt",
+                "feature/article_list/api/usecase/ObserveArticlesUseCase.kt",
+                "feature/article_list/data/mapper/ArticleItemMapper.kt",
+                "feature/article_list/data/repository/OfflineFirstArticlesRepository.kt",
+                "feature/article_list/data/di/ArticlesRepositoryHiltModule.kt",
+                "feature/article_list/ui/ArticleListUiState.kt",
+                "feature/article_list/ui/ArticleListViewModel.kt",
+                "feature/article_list/ui/ArticleListScreen.kt",
+                "feature/article_detail/api/model/ArticleDetail.kt",
+                "feature/article_detail/api/usecase/GetArticleDetailUseCase.kt",
+                "feature/article_detail/ui/ArticleDetailViewModel.kt",
+                "feature/article_detail/ui/ArticleDetailScreen.kt",
+                "navigation/AppNavHost.kt",
+                "navigation/ArticleNavGraph.kt",
+                "MainActivity.kt",
+            ):
+                self.assertTrue((pkg_root / rel).exists(), f"Missing feature/app package file: {rel}")
+
+            # Pattern 1 must NOT generate Pattern 2 dedicated detail repository/DAO/insets
+            self.assertFalse((pkg_root / "feature/article_detail/api/model/DetailInsetItem.kt").exists())
+            self.assertFalse((pkg_root / "feature/article_detail/api/repository/ArticleDetailRepository.kt").exists())
+            self.assertFalse((pkg_root / "core/database/dao/ArticleDetailEntityDao.kt").exists())
+
+            # Domain purity: zero Android/Compose/Room imports in *.api.* packages
+            for api_file in (pkg_root / "feature").rglob("api/**/*.kt"):
+                code = api_file.read_text(encoding="utf-8")
+                self.assertIsNone(
+                    re.search(r"^\s*import\s+(?:android\.|androidx\.)", code, re.MULTILINE),
+                    f"Domain purity violation in {api_file.relative_to(pkg_root)}",
+                )
+
+            # verify_skills.py gradle verifier accepts single-module :app build.gradle.kts
+            verify_script = REPO_ROOT / "arch-testing-strategies" / "scripts" / "verify_skills.py"
+            spec = importlib.util.spec_from_file_location("verify_skills", verify_script)
+            verify_mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(verify_mod)
+            v_result = verify_mod.VerificationResult()
+            verify_mod.verify_module_gradle_dependencies(out_path, v_result, verbose=False)
+            self.assertEqual(v_result.failed, 0, f"Single-module gradle check failed: {v_result.errors}")
+
+    def test_scaffolder_cli_single_module_pattern2_and_core_only(self):
+        import subprocess
+        import tempfile
+
+        script_path = REPO_ROOT / "arch-template-driven-agent-framework" / "scripts" / "scaffold_feature.py"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    "--name", "Article",
+                    "--package", "com.example.fooapp.feature.article",
+                    "--output", tmpdir,
+                    "--single-module",
+                    "--dedicated-detail",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"scaffold_feature.py --single-module --dedicated-detail failed: {res.stderr}")
+            pkg_root = Path(tmpdir) / "app" / "src" / "main" / "kotlin" / "com" / "example" / "fooapp"
+            for rel in (
+                "feature/article_detail/api/model/DetailInsetItem.kt",
+                "feature/article_detail/api/repository/ArticleDetailRepository.kt",
+                "feature/article_detail/api/usecase/ObserveArticleDetailUseCase.kt",
+                "feature/article_detail/api/usecase/RefreshArticleDetailUseCase.kt",
+                "feature/article_detail/data/repository/OfflineFirstArticleDetailRepository.kt",
+                "feature/article_detail/data/mapper/ArticleDetailMapper.kt",
+                "feature/article_detail/data/di/ArticleDetailHiltModule.kt",
+                "core/database/entity/ArticleDetailEntity.kt",
+                "core/database/dao/ArticleDetailEntityDao.kt",
+                "core/network/model/NetworkArticleDetail.kt",
+            ):
+                self.assertTrue((pkg_root / rel).exists(), f"Missing Pattern 2 single-module file: {rel}")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    "--output", tmpdir,
+                    "--single-module",
+                    "--core-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"scaffold_feature.py --single-module --core-only failed: {res.stderr}")
+            out_path = Path(tmpdir)
+            self.assertTrue((out_path / "app" / "build.gradle.kts").exists())
+            self.assertTrue((out_path / "app/src/main/kotlin/com/example/fooapp/core/database/AppDatabase.kt").exists())
+            self.assertFalse((out_path / "app/src/main/kotlin/com/example/fooapp/feature").exists())
+            self.assertIn('include(":app")', (out_path / "settings.gradle.kts").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

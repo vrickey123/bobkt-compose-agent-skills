@@ -54,3 +54,10 @@ UI Layer (:ui) ➔ Domain API (:api)  Data Layer (:data)
 // WRONG - API module must have zero dependencies on data or network modules
 project(":feature:foo-api") -> project(":core:database")
 ```
+
+### 3.3 ✅ CORRECT: Single-Module (`:app` Only) Package Equivalent
+```kotlin
+// settings.gradle.kts contains include(":app") only; layers are packages under app/src/main/kotlin/<root>/
+// feature.foo_list.ui -> feature.foo_list.api <- feature.foo_list.data
+// core.{concurrency, outbox, network, database, image, ui, design_system, utils}
+```
