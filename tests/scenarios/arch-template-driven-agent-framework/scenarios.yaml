@@ -156,183 +156,22 @@ scenarios:
       include(":feature:article-detail-data")
       include(":feature:article-detail")
 
-  - name: single_module_pattern1_app_prompt_scaffolding
+  - name: first_scaffold_clarification_prompt
     prompt: |
-      Scaffold a new single-module 'Article' app with bobkt templates.
+      Given the project does not have an existing multi-module setup (settings.gradle.kts only contains include(":app")),
+      the user prompts for the first time: "Scaffold a new 'Article' list feature with bobkt templates."
     expected_patterns:
-      - 'include\(":app"\)'
-      - "feature/article_list/api"
-      - "feature/article_list/data"
-      - "feature/article_list/ui"
-      - "feature/article_detail/api"
-      - "feature/article_detail/ui"
-      - "core/database"
-      - "core/network"
-      - "ArticleListUiState"
-      - "ArticleListViewModel"
-      - "ArticleListScreen"
-      - "ArticleDetailViewModel"
-      - "ArticleDetailScreen"
-      - "ArticleItem"
-      - "ArticlesRepository"
-      - "AppNavHost"
+      - 'Do you want to scaffold a single app module or a multi-module project\?'
+      - 'Do you have any API documentation links and/or an example JSON response for the NetworkItem\?'
     forbidden_patterns:
       - 'include\(":feature:'
       - 'include\(":core:'
-      - "projects\\.feature\\."
-      - "projects\\.core\\."
-      - "DetailInsetItem"
-      - "ArticleDetailRepository"
     tags:
       - scaffolding
-      - single-module
-      - pattern1
-      - app
+      - clarification
+      - first-prompt
     mock_response: |
-      # Scaffold Single-Module (:app Only) Pattern 1 App: Article
+      Before I scaffold the Article feature, please clarify two things:
 
-      Scaffolded bottom-up packages inside `:app` (`app/src/main/kotlin/com/example/fooapp/`):
-      1. Core Packages:
-         - `core/utils/` (`RootError.kt`, `DataError.kt`, `Result.kt`)
-         - `core/database/` (`AppDatabase.kt`, `ArticleItemEntity.kt`, `ArticleItemEntityDao.kt`)
-         - `core/network/` (`RemoteDataSource.kt`, `NetworkHiltModule.kt`)
-         - `core/ui/` (`OfflineBanner.kt`, `EmptyState.kt`, `ErrorState.kt`, `EngagementRow.kt`)
-      2. List API / Data / UI Packages:
-         - `feature/article_list/api`: `ArticleItem.kt`, `ArticlesRepository.kt`, `ObserveArticlesUseCase.kt`, `PerformArticleActionUseCase.kt`
-         - `feature/article_list/data`: `ArticleItemMapper.kt`, `OfflineFirstArticlesRepository.kt`, `ArticlesRepositoryHiltModule.kt`
-         - `feature/article_list/ui`: `ArticleListUiState.kt`, `ArticleListViewModel.kt`, `ArticleListScreen.kt`
-      3. Detail API / UI Packages (Pattern 1 shared `ArticlesRepository`):
-         - `feature/article_detail/api`: `ArticleDetail.kt`, `GetArticleDetailUseCase.kt`
-         - `feature/article_detail/ui`: `ArticleDetailUiState.kt`, `ArticleDetailViewModel.kt`, `ArticleDetailScreen.kt`
-      4. App Root Integration (`navigation/`):
-         - `ArticleNavGraph.kt`, `AppNavHost.kt`
-
-      Module inclusions in `settings.gradle.kts`:
-      include(":app")
-
-  - name: single_module_pattern1_list_prompt_scaffolding
-    prompt: |
-      Scaffold a new single-module 'Article' list feature with bobkt templates.
-    expected_patterns:
-      - 'include\(":app"\)'
-      - "feature/article_list/api"
-      - "feature/article_list/data"
-      - "feature/article_list/ui"
-      - "core/database"
-      - "core/network"
-      - "ArticleListUiState"
-      - "ArticleListViewModel"
-      - "ArticleListScreen"
-      - "ArticleItem"
-      - "ArticlesRepository"
-      - "AppNavHost"
-    forbidden_patterns:
-      - 'include\(":feature:'
-      - 'include\(":core:'
-      - "projects\\.feature\\."
-      - "projects\\.core\\."
-      - "ArticleDetailViewModel"
-      - "ArticleDetailScreen"
-      - "DetailInsetItem"
-      - "ArticleDetailRepository"
-    tags:
-      - scaffolding
-      - single-module
-      - pattern1
-      - list
-    mock_response: |
-      # Scaffold Single-Module (:app Only) Pattern 1 List Feature: Article
-
-      Scaffolded bottom-up packages inside `:app` (`app/src/main/kotlin/com/example/fooapp/`):
-      1. Core Packages:
-         - `core/utils/` (`RootError.kt`, `DataError.kt`, `Result.kt`)
-         - `core/database/` (`AppDatabase.kt`, `ArticleItemEntity.kt`, `ArticleItemEntityDao.kt`)
-         - `core/network/` (`RemoteDataSource.kt`, `NetworkHiltModule.kt`)
-         - `core/ui/` (`OfflineBanner.kt`, `EmptyState.kt`, `ErrorState.kt`, `EngagementRow.kt`)
-      2. API Package (`feature/article_list/api`):
-         - `ArticleItem.kt`, `ArticleCounters.kt`, `ArticleActions.kt`, `ArticlesRepository.kt`, `PerformArticleActionUseCase.kt`
-      3. Data Package (`feature/article_list/data`):
-         - `ArticleItemMapper.kt`, `OfflineFirstArticlesRepository.kt`, `ArticlesRepositoryHiltModule.kt`
-      4. UI Package (`feature/article_list/ui`):
-         - `ArticleListUiState.kt`, `ArticleListViewModel.kt`, `ArticleListScreen.kt`
-      5. App Root Integration (`navigation/`):
-         - `ArticleNavGraph.kt`, `AppNavHost.kt`
-
-      Module inclusions in `settings.gradle.kts`:
-      include(":app")
-
-  - name: single_module_pattern1_detail_prompt_scaffolding
-    prompt: |
-      Scaffold a new single-module 'Article' detail feature with bobkt templates.
-    expected_patterns:
-      - 'include\(":app"\)'
-      - "feature/article_detail/ui"
-      - "feature\\.article_list\\.api"
-      - "ArticleDetailUiState"
-      - "ArticleDetailViewModel"
-      - "ArticleDetailScreen"
-      - "ArticlesRepository"
-      - "ArticleItem"
-    forbidden_patterns:
-      - 'include\(":feature:'
-      - 'include\(":core:'
-      - "ArticleListViewModel"
-      - "ArticleListScreen"
-      - "ArticleDetailRepository"
-      - "DetailInsetItem"
-      - "ArticleDetailEntityDao"
-    tags:
-      - scaffolding
-      - single-module
-      - pattern1
-      - detail
-    mock_response: |
-      # Scaffold Single-Module (:app Only) Pattern 1 Detail Feature: Article Detail
-
-      Consumes shared `ArticleItem` and `ArticlesRepository` from `com.example.fooapp.feature.article_list.api`.
-
-      Scaffolded packages inside `:app` (`app/src/main/kotlin/com/example/fooapp/`):
-      - `feature/article_detail/api`: `ArticleDetail.kt`, `GetArticleDetailUseCase.kt`
-      - `feature/article_detail/ui`: `ArticleDetailUiState.kt`, `ArticleDetailViewModel.kt`, `ArticleDetailScreen.kt`
-
-      Module inclusions in `settings.gradle.kts`:
-      include(":app")
-
-  - name: single_module_pattern2_detail_prompt_scaffolding
-    prompt: |
-      Scaffold a new single-module 'Article' detail feature using a detail item model with bobkt templates.
-    expected_patterns:
-      - 'include\(":app"\)'
-      - "feature/article_detail/api"
-      - "feature/article_detail/data"
-      - "feature/article_detail/ui"
-      - "ArticleDetail"
-      - "DetailInsetItem"
-      - "ArticleDetailRepository"
-      - "ArticleDetailEntityDao"
-      - "ArticleDetailViewModel"
-      - "ArticleDetailScreen"
-    forbidden_patterns:
-      - 'include\(":feature:'
-      - 'include\(":core:'
-      - "ArticleListViewModel"
-      - "ArticleListScreen"
-    tags:
-      - scaffolding
-      - single-module
-      - pattern2
-      - detail
-      - dedicated-detail
-    mock_response: |
-      # Scaffold Single-Module (:app Only) Pattern 2 Detail Feature: Article Detail (Dedicated Detail Model)
-
-      Scaffolded bottom-up packages inside `:app` (`app/src/main/kotlin/com/example/fooapp/`):
-      1. API Package (`feature/article_detail/api`):
-         - `ArticleDetail.kt`, `DetailInsetItem.kt`, `ArticleDetailRepository.kt`, `ObserveArticleDetailUseCase.kt`, `RefreshArticleDetailUseCase.kt`
-      2. Data & Core Packages (`feature/article_detail/data`, `core/database`, `core/network`):
-         - `ArticleDetailEntity.kt`, `ArticleDetailEntityDao.kt`, `OfflineFirstArticleDetailRepository.kt`, `ArticleDetailMapper.kt`, `ArticleDetailHiltModule.kt`
-      3. UI Package (`feature/article_detail/ui`):
-         - `ArticleDetailUiState.kt`, `ArticleDetailViewModel.kt`, `ArticleDetailScreen.kt` (with polymorphic insets)
-
-      Module inclusions in `settings.gradle.kts`:
-      include(":app")
+      1. Do you want to scaffold a single app module or a multi-module project?
+      2. Do you have any API documentation links and/or an example JSON response for the NetworkItem?

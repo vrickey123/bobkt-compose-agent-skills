@@ -619,50 +619,55 @@ def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationR
 
 def verify_prompt_scaffolding_patterns(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
-    Verify that both multi-module and single-module scaffolding prompts:
-    - Pattern 1: List Prompt / Single-Module Pattern 1: List Prompt
-    - Pattern 1: Detail Prompt / Single-Module Pattern 1: Detail Prompt
-    - Pattern 2: Detail Prompt / Single-Module Pattern 2: Detail Prompt
+    Verify that the three scaffolding prompts:
+    - Pattern 1: List Prompt
+    - Pattern 1: Detail Prompt
+    - Pattern 2: Detail Prompt
     are defined consistently and tested via scenarios in tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml.
     """
     if verbose:
-        print("  [SCAFFOLDING] Checking multi-module & single-module scaffolding definitions and scenarios...")
+        print("  [SCAFFOLDING] Checking 3-prompt scaffolding definitions and scenarios...")
 
-    expected_subheads = [
-        "_Pattern 1: List Prompt_",
-        "_Pattern 1: Detail Prompt_",
-        "_Pattern 2: Detail Prompt_",
-        "_Single-Module Pattern 1: App Prompt_",
-        "_Single-Module Pattern 1: List Prompt_",
-        "_Single-Module Pattern 1: Detail Prompt_",
-        "_Single-Module Pattern 2: Detail Prompt_",
+    clarification_questions = [
+        "Do you want to scaffold a single app module or a multi-module project?",
+        "Do you have any API documentation links and/or an example JSON response for the NetworkItem?",
     ]
 
-    # 1. Verify PROMPT.md defines all six prompt subheadings
+    # 1. Verify PROMPT.md defines all three prompt subheadings and first-prompt clarification questions
     prompt_file = root_dir / "PROMPT.md"
     if not prompt_file.exists():
         result.add_fail("Missing root PROMPT.md file")
     else:
         content = prompt_file.read_text(encoding="utf-8")
-        for subhead in expected_subheads:
+        for subhead in ["_Pattern 1: List Prompt_", "_Pattern 1: Detail Prompt_", "_Pattern 2: Detail Prompt_"]:
             if subhead in content:
                 result.add_pass()
             else:
                 result.add_fail(f"PROMPT.md missing prompt subheading: '{subhead}'")
+        for question in clarification_questions:
+            if question in content:
+                result.add_pass()
+            else:
+                result.add_fail(f"PROMPT.md missing first-prompt clarification question: '{question}'")
 
-    # 2. Verify FeatureScaffoldingPromptTemplate.md defines all six prompts
+    # 2. Verify FeatureScaffoldingPromptTemplate.md defines the 3 prompts and first-prompt clarification questions
     template_file = root_dir / "arch-template-driven-agent-framework" / "assets" / "FeatureScaffoldingPromptTemplate.md"
     if not template_file.exists():
         result.add_fail("Missing FeatureScaffoldingPromptTemplate.md")
     else:
         t_content = template_file.read_text(encoding="utf-8")
-        for subhead in expected_subheads:
+        for subhead in ["_Pattern 1: List Prompt_", "_Pattern 1: Detail Prompt_", "_Pattern 2: Detail Prompt_"]:
             if subhead in t_content:
                 result.add_pass()
             else:
                 result.add_fail(f"FeatureScaffoldingPromptTemplate.md missing prompt subheading: '{subhead}'")
+        for question in clarification_questions:
+            if question in t_content:
+                result.add_pass()
+            else:
+                result.add_fail(f"FeatureScaffoldingPromptTemplate.md missing first-prompt clarification question: '{question}'")
 
-    # 3. Verify tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml contains all six scenarios
+    # 3. Verify tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml contains the scaffolding and clarification scenarios
     scenarios_yaml = root_dir / "tests" / "scenarios" / "arch-template-driven-agent-framework" / "scenarios.yaml"
     if not scenarios_yaml.exists():
         result.add_fail("Missing tests/scenarios/arch-template-driven-agent-framework/scenarios.yaml")
@@ -672,10 +677,7 @@ def verify_prompt_scaffolding_patterns(root_dir: Path, result: VerificationResul
             "pattern1_list_prompt_scaffolding",
             "pattern1_detail_prompt_scaffolding",
             "pattern2_detail_prompt_scaffolding",
-            "single_module_pattern1_app_prompt_scaffolding",
-            "single_module_pattern1_list_prompt_scaffolding",
-            "single_module_pattern1_detail_prompt_scaffolding",
-            "single_module_pattern2_detail_prompt_scaffolding",
+            "first_scaffold_clarification_prompt",
         ]
         for s_name in expected_scenarios:
             if s_name in s_content:

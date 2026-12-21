@@ -6,11 +6,14 @@ Guide for scaffolding new features and 5-layer test suites by substituting `Foo`
 
 ## 1. Scaffold Project
 
-Prompt your coding agent to activate [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md) to scaffold a complete feature triad in either a **Multi-Module App (Default)** or a **Single-Module App (`:app` Only)** project structure.
+Prompt your coding agent to activate [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md) to scaffold a complete multi-module feature triad (default):
 
-### 1A. Multi-Module App (Default)
-
-Creates Gradle subprojects (`:app`, `:feature:*`, `:core:*`) based on [`arch-multi-module-project-structure`](arch-multi-module-project-structure/SKILL.md). Used whenever the prompt omits module topology or explicitly requests `"multi-module"`.
+> [!NOTE]
+> **First-Prompt Clarification (No Existing Multi-Module Setup)**: When the project does not already have a multi-module setup (e.g., `settings.gradle.kts` does not include `:core:*` or `:feature:*` modules), `bobkt` asks two questions before scaffolding:
+> 1. *"Do you want to scaffold a single app module or a multi-module project?"*
+> 2. *"Do you have any API documentation links and/or an example JSON response for the NetworkItem?"*
+>
+> Multi-module remains the default. If you choose a single app module, `bobkt` keeps `:app` as the only Gradle module and mirrors the architecture layers as packages inside `:app`. If you provide API docs or a sample JSON payload, `bobkt` grounds `NetworkItem` and `RemoteDataSource` in your wire schema.
 
 * **Pattern 1: Shared Item Model (Default)**:
 Uses [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
@@ -30,48 +33,8 @@ Uses: [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTem
   > *"Scaffold a new 'Article' detail feature using a detail item model with bobkt templates."*
   *Strictly gated; scaffolds dedicated `FooDetail` domain models, heterogeneous rich content insets (`DetailInsetItem`), separate `FooDetailRepository`, Room `FooDetailEntityDao`, and polymorphic LazyColumn detail screens.*
 
-### 1B. Single-Module App (`:app` Only — Explicit Opt-In)
-
-Creates **one Android `:app` module** (`include(":app")` only in `settings.gradle.kts`) with the exact [`arch-multi-module-project-structure`](arch-multi-module-project-structure/SKILL.md) hierarchy organized as **Kotlin packages** (`app/src/main/kotlin/<rootPackage>/{ui,navigation,di,feature/*,core/*}`) instead of Gradle modules. Activated when the prompt explicitly requests a `"single-module"` app.
-
-* **Pattern 1: Shared Item Model (Default)**:
-Uses [arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
-
-  _Single-Module Pattern 1: App Prompt_
-  > *"Scaffold a new single-module 'Article' app with bobkt templates."*
-  *Scaffolds one `:app` module with `core.*` packages, `feature.article_list.{api,data,ui}`, `feature.article_detail.{api,ui}` (sharing `ArticleItem` and `ArticlesRepository` via `feature.article_list.api`), and root `navigation/AppNavHost` under `app/src/main/kotlin/<rootPackage>/`.*
-
-  _Single-Module Pattern 1: List Prompt_
-  > *"Scaffold a new single-module 'Article' list feature with bobkt templates."*
-  *Scaffolds list packages (`feature.article_list.{api,data,ui}`) and `core.*` packages inside `:app` only.*
-
-  _Single-Module Pattern 1: Detail Prompt_
-  > *"Scaffold a new single-module 'Article' detail feature with bobkt templates."*
-  *Scaffolds detail packages (`feature.article_detail.{api,ui}`) inside `:app` consuming `ArticleItem` and `ArticlesRepository` from `feature.article_list.api`.*
-
-* **Pattern 2: Separate Detail Model (Explicit Opt-In)**:
-Uses [arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
-
-  _Single-Module Pattern 2: Detail Prompt_
-  > *"Scaffold a new single-module 'Article' app using a detail item model with bobkt templates."* *(or `"Scaffold a new single-module 'Article' detail feature using a detail item model with bobkt templates."`)*
-  *Strictly gated; scaffolds dedicated `ArticleDetail`, `DetailInsetItem`, `ArticleDetailRepository`, Room `ArticleDetailEntityDao`, and polymorphic detail screens as packages inside `:app` only.*
-
-> [!IMPORTANT]
-> **Project Structure Routing Guardrail**:
-> - **Multi-Module (Default)**: All general scaffolding prompts default to Gradle modules (`:app`, `:feature:*`, `:core:*`).
-> - **Single-Module (Explicit Opt-In)**: Only create a single `:app` module (`include(":app")` only) when the prompt explicitly requests `"single-module"` (e.g., `"single-module app"`, `"single-module"`, or `"single :app module"`). All Clean Architecture boundaries (`*.api.*` domain purity, `ui -> api <- data`, leaf `core.*` packages) remain strictly enforced at the package level.
-
 > [!IMPORTANT]
 > **Pattern Routing Guardrail**: Pattern 2 separate detail templates (`FooDetail`, `DetailInsetItem`, `FooDetailRepository`, etc.) MUST ONLY be generated when the prompt explicitly requests a `"detail item model"` (or `"dedicated detail model"`). All general scaffolding prompts default to Pattern 1.
-
-| Dimension | Multi-Module App (Default) | Single-Module App (`:app` Only — Opt-In) |
-|:---|:---|:---|
-| **Activation** | Default (omit topology or specify `"multi-module"`) | Explicit (`"single-module"`, `"single-module app"`, or `--single-module`) |
-| **Structure Template** | `MultiModuleProjectStructureTemplate_Pattern{1,2}_*.md` | `SingleModuleProjectStructureTemplate_Pattern{1,2}_*.md` |
-| **`settings.gradle.kts`** | `include(":app")`, `include(":core:*")`, `include(":feature:*")` + `TYPESAFE_PROJECT_ACCESSORS` | `include(":app")` only |
-| **Layer Boundaries** | Enforced by Gradle subprojects (`:feature:*-api`, `:feature:*-data`, `:feature:*`, `:core:*`) | Mirrored 1-to-1 as Kotlin packages inside `:app` (`feature.*_{list,detail}.{api,data,ui}`, `core.*`) |
-| **Dependencies** | Scoped per submodule `build.gradle.kts` | Consolidated in `app/build.gradle.kts` |
-| **Best Used For** | Large teams, strict ABI build caching, multi-feature scale | Prototypes, small apps, fast zero-overhead setup with clean package-level migration path to multi-module |
 
 The agent leverages
 the [Scaffolding Prompt Template](arch-template-driven-agent-framework/assets/FeatureScaffoldingPromptTemplate.md)
@@ -152,33 +115,6 @@ Run the automated Python generator to scaffold the feature triad directly:
   ```bash
   python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
     --output ./output \
-    --core-only
-  ```
-
-* **Single-Module App (`:app` Only — Pattern 1)**:
-  ```bash
-  python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
-    --name Article \
-    --package com.example.fooapp.feature.article \
-    --output ./output \
-    --single-module
-  ```
-
-* **Single-Module App (`:app` Only — Pattern 2 Dedicated Detail Model)**:
-  ```bash
-  python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
-    --name Article \
-    --package com.example.fooapp.feature.article \
-    --output ./output \
-    --single-module \
-    --dedicated-detail
-  ```
-
-* **Single-Module Core Platform Bootstrap Only**:
-  ```bash
-  python3 arch-template-driven-agent-framework/scripts/scaffold_feature.py \
-    --output ./output \
-    --single-module \
     --core-only
   ```
 

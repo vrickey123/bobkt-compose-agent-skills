@@ -65,20 +65,6 @@ Cross-feature communication routes strictly through the target's `-api` module. 
    - Rich polymorphic content via `FooDetail` and `DetailInsetItem` sealed hierarchies, separate `FooDetailRepository`, and Room `FooDetailEntityDao`.
    - _Pattern 2: Detail Prompt_: `Scaffold a new 'Article' detail feature using a detail item model with bobkt templates.`
 
-### Single-Module `:app` Package Structure (Explicit Opt-In)
-
-When the user explicitly prompts for a **single-module app** (e.g., *"Scaffold a new single-module 'Article' app with bobkt templates."*), scaffold ONE Android `:app` module (`include(":app")` only in `settings.gradle.kts`) and map every Gradle module in this specification directly to a Kotlin package under `app/src/main/kotlin/<rootPackage>/`:
-
-| Multi-Module Gradle Path | Single-Module `:app` Package (`<root>.*`) | Boundary Rule |
-|:---|:---|:---|
-| `:app` (`ui/`, `navigation/`, `di/`) | `<root>.{ui,navigation,di}` | Root Activity, Application, `AppScaffold`, `AppNavHost`. |
-| `:feature:foo-list` / `:feature:foo-detail` | `<root>.feature.foo_list.ui` / `<root>.feature.foo_detail.ui` | Imports `*.api.*` & `core.ui`; never imports `*.data.*` or sibling feature `ui`. |
-| `:feature:foo-list-data` / `:feature:foo-detail-data` | `<root>.feature.foo_list.data` / `<root>.feature.foo_detail.data` | Implements `*.api.repository`; imports `core.{database,network,outbox,utils}`. |
-| `:feature:foo-list-api` / `:feature:foo-detail-api` | `<root>.feature.foo_list.api` / `<root>.feature.foo_detail.api` | Pure Kotlin models, repo interfaces, use cases; zero `android.*`, Compose, Room, or Retrofit imports. |
-| `:core:concurrency`, `:core:outbox-dispatcher`, `:core:network`, `:core:database`, `:core:image`, `:core:ui`, `:core:design-system`, `:core:utils` | `<root>.core.{concurrency,outbox,network,database,image,ui,design_system,utils}` | Leaf packages with zero imports from `<root>.feature.*`. |
-
-Because Kotlin package names match the multi-module templates 1-to-1, extracting packages into Gradle subprojects later requires zero source import rewrites.
-
 ## Comparison of Approaches & Tradeoffs
 
 | Architecture Pattern | Literature Citations | Model Location & Scope | Compilation / Invalidation | Tradeoffs |
@@ -109,10 +95,8 @@ Because Kotlin package names match the multi-module templates 1-to-1, extracting
 
 ## Implementation Patterns & Templates
 
-- [MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](../assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) - Pattern 1 multi-module template with shared `FooItem` in `:feature:foo-list-api`.
-- [MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](../assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) - Pattern 2 multi-module template with rich `FooDetail` and heterogeneous polymorphic insets.
-- [SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](../assets/SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) - Pattern 1 single-module `:app` template mapping the architecture to Kotlin packages.
-- [SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](../assets/SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) - Pattern 2 single-module `:app` template with dedicated `FooDetail` packages.
+- [MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](../assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) - Pattern 1 template with shared `FooItem` in `:feature:foo-list-api`.
+- [MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](../assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) - Pattern 2 template with rich `FooDetail` and heterogeneous polymorphic insets.
 - [flowchart_clean_architecture_layers.md](../assets/flowchart_clean_architecture_layers.md) - Clean Architecture layers and dependency inversion flowchart.
 
 ## References

@@ -9,7 +9,7 @@ This asset defines the standardized configuration files enabling Microsoft Seman
 ```json
 {
   "schema": 1,
-  "description": "Scaffolds a complete Android feature triad (API, Data, UI) bottom-up from lowest level up (Core -> Feature-API -> Feature-Data -> Feature UI -> App -> Gradle Sync) as either a multi-module project (default) or a single-module :app package project, conforming to Return Zero Clean Architecture and Foo template abstractions.",
+  "description": "Scaffolds a complete Android feature triad (API, Data, UI) bottom-up from lowest level up (Core -> Feature-API -> Feature-Data -> Feature UI -> App -> Gradle Sync) conforming to Return Zero Clean Architecture and Foo template abstractions.",
   "type": "completion",
   "completion": {
     "max_tokens": 4096,
@@ -23,11 +23,6 @@ This asset defines the standardized configuration files enabling Microsoft Seman
   },
   "input": {
     "parameters": [
-      {
-        "name": "projectStructure",
-        "description": "Target project module topology: 'multi-module' (default Gradle triads & :core:* modules) or 'single-module' (single :app module with arch-multi-module-project-structure as Kotlin packages)",
-        "defaultValue": "multi-module"
-      },
       {
         "name": "featureNamePascal",
         "description": "PascalCase name of the feature entity (e.g., Article, Podcast, Bookmark)",
@@ -62,7 +57,7 @@ This asset defines the standardized configuration files enabling Microsoft Seman
   "agents": [
     {
       "name": "ArchitecturePlanner",
-      "system_message": "You are the Architecture Planner Agent. You review user feature requests, determine project structure ('multi-module' default vs 'single-module' :app package opt-in), verify module or package boundaries (:feature:foo-list-api/:data/:list or feature.foo_list.{api,data,ui}), establish the bottom-up compilation DAG, and instruct the Scaffolder Agent on template instantiation.",
+      "system_message": "You are the Architecture Planner Agent. You review user feature requests, verify module boundaries, design the Gradle triad (:feature:foo-list-api, :feature:foo-list-data, :feature:foo-list), establish the bottom-up compilation DAG, and instruct the Scaffolder Agent on template instantiation.",
       "llm_config": {
         "model": "gpt-4o",
         "temperature": 0.2
@@ -78,7 +73,7 @@ This asset defines the standardized configuration files enabling Microsoft Seman
     },
     {
       "name": "ArchitectureVerifier",
-      "system_message": "You are the Architecture Verifier Agent. You audit generated code (in either multi-module or single-module :app package topology) against Return Zero guardrails: Domain Purity, Single Root Scaffold, WhileSubscribed(5_000), Three-Model Separation, Atomic Outbox, Cross-Feature Decoupling, Primitive Nav Serialization, AppNavHost registration, AppDatabase name customization, and Project Structure build integrity. You emit a structured PASS/FAIL report.",
+      "system_message": "You are the Architecture Verifier Agent. You audit generated code against the 7 Return Zero guardrails: Domain Purity, Single Root Scaffold, WhileSubscribed(5_000), Three-Model Separation, Atomic Outbox, Cross-Feature Decoupling, and Primitive Nav Serialization. You emit a structured PASS/FAIL report.",
       "llm_config": {
         "model": "gpt-4o",
         "temperature": 0.0

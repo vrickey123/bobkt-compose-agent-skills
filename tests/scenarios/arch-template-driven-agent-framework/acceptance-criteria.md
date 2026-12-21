@@ -71,21 +71,10 @@ documentation.md    ➔ Component overviews & architectural diagrams (90-160 lin
 // "Scaffold a new 'Article' detail feature using a detail item model with bobkt templates."
 // Output: FooDetail.kt, DetailInsetItem.kt, FooDetailRepository.kt, FooDetailEntityDao.kt
 
-// _Single-Module Pattern 1: App Prompt_ -> Scaffolds :app only with arch-multi-module-project-structure as packages
-// "Scaffold a new single-module 'Article' app with bobkt templates."
-// Output: settings.gradle.kts (include(":app") only), app/src/main/kotlin/.../feature/article_list/{api,data,ui}, feature/article_detail/{api,ui}, core/*
-
-// _Single-Module Pattern 1: List Prompt_ -> Scaffolds :app only with list packages and core packages
-// "Scaffold a new single-module 'Article' list feature with bobkt templates."
-// Output: settings.gradle.kts (include(":app") only), app/src/main/kotlin/.../feature/article_list/{api,data,ui}, core/*
-
-// _Single-Module Pattern 1: Detail Prompt_ -> Scaffolds feature/article_detail/{api,ui} inside :app
-// "Scaffold a new single-module 'Article' detail feature with bobkt templates."
-// Output: ArticleDetailUiState.kt, ArticleDetailViewModel.kt, ArticleDetailScreen.kt (consuming feature.article_list.api)
-
-// _Single-Module Pattern 2: Detail Prompt_ -> Scaffolds dedicated detail packages inside :app
-// "Scaffold a new single-module 'Article' detail feature using a detail item model with bobkt templates."
-// Output: feature/article_detail/{api,data,ui} with ArticleDetail, DetailInsetItem, ArticleDetailRepository, ArticleDetailEntityDao
+// First-Prompt Clarification Gate (when no existing multi-module setup exists):
+// Ask before generating files:
+// 1. "Do you want to scaffold a single app module or a multi-module project?"
+// 2. "Do you have any API documentation links and/or an example JSON response for the NetworkItem?"
 ```
 
 ### 3.2 ❌ INCORRECT: Unparameterized Static Templates or Cross-Generation Leaks
@@ -93,5 +82,5 @@ documentation.md    ➔ Component overviews & architectural diagrams (90-160 lin
 // WRONG - Hardcoded com.example.foo without scaffolding variables
 // WRONG - Generating ArticleDetailViewModel when executing Pattern 1 List prompt
 // WRONG - Generating Pattern 2 dedicated detail artifacts without explicit opt-in
-// WRONG - Creating :core:* or :feature:* Gradle subprojects when the user prompted for a single-module app
+// WRONG - Scaffolding Gradle modules on first prompt without asking layout & API doc questions when no multi-module setup exists
 ```

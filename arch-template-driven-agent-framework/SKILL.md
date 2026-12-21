@@ -26,17 +26,17 @@ metadata:
 | Foo Templates | Canonical parameterizable abstractions grounded in human-audited assets. |
 | Invariant Verification | Automated AST and script checks enforcing 8 Return Zero architecture rules. |
 | Pattern Routing Guardrail | Default to Pattern 1 (Shared Item); opt-in to Pattern 2 (Dedicated Detail) only on explicit prompt. |
-| Project Structure Routing | Default to Multi-Module (`:app`, `:feature:*`, `:core:*`); opt-in to Single-Module (`:app` only with architecture as packages) on explicit prompt. |
+| First-Prompt Clarification | When no existing multi-module setup exists, ask for single vs. multi-module layout and API docs / `NetworkItem` JSON before scaffolding. |
 
 ## Core Rules & Guardrails
 
 1. **Template Grounding**: Never generate Android architecture from unconstrained LLM memory; ground all code in human-audited `*Template.md` assets.
 2. **Bottom-Up Generation Order**: Scaffolding must proceed in bottom-up DAG order (Core $\rightarrow$ API $\rightarrow$ Data $\rightarrow$ UI $\rightarrow$ App $\rightarrow$ Gradle Sync) to satisfy compiler symbol resolution.
-3. **Domain Purity**: All classes in `:feature:*-api` (multi-module) or `*.feature.*.api.*` packages (single-module) MUST contain zero Android SDK imports (`android.*`, Compose, Room).
+3. **Domain Purity**: All classes in `:feature:*-api` MUST contain zero Android SDK imports (`android.*`, Compose, Room).
 4. **Token Sipping Protocol**: Fetch context hierarchically (L0 Frontmatter $\rightarrow$ L1 Templates $\rightarrow$ L2 Diagrams $\rightarrow$ L3 Specs) to eliminate context rot.
 5. **Pattern 2 Opt-In Guardrail**: Default to Pattern 1 (Shared Item Model); activate Pattern 2 dedicated detail templates only when explicitly requested.
-6. **AppNavHost Registration**: Every new feature UI module/package MUST have a NavGraph entry in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`.
-7. **Project Structure Opt-In**: Default to Multi-Module; create a single `:app` module (`include(":app")` only) with `arch-multi-module-project-structure` as packages ONLY when `"single-module"` is requested.
+6. **AppNavHost Registration**: Every new feature UI module MUST have a NavGraph entry in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`.
+7. **First-Prompt Clarification Gate**: On the first prompt to scaffold when the project does not already have a multi-module setup (`settings.gradle.kts` has no `:core:*` or `:feature:*` modules), ask before generating files: (1) *"Do you want to scaffold a single app module or a multi-module project?"* and (2) *"Do you have any API documentation links and/or an example JSON response for the NetworkItem?"* Default remains multi-module; if single app module is chosen, organize layers as packages under `:app`.
 
 ## Token Spend & Efficiency Benchmark
 
@@ -74,5 +74,5 @@ Empirical comparisons between template-driven scaffolding (`bobkt`) and unbounde
 
 ## Trigger Phrases
 
-- "template-driven agent framework", "scaffold feature", "single-module app", "Foo templates"
+- "template-driven agent framework", "scaffold feature", "Foo templates"
 - "token sipping protocol", "architecture verification checklist", "bottom-up scaffolding"

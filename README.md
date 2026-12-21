@@ -19,13 +19,10 @@ Create new features, modules, or individual components by substituting `Foo` abs
 
 See **[PROMPT.md](PROMPT.md)** for detailed scaffolding instructions, agent prompts, and architectural options at three granularity levels:
 
-1. **[Scaffold Project](PROMPT.md#1-scaffold-project)**: Scaffold a complete feature triad as either a **multi-module app** (default) or in a **single-module `:app`** (packages instead of modules) across List & Detail patterns.
-   - multi-module app
-     > *"Scaffold a new 'Article' list feature with bobkt templates."*
-     >
-     > *"Scaffold a new 'Article' detail feature with bobkt templates."*
-   - single-module app
-     > *"Scaffold a new single-module 'Article' app with bobkt templates."* *(Single-Module `:app` opt-in)*
+1. **[Scaffold Project](PROMPT.md#1-scaffold-project)**: Scaffold a complete multi-module feature triad (List & Detail patterns).
+   > *"Scaffold a new 'Article' list feature with bobkt templates."*
+   > 
+   > *"Scaffold a new 'Article' detail feature with bobkt templates."*
 2. **[Scaffold Module](PROMPT.md#2-scaffold-module)**: Build out a specific architectural layer (e.g., `core-database-item-dao`, `ui-screen`).
    > *"Scaffold a new Room Database entity and DAO for 'Article' using the `core-database-item-dao` skill."*
 3. **[Scaffold Component](PROMPT.md#3-scaffold-component)**: Scaffold single, specific classes using individual asset templates.
@@ -134,13 +131,9 @@ The module structure follows a "by-the-book" clean architecture that separates
 ui, data, and domain into `foo`, `foo-data`, and `foo-api` modules. The 
 `foo-data` module depends on the `foo-api` domain module. See [Now In Android discussion 1273 ](https://github.com/android/nowinandroid/discussions/1273).
 
-Project's Structure Templates:
-- **Multi-Module (Default)**:
-  1. [Pattern 1: Shared FooItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
-  2. [Pattern 2: Separate FooDetailItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
-- **Single-Module (`:app` Only — Packages Instead of Modules)**:
-  1. [Pattern 1: Shared FooItemsRepository](arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
-  2. [Pattern 2: Separate FooDetailItemsRepository](arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
+Project's Multi-Module Templates:
+1. [Pattern 1: Shared FooItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
+2. [Pattern 2: Separate FooDetailItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
 
 See [Pattern 1 vs. Pattern 2 Content Modeling](data-model/references/pattern1-vs-pattern2-content-modeling.md) for why Pattern 1 uses plain `content: String` while Pattern 2 owns polymorphic content blocks (`DetailInsetItem`).
 
@@ -412,9 +405,6 @@ agent.
   - Multi-Module Project Structure Trees
     - [`MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) (Pattern 1)
     - [`MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md`](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) (Pattern 2)
-  - Single-Module (`:app` Package) Project Structure Trees
-    - [`SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md`](arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md) (Pattern 1)
-    - [`SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md`](arch-multi-module-project-structure/assets/SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md) (Pattern 2)
 - `build-gradle-kts`
   - Build Script & Version Catalog Templates
     - [`libs_versions_toml_template.md`](build-gradle-kts/assets/libs_versions_toml_template.md)

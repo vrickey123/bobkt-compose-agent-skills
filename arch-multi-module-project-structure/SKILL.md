@@ -12,7 +12,6 @@ metadata:
   - Feature Triads
   - ABI Isolation
   - Dependency Graph
-  - Single-Module Package Mode
 ---
 
 # Architecture: Multi-Module Project Structure
@@ -25,7 +24,7 @@ metadata:
 | ABI Isolation | Changes to implementation details in `-data` or UI do not trigger recompiles in dependent modules. |
 | Leaf Core Modules | Horizontal infrastructure (`:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, `:core:utils`) with zero feature dependencies. |
 | Dependency Inversion | `:feature:*-data` depends on `:feature:*-api` to implement repositories bound via Hilt. |
-| Prompt Routing | Default to Multi-Module + Pattern 1 (Shared Item); opt-in to Single-Module (`:app` packages) or Pattern 2 (Dedicated Detail) with explicit phrase. |
+| Prompt Routing | Default to Pattern 1 (Shared Item Model); opt-in to Pattern 2 (Dedicated Detail Model) only with explicit phrase. |
 
 ## Module Graph Layout
 
@@ -60,14 +59,11 @@ graph TD
 3. **Core Modules as Leaf Nodes**: `:core:network`, `:core:database`, `:core:concurrency`, `:core:ui`, and `:core:utils` are infrastructure leaves with zero dependencies on feature modules.
 4. **Pure Kotlin API Boundaries**: `:feature:*-api` modules contain zero Android framework dependencies (`android.*`, Compose, Room, Retrofit).
 5. **Package & Namespace Naming Convention**: Fallback defaults to `com.example.fooapp` (`com.example.fooapp.core.<module>` and `com.example.fooapp.feature.<feature>.<layer>`). When an `:app` module exists or the user specifies a company and app name (e.g., `com.<company>.<appname>`), derive all feature and core module namespaces under that root domain: `com.<company>.<appname>.core.<module>` and `com.<company>.<appname>.feature.<feature>.<layer>`.
-6. **Single-Module Package Mode (Opt-In)**: When the user prompts for a `"single-module"` app, create ONE Android `:app` module (`include(":app")` only) and mirror this exact module hierarchy as Kotlin packages (`<root>.{ui,navigation,di}`, `<root>.feature.<feature>_{list,detail}.{api,data,ui}`, `<root>.core.*`) while preserving all Clean Architecture boundary rules at the package level.
 
 ## Code Templates & Assets
 
 - [MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
 - [MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
-- [SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](assets/SingleModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
-- [SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md](assets/SingleModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
 
 ## References
 
@@ -76,5 +72,5 @@ graph TD
 
 ## Trigger Phrases
 
-- "multi-module project structure", "single-module package structure", "Gradle feature triad", ":feature:*-api"
+- "multi-module project structure", "Gradle feature triad", ":feature:*-api"
 - "ABI isolation", "cross-feature communication", "Return Zero DD6"
