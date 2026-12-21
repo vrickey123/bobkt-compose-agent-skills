@@ -329,6 +329,7 @@ agent.
     - [`CoilImageLoaderTemplate.md`](data-coil-image-loader/assets/CoilImageLoaderTemplate.md)
   - `:core:network`
     - [`RemoteDataSourceTemplate.md`](core-network/assets/RemoteDataSourceTemplate.md)
+    - [`RemoteDataSourceTemplateWithoutHiltDI.md`](core-network/assets/RemoteDataSourceTemplateWithoutHiltDI.md)
     - [`RemoteDataSourceHiltModuleTemplate.md`](arch-hilt-dependency-injection/assets/RemoteDataSourceHiltModuleTemplate.md)
     - [`RetrofitRemoteDataSourceMockWebServerTestTemplate.md`](arch-testing-strategies/assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md)
     - [`FakeRemoteDataSourceTestTemplate.md`](arch-testing-strategies/assets/FakeRemoteDataSourceTestTemplate.md)

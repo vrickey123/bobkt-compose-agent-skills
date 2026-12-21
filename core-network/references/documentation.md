@@ -18,8 +18,9 @@ The `RemoteDataSource` is built on OkHttp + Retrofit and serves as the network g
 
 | Function / Method | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
+| `getDynamicItemCollection()` | `keys: List<String>` | `Map<String, NetworkItem>` | `suspend` (`Dispatchers.IO`) | Fetches dynamic keyed collection of item wire models. |
 | `getItems()` | `cursor: String? = null, limit: Int = 20` | `NetworkItemsPage` | `suspend` (`Dispatchers.IO`) | Fetches paginated items envelope from REST API. |
-| `getItemDetail()` | `itemId: String` | `NetworkItem` | `suspend` (`Dispatchers.IO`) | Fetches single authoritative item wire model by ID (Pattern 1). |
+| `getItem()` | `itemId: String` | `NetworkItem` | `suspend` (`Dispatchers.IO`) | Fetches single authoritative item wire model by ID (Pattern 1). |
 | `getDetail()` | `itemId: String` | `NetworkDetail` | `suspend` (`Dispatchers.IO`) | Fetches authoritative full-content detail payload with polymorphic insets (Pattern 2). |
 | `performAction()` | `itemId: String, actionId: String, action: NetworkOutboxActionRequest` | `NetworkOutboxActionResponse` | `suspend` (`Dispatchers.IO`) | Dispatches idempotent POST mutation with UUID dedup key. |
 
@@ -88,8 +89,9 @@ import kotlinx.serialization.InternalSerializationApi
 
 @OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
+    suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
-    suspend fun getItemDetail(itemId: String): NetworkItem
+    suspend fun getItem(itemId: String): NetworkItem
     suspend fun performAction(
         itemId: String,
         actionId: String,
@@ -131,6 +133,7 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 - [AuthTokenManagerTemplate.md](../assets/AuthTokenManagerTemplate.md)
 - [TokenAuthenticatorTemplate.md](../assets/TokenAuthenticatorTemplate.md)
 - [RemoteDataSourceTemplate.md](../assets/RemoteDataSourceTemplate.md)
+- [RemoteDataSourceTemplateWithoutHiltDI.md](../assets/RemoteDataSourceTemplateWithoutHiltDI.md)
 - [NetworkDetailTemplate.md](../assets/NetworkDetailTemplate.md)
 - [RetryInterceptorTemplate.md](../assets/RetryInterceptorTemplate.md)
 - [SafeNetworkCallTemplate.md](../assets/SafeNetworkCallTemplate.md)

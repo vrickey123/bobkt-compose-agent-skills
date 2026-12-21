@@ -38,12 +38,17 @@ class FakeRemoteDataSourceTest {
         var itemsToReturn: List<NetworkItem> = emptyList()
         var shouldThrowError = false
 
+        override suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem> {
+            if (shouldThrowError) throw IOException("Simulated network outage")
+            return itemsToReturn.filter { it.id in keys }.associateBy { it.id }
+        }
+
         override suspend fun getItems(cursor: String?, limit: Int): NetworkItemsPage {
             if (shouldThrowError) throw IOException("Simulated network outage")
             return NetworkItemsPage(items = itemsToReturn)
         }
 
-        override suspend fun getItemDetail(itemId: String): NetworkItem {
+        override suspend fun getItem(itemId: String): NetworkItem {
             if (shouldThrowError) throw IOException("Simulated network outage")
             return itemsToReturn.first { it.id == itemId }
         }

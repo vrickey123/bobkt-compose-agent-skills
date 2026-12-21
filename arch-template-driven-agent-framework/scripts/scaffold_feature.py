@@ -748,7 +748,17 @@ dependencies {{
         use_ksp=True,
         use_hilt=True,
     )
-    net_gradle = f"""{net_plugins}
+    net_gradle = f"""import java.util.Properties
+
+{net_plugins}
+
+val localProps = Properties().apply {{
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}}
+
+fun localProp(key: String): String =
+    localProps.getProperty(key, "").trim().removeSurrounding("\\"")
 
 android {{
     namespace = "com.example.fooapp.core.network"
@@ -756,6 +766,11 @@ android {{
 
     defaultConfig {{
         minSdk = 24
+        buildConfigField("String", "API_KEY", "\\"${{localProp("API_KEY")}}\\"")
+    }}
+
+    buildFeatures {{
+        buildConfig = true
     }}
 }}
 
@@ -792,8 +807,9 @@ import kotlinx.serialization.InternalSerializationApi
  */
 @OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
+    suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
-    suspend fun getItemDetail(itemId: String): NetworkItem
+    suspend fun getItem(itemId: String): NetworkItem
     suspend fun getDetail(itemId: String): NetworkDetail
     suspend fun performAction(
         itemId: String,

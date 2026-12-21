@@ -44,7 +44,7 @@ class RetrofitRemoteDataSourceMockWebServerTest {
         mockWebServer.start()
 
         val retrofit = Retrofit.Builder()
-            .baseUrl(mockWebServer.url("/"))
+            .baseUrl(mockWebServer.url("/v1/"))
             .client(OkHttpClient())
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
