@@ -53,6 +53,8 @@ When version lookup encounters conflicts or resolution failures, use the verifie
 | `retrofit` | `com.squareup.retrofit2:retrofit` / `converter-kotlinx-serialization` | `3.0.0` |
 | `kotlinxSerializationJson` | `org.jetbrains.kotlinx:kotlinx-serialization-json` | `1.13.0` |
 | `okhttp` | `com.squareup.okhttp3:okhttp` / `mockwebserver` | `5.5.1` |
+| `navigation3` | `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.3.0-alpha07` |
+| `navigationCompose` | `androidx.navigation:navigation-compose` (optional Navigation 2) | `2.10.2` |
 
 ## Code Templates & Assets
 - [libs_versions_toml_template.md](assets/libs_versions_toml_template.md): Version catalog template with dependencies, versions, and plugins.

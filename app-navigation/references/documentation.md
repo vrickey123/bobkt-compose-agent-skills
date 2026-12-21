@@ -154,8 +154,9 @@ Google Navigation 3 (`androidx.navigation3`) introduces a decoupled, observable 
 - https://github.com/android/nav3-recipes
 
 ## Dependencies
-- `androidx.navigation:navigation-compose`
 - `androidx.navigation3:navigation3-runtime`
 - `androidx.navigation3:navigation3-ui`
+- `androidx.lifecycle:lifecycle-viewmodel-navigation3`
+- `androidx.navigation:navigation-compose` (optional Navigation 2)
 - `org.jetbrains.kotlinx:kotlinx-serialization-json`
 - `com.google.dagger:hilt-android`
