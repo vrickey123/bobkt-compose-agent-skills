@@ -2,14 +2,14 @@
 
 Welcome to the **bobkt-compose-agent-skills** library — an experimental, template-driven AI agent skill repository for modern Android and Kotlin Multiplatform applications.
 
-This repository strictly aligns with the [agentskills.io](https://agentskills.io/home) specification and the canonical [Return Zero Android App Template](https://returnzero.dev/study/mobile/design/android-app-template) (Phases 01–03, Deep Dives 1–8). See the [Project Roadmap](assets/TODO.md) and [Changelog](assets/CHANGELOG.md) for current implementation status and milestones.
+This repository strictly aligns with the [agentskills.io](https://agentskills.io/home) specification and the canonical [Return Zero Android App Template](https://returnzero.dev/study/mobile/design/android-app-template) (Phases 01–03, Deep Dives 1–8). When authoring a new skill's `references/documentation.md`, start from [documentation_md_template.md](../assets/documentation_md_template.md).
 
 ---
 
 ## 1. Project Rules & Conventions
 
 ### agentskills.io Specification
-* Follow the [agentskills.io](https://agentskills.io/home) specification and directory layout defined in [`README.md`](README.md):
+* Follow the [agentskills.io](https://agentskills.io/home) specification and directory layout defined in [`README.md`](../README.md):
 ```
 my-skill/
 ├── SKILL.md          # Required: metadata + instructions
@@ -38,32 +38,34 @@ Skill (SKILL.md)
 
 ---
 
-## 2. Skill Library Inventory (23 Skills)
+## 2. Skill Library Inventory (24 Skills)
 
 | Skill Directory | Layer | Description |
 | :--- | :--- | :--- |
-| [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md) | Architecture | Multi-agent orchestration, Foo template parameterization, and context minimization. |
-| [`arch-mobile-system-design`](arch-mobile-system-design/SKILL.md) | Architecture | Top-level 6-layer mobile system design and happy-path sequence diagrams. |
-| [`arch-mobile-client-unidirectional-data-flow`](arch-mobile-client-unidirectional-data-flow/SKILL.md) | Architecture | Unidirectional Data Flow (UDF) contracts, immutability, and event hoisting. |
-| [`arch-multi-module-project-structure`](arch-multi-module-project-structure/SKILL.md) | Architecture | Multi-module Gradle configuration, feature isolation, and dependency graphs. |
-| [`arch-hilt-dependency-injection`](arch-hilt-dependency-injection/SKILL.md) | Architecture | Compile-time dependency injection, `@Binds` modules, and qualified dispatchers. |
-| [`arch-error-handling`](arch-error-handling/SKILL.md) | Architecture | 3-tier error architecture (network retry, repository domain mapping, UI banner). |
-| [`api-rest`](api-rest/SKILL.md) | Network / API | RESTful OpenAPI specs, opaque cursors, idempotency keys, and cURL samples. |
-| [`app-navigation`](app-navigation/SKILL.md) | Presentation | Type-safe Navigation Compose, bottom-bar state restoration, and SavedStateHandle. |
-| [`ui-screen`](ui-screen/SKILL.md) | Presentation | Stateless Compose screens, LazyColumn stable keys, and previews. |
-| [`ui-viewmodel`](ui-viewmodel/SKILL.md) | Presentation | Jetpack ViewModels, `stateIn(5_000)` StateFlow, and `NetworkObserver`. |
-| [`core-design-system`](core-design-system/SKILL.md) | Presentation | Material 3 `AppTheme`, dark/light `ColorScheme` tokens, and Compose UI theme tests. |
-| [`core-ui`](core-ui/SKILL.md) | Presentation | Shared reusable UI components (`OfflineBanner`, `EmptyState`, `ErrorState`, `EngagementRow`). |
-| [`ui-coil-asyncimage`](ui-coil-asyncimage/SKILL.md) | Presentation | Zero-CLS `AsyncImage` rendering with reserved aspect ratios. |
-| [`domain-usecase`](domain-usecase/SKILL.md) | Domain | Pure Kotlin single-responsibility interactors with `operator fun invoke`. |
-| [`data-model`](data-model/SKILL.md) | Domain | Immutable domain entities (`FooItem`, `FooItemDetail`, `FooCounters`, `FooActions`, `OutboxAction`). |
-| [`data-repository`](data-repository/SKILL.md) | Data | Single source of truth repository, L1/L2 cache ladder, and Paging 3 mediator (`FooItemsRepository`). |
-| [`core-database-item-dao`](core-database-item-dao/SKILL.md) | Local Storage | Room L2 item cache, reactive cold Flows, `@UpsertAll`, and PagingSource. |
-| [`core-database-outbox-dao`](core-database-outbox-dao/SKILL.md) | Local Storage | Durable SQLite mutation queue with FIFO ordering and idempotency keys. |
-| [`data-coil-image-loader`](data-coil-image-loader/SKILL.md) | Local Storage | Singleton Coil ImageLoader, memory/disk cache bounds, and trim memory listener. |
-| [`core-network`](core-network/SKILL.md) | Network | OkHttp interceptors with jittered exponential backoff and Retrofit client. |
-| [`core-outbox-dispatcher`](core-outbox-dispatcher/SKILL.md) | Network | WorkManager background queue draining and FCM silent push sync triggers. |
-| [`core-utils`](core-utils/SKILL.md) | Infrastructure | Typed `RootError`, `DataError`, and custom `Result<D, E>` primitives. |
+| [`arch-template-driven-agent-framework`](../arch-template-driven-agent-framework/SKILL.md) | Architecture | Multi-agent orchestration, Foo template parameterization, and context minimization. |
+| [`arch-mobile-system-design`](../arch-mobile-system-design/SKILL.md) | Architecture | Top-level 6-layer mobile system design and happy-path sequence diagrams. |
+| [`arch-mobile-client-unidirectional-data-flow`](../arch-mobile-client-unidirectional-data-flow/SKILL.md) | Architecture | Unidirectional Data Flow (UDF) contracts, immutability, and event hoisting. |
+| [`arch-multi-module-project-structure`](../arch-multi-module-project-structure/SKILL.md) | Architecture | Multi-module Gradle configuration, feature isolation, and dependency graphs. |
+| [`arch-hilt-dependency-injection`](../arch-hilt-dependency-injection/SKILL.md) | Architecture | Compile-time dependency injection, `@Binds` modules, qualified dispatchers, and manual `AppContainer`. |
+| [`arch-error-handling`](../arch-error-handling/SKILL.md) | Architecture | 3-tier error architecture (network retry, repository domain mapping, UI banner). |
+| [`arch-testing-strategies`](../arch-testing-strategies/SKILL.md) | Testing | 5-layer Android test pyramid templates and automated skill verification harness. |
+| [`api-rest`](../api-rest/SKILL.md) | Network / API | RESTful OpenAPI specs, opaque cursors, idempotency keys, and cURL samples. |
+| [`app-navigation`](../app-navigation/SKILL.md) | Presentation | Type-safe Navigation Compose & Navigation 3, bottom-bar state restoration, and SavedStateHandle. |
+| [`ui-screen`](../ui-screen/SKILL.md) | Presentation | Stateless Compose screens, LazyColumn stable keys, and previews. |
+| [`ui-viewmodel`](../ui-viewmodel/SKILL.md) | Presentation | Jetpack ViewModels, `stateIn(5_000)` StateFlow, and `NetworkObserver`. |
+| [`core-design-system`](../core-design-system/SKILL.md) | Presentation | Material 3 `AppTheme`, dark/light `ColorScheme` tokens, and Compose UI theme tests. |
+| [`core-ui`](../core-ui/SKILL.md) | Presentation | Shared reusable UI components (`OfflineBanner`, `EmptyState`, `ErrorState`, `EngagementRow`). |
+| [`ui-coil-asyncimage`](../ui-coil-asyncimage/SKILL.md) | Presentation | Zero-CLS `AsyncImage` rendering with reserved aspect ratios. |
+| [`domain-usecase`](../domain-usecase/SKILL.md) | Domain | Pure Kotlin single-responsibility interactors with `operator fun invoke`. |
+| [`data-model`](../data-model/SKILL.md) | Domain | Immutable domain entities (`FooItem`, `FooItemDetail`, `FooCounters`, `FooActions`, `OutboxAction`). |
+| [`data-repository`](../data-repository/SKILL.md) | Data | Single source of truth repository, L1/L2 cache ladder, and Paging 3 mediator (`FooItemsRepository`). |
+| [`core-database-item-dao`](../core-database-item-dao/SKILL.md) | Local Storage | Room L2 item cache, reactive cold Flows, `@UpsertAll`, and PagingSource. |
+| [`core-database-outbox-dao`](../core-database-outbox-dao/SKILL.md) | Local Storage | Durable SQLite mutation queue with FIFO ordering and idempotency keys. |
+| [`data-coil-image-loader`](../data-coil-image-loader/SKILL.md) | Local Storage | Singleton Coil ImageLoader, memory/disk cache bounds, and trim memory listener. |
+| [`core-network`](../core-network/SKILL.md) | Network | OkHttp interceptors with jittered exponential backoff and Retrofit 3 client. |
+| [`core-outbox-dispatcher`](../core-outbox-dispatcher/SKILL.md) | Network | WorkManager background queue draining and FCM silent push sync triggers. |
+| [`core-utils`](../core-utils/SKILL.md) | Infrastructure | Typed `RootError`, `DataError`, and custom `Result<D, E>` primitives. |
+| [`build-gradle-kts`](../build-gradle-kts/SKILL.md) | Build | Gradle build script templates and Version Catalog (`libs.versions.toml`). |
 
 ---
 

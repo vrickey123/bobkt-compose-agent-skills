@@ -11,7 +11,7 @@ The name "bobkt" is a play on ["Uncle Bob" (Robert C. Martin)](https://www.googl
 the software engineer credited with popularizing clean architecture, and [Kotlin's](https://kotlinlang.org/)
 abbreviation of "kt". 
 
-![bobkt-compose-agent-skills-logo.jpg](assets/bobkt-compose-agent-skills-logo.jpg)
+![bobkt-compose-agent-skills-logo.jpg](docs/images/bobkt-compose-agent-skills-logo.jpg)
 <p style="text-align: center"><em>A bobcat resting on a Compose UI wireframe — Gemini</em></p>
 
 ## Quick Start: Template-Driven Feature Scaffolding
@@ -43,7 +43,7 @@ By constraining AI agents to proven templates rather than open-ended generation,
 ### The Three Horsemen of AI Productivity
 *Architectural Drift, Agent Sprawl, and Token Spend*
 
-![The Three Horsemen of AI Productivity](assets/three-horsemen-of-ai-productivity.png)
+![The Three Horsemen of AI Productivity](docs/images/three-horsemen-of-ai-productivity.png)
 
 - **Architectural Drift:** When unconstrained agents generate code in isolation, the codebase loses architectural consistency and feature releases become risky.
 - **Agent Sprawl:** Without clear task orchestration toward a shared goal, parallel agents overlap, diverge, and stall iterative delivery.
@@ -95,7 +95,7 @@ Empirical comparisons from the **[bobkt-weather](https://github.com/vrickey123/b
 | **Gradle Builds & Test Runs Executed** | **21 builds / test passes** | **60 – 90 test iterations** | **~80% fewer build iterations** |
 
 <p align="center">
-  <img src="assets/bobkt-weather-screenshot.png" alt="bobkt-weather Compose UI screenshot" width="300" />
+  <img src="docs/images/bobkt-weather-screenshot.png" alt="bobkt-weather Compose UI screenshot" width="300" />
 </p>
 
 > [!NOTE]
@@ -204,7 +204,7 @@ for the concept. See [Testing Strategies Skill](arch-testing-strategies/SKILL.md
 and [Testing Documentation](arch-testing-strategies/references/documentation.md) 
 for this project.
 
-![android-5-layer-test-pyramid.png](assets/android-5-layer-test-pyramid.png)
+![android-5-layer-test-pyramid.png](docs/images/android-5-layer-test-pyramid.png)
 
 See [`TestScaffoldingPromptTemplate.md`](arch-testing-strategies/assets/TestScaffoldingPromptTemplate.md)
 for testing prompt recipes:

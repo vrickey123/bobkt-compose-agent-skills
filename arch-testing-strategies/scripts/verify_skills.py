@@ -72,7 +72,7 @@ def find_skill_directories(root_dir: Path) -> List[Path]:
     """Find all top-level directories containing a SKILL.md file."""
     skills = []
     for item in sorted(root_dir.iterdir()):
-        if item.is_dir() and not item.name.startswith((".", "assets", "gradle", "build", "tests")):
+        if item.is_dir() and not item.name.startswith((".", "assets", "docs", "references", "gradle", "build", "tests")):
             skill_file = item / "SKILL.md"
             if skill_file.exists():
                 skills.append(item)
