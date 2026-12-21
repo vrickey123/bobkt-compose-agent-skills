@@ -14,14 +14,18 @@ Scaffold a production-ready Android feature named `{{$featureNamePascal}}` (e.g.
 
 > [!IMPORTANT]
 > **Pre-Scaffolding Clarification Gate (First Scaffold Without Existing Multi-Module Setup)**:
-> Before generating any files on the user's first prompt to scaffold, inspect `settings.gradle.kts` (and the project root). If the project does **not** already have an existing multi-module setup (`:core:*` or `:feature:*` Gradle subprojects), **stop and ask the user both questions**:
+> Before generating any files on the user's first prompt to scaffold, inspect `settings.gradle.kts`, `app/build.gradle.kts`, and `gradle/libs.versions.toml`. If the project does **not** already have an existing multi-module setup (`:core:*` or `:feature:*` Gradle subprojects), **stop and ask only the questions not already answered in the user's prompt**:
 > 1. `"Do you want to scaffold a single app module or a multi-module project?"`
 > 2. `"Do you have any API documentation links and/or an example JSON response for the NetworkItem?"`
+> 3. *(Optional — ask when scaffolding a single app module or when Hilt/Room are not configured in `app/build.gradle.kts`)*: `"Do you want Hilt + Room/Outbox, or lightweight manual DI (AppContainer + viewModel { ... }) with network-only state?"`
 >
 > Wait for the user's response before scaffolding:
 > - **Multi-module (default)**: Proceed with the canonical 6-stage Gradle subproject layout (`:app`, `:feature:*`, `:core:*`).
-> - **Single app module**: Keep `:app` as the only Gradle module (`include(":app")`) and place the same Clean Architecture layers into Kotlin packages inside `:app` (`core.*`, `feature.<name>_{list,detail}.{api,data,ui}`, `navigation`), keeping `*.api.*` pure Kotlin with zero `android.*` imports.
-> - **API documentation / example JSON**: If provided, tailor `NetworkItem` (using snake_case `@SerialName` annotations) and `RemoteDataSource` endpoints to match; otherwise fall back to `NetworkItemTemplate.md` and `RemoteDataSourceTemplate.md`.
+> - **Single app module**:
+>   - Keep `:app` as the only Gradle module (`include(":app")`), preserve existing starter-repo `namespace`, `libs.versions.toml` versions, and `settings.gradle.kts`, resolve Android resources via `<rootPackage>.R` (never `core.ui.R`), and place dependencies directly in `app/build.gradle.kts` without `projects.*` accessors.
+>   - Place Clean Architecture layers into Kotlin packages inside `:app` (`core.*`, `feature.<name>_{list,detail}.{api,data,ui}`, `navigation`), keeping `*.api.*` pure Kotlin with zero `android.*` imports. When the user requests a *"lean"* or *"interview"* single-module scaffold, co-locating closely related layer types (`Network.kt`, `Repository.kt`, `ViewModel.kt`, `Screen.kt`) is permitted; otherwise default to 1-class-per-file.
+>   - If **lightweight manual DI + network-only** is chosen (ideal for live interviews or read-only take-homes), use `core-network/assets/RemoteDataSourceTemplateWithoutHiltDI.md` + `arch-hilt-dependency-injection/assets/AppContainerTemplate.md` (Compose `viewModel { ... }`) and skip Room/WorkManager/Outbox until requested.
+> - **API documentation / example JSON & Auth**: If provided, tailor `NetworkItem` (using snake_case `@SerialName` annotations) and `RemoteDataSource` endpoints to match; if the API requires an API key or Bearer token, load secrets from `local.properties` via `buildConfigField` + `buildFeatures { buildConfig = true }` (never hardcode keys in source) and configure the auth header interceptor. Otherwise fall back to `NetworkItemTemplate.md` and `RemoteDataSourceTemplate.md` (or `RemoteDataSourceTemplateWithoutHiltDI.md`).
 
 > [!IMPORTANT]
 > **Single-Feature Scaffolding Scope**:

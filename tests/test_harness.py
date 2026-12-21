@@ -266,6 +266,38 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
         self.assertEqual(result.failed, 0, f"Prompt scaffolding verification failed: {result.errors}")
         self.assertGreaterEqual(result.passed, 14)
 
+    def test_single_module_lightweight_manual_di_scenario_and_gradle_verifier(self):
+        import importlib.util
+        import tempfile
+
+        evals = {e.scenario_name: e for e in self.report.scenario_results}
+        self.assertIn("single_module_lightweight_manual_di_scaffolding", evals)
+        res = evals["single_module_lightweight_manual_di_scaffolding"]
+        self.assertTrue(res.passed)
+        self.assertEqual(res.score, 100.0)
+        self.assertIn("AppContainer", res.matched_expected)
+        self.assertIn("BuildConfig\\.API_KEY", res.matched_expected)
+        self.assertEqual(len(res.matched_forbidden), 0)
+
+        # Single-module :app without Hilt (AppContainer manual DI) passes verify_module_gradle_dependencies
+        script_path = REPO_ROOT / "arch-testing-strategies" / "scripts" / "verify_skills.py"
+        spec = importlib.util.spec_from_file_location("verify_skills", script_path)
+        verify_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verify_mod)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            (tmp / "settings.gradle.kts").write_text('include(":app")\n', encoding="utf-8")
+            (tmp / "app").mkdir()
+            (tmp / "app" / "build.gradle.kts").write_text(
+                'plugins { alias(libs.plugins.android.application) }\n'
+                'dependencies { implementation(libs.androidx.lifecycle.viewmodel.compose) }\n',
+                encoding="utf-8",
+            )
+            v_result = verify_mod.VerificationResult()
+            verify_mod.verify_module_gradle_dependencies(tmp, v_result, verbose=False)
+            self.assertEqual(v_result.failed, 0, f"Manual-DI single-module gradle check failed: {v_result.errors}")
+
     def test_scaffolder_cli_generates_isolated_list_and_detail_modules(self):
         import subprocess
         import tempfile

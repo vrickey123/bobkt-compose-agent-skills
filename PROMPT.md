@@ -9,11 +9,12 @@ Guide for scaffolding new features and 5-layer test suites by substituting `Foo`
 Prompt your coding agent to activate [`arch-template-driven-agent-framework`](arch-template-driven-agent-framework/SKILL.md) to scaffold a complete multi-module feature triad (default):
 
 > [!NOTE]
-> **First-Prompt Clarification (No Existing Multi-Module Setup)**: When the project does not already have a multi-module setup (e.g., `settings.gradle.kts` does not include `:core:*` or `:feature:*` modules), `bobkt` asks two questions before scaffolding:
+> **First-Prompt Clarification (No Existing Multi-Module Setup)**: When the project does not already have a multi-module setup (e.g., `settings.gradle.kts` does not include `:core:*` or `:feature:*` modules), `bobkt` asks any questions not already answered in your prompt before scaffolding:
 > 1. *"Do you want to scaffold a single app module or a multi-module project?"*
 > 2. *"Do you have any API documentation links and/or an example JSON response for the NetworkItem?"*
+> 3. *(Optional for single app module / live interviews / starter repos without Hilt or Room)*: *"Do you want Hilt + Room/Outbox, or lightweight manual DI (AppContainer + viewModel { ... }) with network-only state?"*
 >
-> Multi-module remains the default. If you choose a single app module, `bobkt` keeps `:app` as the only Gradle module and mirrors the architecture layers as packages inside `:app`. If you provide API docs or a sample JSON payload, `bobkt` grounds `NetworkItem` and `RemoteDataSource` in your wire schema.
+> Multi-module remains the default. If you choose a single app module, `bobkt` preserves starter-repo config, resolves resources via `<rootPackage>.R`, mirrors architecture layers as packages inside `:app` (pairing `RemoteDataSourceTemplateWithoutHiltDI.md` + `AppContainerTemplate.md` when manual DI is chosen, and allowing co-located layer files for *"lean"* / *"interview"* scaffolds), and loads any API keys from `local.properties` via `BuildConfig`.
 
 * **Pattern 1: Shared Item Model (Default)**:
 Uses [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)

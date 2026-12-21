@@ -175,3 +175,36 @@ scenarios:
 
       1. Do you want to scaffold a single app module or a multi-module project?
       2. Do you have any API documentation links and/or an example JSON response for the NetworkItem?
+
+  - name: single_module_lightweight_manual_di_scaffolding
+    prompt: |
+      User answered: single app module, lightweight manual DI (AppContainer + viewModel { ... }) with network-only state,
+      and provided an authenticated REST API with sample JSON for a Stocks list feature in a live interview starter repo.
+    expected_patterns:
+      - "AppContainer"
+      - "RetrofitRemoteDataSource\\.build"
+      - "viewModel \\{"
+      - "BuildConfig\\.API_KEY"
+      - "buildConfig = true"
+    forbidden_patterns:
+      - 'include\(":feature:'
+      - 'include\(":core:'
+      - "core\\.ui\\.R"
+      - "@HiltAndroidApp"
+      - "SyncWorker"
+    tags:
+      - scaffolding
+      - single-module
+      - manual-di
+      - interview
+    mock_response: |
+      # Lightweight Single-Module Scaffold: Stocks (Manual DI + Network-Only)
+
+      Preserved starter-repo `settings.gradle.kts` (`include(":app")`) and `namespace`, enabled
+      `buildFeatures { buildConfig = true }` with `buildConfigField("String", "API_KEY", ...)` from `local.properties`,
+      and resolved Android resources via `<rootPackage>.R`:
+
+      - `core/network`: `NetworkStock` (`@SerialName` snake_case), `RemoteDataSource`, `RetrofitRemoteDataSource.build(...)` reading `BuildConfig.API_KEY`
+      - `di/AppContainer.kt`: `AppContainer` + `DefaultAppContainer` sharing one `OkHttpClient`
+      - `feature/stocks/{api,data,ui}`: `Stock`, `StocksRepository`, `NetworkFirstStocksRepository`, `StocksViewModel`, `StocksScreen`
+      - `MainActivity.kt`: `val viewModel = viewModel { StocksViewModel(container.stocksRepository) }`

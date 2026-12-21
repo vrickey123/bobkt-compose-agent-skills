@@ -72,9 +72,11 @@ documentation.md    ➔ Component overviews & architectural diagrams (90-160 lin
 // Output: FooDetail.kt, DetailInsetItem.kt, FooDetailRepository.kt, FooDetailEntityDao.kt
 
 // First-Prompt Clarification Gate (when no existing multi-module setup exists):
-// Ask before generating files:
+// Ask only questions not already answered in the prompt before generating files:
 // 1. "Do you want to scaffold a single app module or a multi-module project?"
 // 2. "Do you have any API documentation links and/or an example JSON response for the NetworkItem?"
+// 3. (Optional when single-module or Hilt/Room absent): "Do you want Hilt + Room/Outbox, or lightweight manual DI (AppContainer + viewModel { ... }) with network-only state?"
+// When lightweight manual DI is chosen: use AppContainerTemplate.md + RemoteDataSourceTemplateWithoutHiltDI.md, resolve resources via <rootPackage>.R, and load API secrets from local.properties via BuildConfig.
 ```
 
 ### 3.2 ❌ INCORRECT: Unparameterized Static Templates or Cross-Generation Leaks
@@ -83,4 +85,5 @@ documentation.md    ➔ Component overviews & architectural diagrams (90-160 lin
 // WRONG - Generating ArticleDetailViewModel when executing Pattern 1 List prompt
 // WRONG - Generating Pattern 2 dedicated detail artifacts without explicit opt-in
 // WRONG - Scaffolding Gradle modules on first prompt without asking layout & API doc questions when no multi-module setup exists
+// WRONG - Importing com.example.fooapp.core.ui.R or hardcoding API keys in a single-module :app
 ```

@@ -813,10 +813,10 @@ def verify_module_gradle_dependencies(root_dir: Path, result: VerificationResult
                     else:
                         result.add_pass()
 
-                if not ("hilt" in content and ("ksp" in content or "hilt.android" in content or "hilt.compiler" in content)):
-                    result.add_fail(f"{rel_path}: Missing Hilt DI dependency or KSP compiler plugin")
-                else:
-                    result.add_pass()
+                    if not ("hilt" in content and ("ksp" in content or "hilt.android" in content or "hilt.compiler" in content)):
+                        result.add_fail(f"{rel_path}: Missing Hilt DI dependency or KSP compiler plugin")
+                    else:
+                        result.add_pass()
 
             # 2. Feature UI Modules (e.g. feature/weather-list/build.gradle.kts)
             elif "feature/" in rel_path and not rel_path.endswith("-api/build.gradle.kts") and not rel_path.endswith("-data/build.gradle.kts"):
