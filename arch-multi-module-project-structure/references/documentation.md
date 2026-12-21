@@ -188,7 +188,7 @@ plugins {
 agp = "9.5.3" # https://developer.android.com/build/releases/gradle-plugin
 kotlin = "2.5.0" # https://github.com/JetBrains/kotlin/releases
 ksp = "2.3.16" # https://github.com/google/ksp/releases
-hilt = "2.60.1" # https://github.com/google/dagger/releases
+hilt = "2.61" # https://github.com/google/dagger/releases
 coroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
 datetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
 serialization = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization/releases
@@ -200,7 +200,7 @@ okhttp = "5.5.1" # https://github.com/square/okhttp/releases
 work = "2.12.0" # https://developer.android.com/jetpack/androidx/releases/work
 hiltWork = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
 hiltNavigationCompose = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
-navigation3 = "1.3.0-alpha07" # https://developer.android.com/jetpack/androidx/releases/navigation3
+navigation3 = "1.2.2" # https://developer.android.com/jetpack/androidx/releases/navigation3
 # navigationCompose = "2.10.2" # https://developer.android.com/jetpack/androidx/releases/navigation
 coreKtx = "1.20.0" # https://developer.android.com/jetpack/androidx/releases/core
 annotation = "1.11.0" # https://developer.android.com/jetpack/androidx/releases/annotation
@@ -287,6 +287,7 @@ androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", vers
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
+kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -309,9 +310,9 @@ According to Google's official [Android Kotlin Support Matrix](https://developer
 - **AGP 9.x+ (specifically 9.0.28+) requires Kotlin 2.3+**.
 - Attempting to compile AGP 9.x+ projects with Kotlin 2.0 results in compiler and plugin version mismatches.
 - Version alignment for AGP 9.x+:
-  - `kotlin = "2.5.0"`
+  - `kotlin = "2.5.0"` (requires JDK 17+ runtime)
   - `ksp = "2.3.16"`
-  - `hilt = "2.60.1"`
+  - `hilt = "2.61"` (add `ksp(libs.kotlin.metadata.jvm)` alongside `ksp(libs.hilt.compiler)` to override Hilt's transitive `kotlin-metadata-jvm` for Kotlin 2.5.0+, per Dagger issue #5415)
   - `room = "2.8.5"`
 
 #### Built-in Kotlin Android Support (No `kotlin.android` in Android Modules)

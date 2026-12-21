@@ -8,9 +8,9 @@ annotation = "1.11.0" # https://developer.android.com/jetpack/androidx/releases/
 lifecycleRuntimeKtx = "2.11.1" # https://developer.android.com/jetpack/androidx/releases/lifecycle
 activityCompose = "1.13.1" # https://developer.android.com/jetpack/androidx/releases/activity
 composeBom = "2026.12.00" # https://developer.android.com/develop/ui/compose/bom
-hilt = "2.60.1" # https://github.com/google/dagger/releases
+hilt = "2.61" # https://github.com/google/dagger/releases
 hiltNavigationCompose = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
-navigation3 = "1.3.0-alpha07" # https://developer.android.com/jetpack/androidx/releases/navigation3
+navigation3 = "1.2.2" # https://developer.android.com/jetpack/androidx/releases/navigation3
 # navigationCompose = "2.10.2" # https://developer.android.com/jetpack/androidx/releases/navigation
 room = "2.8.5" # https://developer.android.com/jetpack/androidx/releases/room
 paging = "3.5.3" # https://developer.android.com/jetpack/androidx/releases/paging
@@ -63,6 +63,7 @@ androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
+kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltNavigationCompose" }
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltNavigationCompose" }

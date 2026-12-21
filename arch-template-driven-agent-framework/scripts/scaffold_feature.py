@@ -788,6 +788,7 @@ dependencies {{
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)
@@ -972,6 +973,7 @@ dependencies {{
     implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 }}
 """
     write_file(db_dir / "build.gradle.kts", db_gradle)
@@ -1100,6 +1102,7 @@ dependencies {{
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.work)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
     ksp(libs.androidx.hilt.compiler)
 }}
 """
@@ -1159,7 +1162,7 @@ def get_version_catalog_content(
     kotlin_version: str | None = None,
 ) -> str:
     if is_agp_9_plus:
-        hilt_ver = "2.60.1"
+        hilt_ver = "2.61"
         kotlin_ver = kotlin_version or "2.5.0"
         room_ver = "2.8.5"
     else:
@@ -1188,7 +1191,7 @@ okhttp = "5.5.1"
 work = "2.12.0"
 hiltWork = "1.4.0"
 hiltNavigationCompose = "1.4.0"
-navigation3 = "1.3.0-alpha07"
+navigation3 = "1.2.2"
 # navigationCompose = "2.10.2"
 coreKtx = "1.20.0"
 annotation = "1.11.0"
@@ -1279,6 +1282,7 @@ androidx-hilt-compiler = {{ group = "androidx.hilt", name = "hilt-compiler", ver
 hilt-android = {{ group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }}
 hilt-compiler = {{ group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }}
 hilt-android-testing = {{ group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }}
+kotlin-metadata-jvm = {{ group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }}
 
 [plugins]
 android-application = {{ id = "com.android.application", version.ref = "agp" }}
@@ -1535,7 +1539,7 @@ def generate_gradle_sync_artifacts(
         verif_lines.extend([
             "### AGP 9.x+ Compatibility Notes:",
             "- **Built-in Kotlin Support**: In AGP 9.x+, Android modules (`com.android.library` / `com.android.application`) have native Kotlin support. Do NOT apply `alias(libs.plugins.kotlin.android)` in Android library submodules to prevent extension name collisions. Pure Kotlin JVM modules (`:core:utils`, `:core:model`, `:feature:*-api`) continue applying `alias(libs.plugins.kotlin.jvm)`.",
-            "- **Hilt KSP-First Compilation**: Library submodules process Hilt annotations via `ksp(libs.hilt.compiler)` and `implementation(libs.hilt.android)` without applying `alias(libs.plugins.hilt)`.",
+            "- **Hilt KSP-First Compilation**: Library submodules process Hilt annotations via `ksp(libs.hilt.compiler)`, `ksp(libs.kotlin.metadata.jvm)`, and `implementation(libs.hilt.android)` without applying `alias(libs.plugins.hilt)`. Adding `ksp(libs.kotlin.metadata.jvm)` overrides Hilt's transitive `kotlin-metadata-jvm` version for Kotlin 2.5.0+ compatibility (Dagger issue #5415).",
             "- **Kotlin & Java Compatibility**: Per official Android requirements (developer.android.com/build/kotlin-support), AGP 9.x+ requires Kotlin 2.3+. When running Gradle daemons on Java 25+, `kotlin.jvm.target.validation.mode=warning` is configured in `gradle.properties` to suppress bytecode target mismatch warnings.",
             "- **KSP SourceSets**: Under AGP 9.x+, `android.disallowKotlinSourceSets=false` is configured in `gradle.properties` to allow KSP to configure sourceSets.",
             "- **Legacy Variant API Removed**: AGP 9 completely removed `android.enableLegacyVariantApi`. Do NOT set this flag as it causes an `EvalIssueException`.",
@@ -1910,6 +1914,7 @@ dependencies {{
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 }}
 """
     write_file(data_dir / "build.gradle.kts", data_gradle)
@@ -2066,6 +2071,7 @@ dependencies {{
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 }}
 """
     write_file(list_ui_dir / "build.gradle.kts", list_ui_gradle)
@@ -2134,6 +2140,7 @@ dependencies {{
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 }}
 """
     write_file(detail_ui_dir / "build.gradle.kts", detail_ui_gradle)
