@@ -23,7 +23,7 @@ class FakeRemoteDataSourceTest {
     @Test
     fun getItems_returnsFakeItemsPage() = runTest {
         fakeRemoteDataSource.itemsToReturn = listOf(
-            NetworkItem(id = "item-1", title = "Fake Title", content = "Fake Content")
+            NetworkItem(id = "item-1", content = "Mock Body Content")
         )
 
         val page = fakeRemoteDataSource.getItems()

@@ -1,6 +1,7 @@
 ```kotlin
 package com.example.fooapp.core.network.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,8 +11,8 @@ enum class ActionKind {
 
 @Serializable
 data class NetworkOutboxActionRequest(
-    val actionId: String,
+    @SerialName("action_id") val actionId: String,
     val kind: ActionKind,
-    val payload: String? = null
+    val payload: String? = null,
 )
 ```

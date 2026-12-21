@@ -2,13 +2,7 @@
 package com.example.fooapp.feature.foo_list.data.mapper
 
 import com.example.fooapp.core.database.entity.ItemEntity
-import com.example.fooapp.core.network.model.NetworkActions
-import com.example.fooapp.core.network.model.NetworkCounters
 import com.example.fooapp.core.network.model.NetworkItem
-import com.example.fooapp.core.network.model.NetworkItemContent
-import com.example.fooapp.feature.foo_list.api.model.FooActionKind
-import com.example.fooapp.feature.foo_list.api.model.FooItem
-import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import com.google.common.truth.Truth.assertThat
 import kotlinx.datetime.Instant
 import org.junit.Test
@@ -33,9 +27,11 @@ class FooItemMapperTest {
             id = "item-42",
             authorId = "author-7",
             createdAt = fixedTimestamp,
-            content = NetworkItemContent.Text("Three-tier architecture verified"),
-            counters = NetworkCounters(likes = 15, comments = 3),
-            actions = NetworkActions(liked = true)
+            content = "Three-tier architecture verified",
+            imageUrl = "https://picsum.photos/seed/42/800/450",
+            imageAspectRatio = 1.7777778f,
+            likes = 15L,
+            comments = 3L,
         )
 
         val entity = networkItem.toEntity()
@@ -44,9 +40,11 @@ class FooItemMapperTest {
         assertThat(entity.authorId).isEqualTo("author-7")
         assertThat(entity.createdAt).isEqualTo(fixedTimestamp)
         assertThat(entity.contentText).isEqualTo("Three-tier architecture verified")
-        assertThat(entity.likesCount).isEqualTo(15)
-        assertThat(entity.commentsCount).isEqualTo(3)
-        assertThat(entity.isLiked).isTrue()
+        assertThat(entity.imageUrl).isEqualTo("https://picsum.photos/seed/42/800/450")
+        assertThat(entity.imageAspectRatio).isEqualTo(1.7777778f)
+        assertThat(entity.likesCount).isEqualTo(15L)
+        assertThat(entity.commentsCount).isEqualTo(3L)
+        assertThat(entity.isLiked).isFalse()
     }
 
     @Test
@@ -56,9 +54,11 @@ class FooItemMapperTest {
             authorId = "author-7",
             createdAt = fixedTimestamp,
             contentText = "Three-tier architecture verified",
-            likesCount = 15,
-            commentsCount = 3,
-            isLiked = true
+            likesCount = 15L,
+            commentsCount = 3L,
+            isLiked = true,
+            imageUrl = null,
+            imageAspectRatio = null,
         )
 
         val domain = entity.toDomain()
@@ -66,10 +66,33 @@ class FooItemMapperTest {
         assertThat(domain.id).isEqualTo("item-42")
         assertThat(domain.authorId).isEqualTo("author-7")
         assertThat(domain.createdAt).isEqualTo(fixedTimestamp)
-        assertThat(domain.content).isEqualTo(FooItemContent.Text("Three-tier architecture verified"))
+        assertThat(domain.content).isEqualTo("Three-tier architecture verified")
         assertThat(domain.counters.likes).isEqualTo(15)
         assertThat(domain.counters.comments).isEqualTo(3)
         assertThat(domain.actions.liked).isTrue()
+        assertThat(domain.imageUrl).isNull()
+        assertThat(domain.imageAspectRatio).isNull()
+    }
+
+    @Test
+    fun networkItem_toDomain_defaultsActionsToNotLiked() {
+        val networkItem = NetworkItem(
+            id = "item-42",
+            authorId = "author-7",
+            createdAt = fixedTimestamp,
+            content = "Mock Body Content",
+            likes = 4L,
+            comments = 1L,
+        )
+
+        val domain = networkItem.toDomain()
+
+        assertThat(domain.content).isEqualTo("Mock Body Content")
+        assertThat(domain.counters.likes).isEqualTo(4)
+        assertThat(domain.counters.comments).isEqualTo(1)
+        assertThat(domain.actions.liked).isFalse()
+        assertThat(domain.imageUrl).isNull()
+        assertThat(domain.imageAspectRatio).isNull()
     }
 
     @Test

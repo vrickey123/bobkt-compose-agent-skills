@@ -117,7 +117,7 @@ fun FooDetailScreen(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
-                            text = item.content.text,
+                            text = item.content,
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }

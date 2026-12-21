@@ -24,7 +24,7 @@ fun FooListItem(
     onLike: (String) -> Unit
 ) {
     Column {
-        if (item.content.text.isNotEmpty()) Text(item.content.text)
+        if (item.content.isNotEmpty()) Text(item.content)
 
         if (item.imageUrl != null && item.imageAspectRatio != null) {
             Box(

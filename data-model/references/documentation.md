@@ -24,7 +24,7 @@ Domain models represent the pure Kotlin business entities (`FooItem`, `FooItemDe
 | `id` | `String` | Required | — | Server-assigned unique entity identifier; stable across edits. |
 | `authorId` | `String` | Required | — | User identifier of the entity author. |
 | `createdAt` | `Instant` | Required | — | UTC creation timestamp. |
-| `title` | `String` | Required | — | Primary display title or description. |
+| `content` | `String` | Required | — | Plain item text content (Pattern 1); use Pattern 2 (`DetailInsetItem`) for polymorphic blocks. |
 | `counters` | `FooCounters` | Required | `FooCounters()` | Aggregate counts (likes, comments); server-side eventually consistent. |
 | `actions` | `FooActions` | Required | `FooActions()` | Viewer state (`liked: Boolean`); locally optimistic (<16ms). |
 | `imageUrl` | `String?` | Nullable | `null` | Optional CDN URL for visual image asset. |
@@ -142,6 +142,7 @@ Never conflate `FooCounters` (eventually consistent numbers aggregated on the se
 ---
 
 ## References
+- [Pattern 1 vs. Pattern 2 Content Modeling](pattern1-vs-pattern2-content-modeling.md)
 - [data-repository/references/documentation.md](../../data-repository/references/documentation.md)
 - [domain-usecase/references/documentation.md](../../domain-usecase/references/documentation.md)
 - [arch-mobile-system-design/references/documentation.md](../../arch-mobile-system-design/references/documentation.md)

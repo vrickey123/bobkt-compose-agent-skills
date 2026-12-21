@@ -13,7 +13,6 @@ import com.example.fooapp.feature.foo_list.FooListUiState
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
-import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import com.example.fooapp.feature.foo_list.ui.FooListItemCard
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -40,7 +39,7 @@ class FooListItemCardComposeTest {
     private val sampleItem = FooItem(
         id = "item-101",
         authorId = "author-42",
-        content = FooItemContent.Text("Architecture-driven testing in Jetpack Compose"),
+        content = "Architecture-driven testing in Jetpack Compose",
         counters = FooCounters(likes = 12, comments = 3),
         actions = FooActions(liked = false)
     )

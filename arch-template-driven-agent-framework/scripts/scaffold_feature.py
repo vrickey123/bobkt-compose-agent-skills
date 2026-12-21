@@ -778,6 +778,7 @@ dependencies {{
     implementation(projects.core.model)
     implementation(projects.core.utils)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
     api(libs.okhttp)
     implementation(libs.retrofit)
@@ -821,19 +822,26 @@ interface RemoteDataSource {
 
     net_models_code = """package com.example.fooapp.core.network.model
 
+import kotlinx.datetime.Instant
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class NetworkItem(
     val id: String,
-    val title: String = "",
-    val content: String = ""
+    @SerialName("author_id") val authorId: String = "",
+    @SerialName("created_at") val createdAt: Instant? = null,
+    val content: String = "",
+    @SerialName("image_url") val imageUrl: String? = null,
+    @SerialName("image_aspect_ratio") val imageAspectRatio: Float? = null,
+    val likes: Long = 0L,
+    val comments: Long = 0L,
 )
 
 @Serializable
 data class NetworkItemsPage(
     val items: List<NetworkItem> = emptyList(),
-    val nextCursor: String? = null
+    @SerialName("next_cursor") val nextCursor: String? = null,
 )
 
 @Serializable
@@ -845,7 +853,7 @@ data class NetworkDetail(
 
 @Serializable
 data class NetworkOutboxActionRequest(
-    val actionId: String,
+    @SerialName("action_id") val actionId: String,
     val kind: String,
     val payload: String? = null
 )

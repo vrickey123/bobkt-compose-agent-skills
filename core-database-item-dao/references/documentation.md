@@ -48,10 +48,10 @@ The UI and ViewModel observe cold Kotlin `Flow`s from the database. When the net
 | `id` | `TEXT` (`String`) | Primary Key | Authoritative item ID matching server entity. |
 | `authorId` | `TEXT` (`String`) | NOT NULL | User identifier of the entity author. |
 | `createdAt` | `INTEGER` (`Instant`) | NOT NULL, Indexed | Epoch milliseconds timestamp; primary sort index. |
-| `title` | `TEXT` (`String`) | NOT NULL | Item display title / payload text. |
-| `likeCount` | `INTEGER` (`Long`) | NOT NULL | Server-authoritative aggregate like counter. |
-| `commentCount` | `INTEGER` (`Long`) | NOT NULL | Server-authoritative aggregate comment counter. |
-| `liked` | `INTEGER` (`Boolean`) | NOT NULL | Local viewer optimistic like state. |
+| `contentText` | `TEXT` (`String`) | NOT NULL | Cached item body/payload text. |
+| `likesCount` | `INTEGER` (`Long`) | NOT NULL | Server-authoritative aggregate like counter. |
+| `commentsCount` | `INTEGER` (`Long`) | NOT NULL | Server-authoritative aggregate comment counter. |
+| `isLiked` | `INTEGER` (`Boolean`) | NOT NULL | Local viewer optimistic like state. |
 | `imageUrl` | `TEXT` (`String?`) | NULLABLE | CDN image asset URL. |
 | `imageAspectRatio` | `REAL` (`Float?`) | NULLABLE | Pre-computed image aspect ratio for zero-CLS rendering. |
 

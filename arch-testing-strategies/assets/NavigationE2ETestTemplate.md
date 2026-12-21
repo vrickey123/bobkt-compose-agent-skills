@@ -12,7 +12,6 @@ import com.example.fooapp.MainActivity
 import com.example.fooapp.core.network.client.RemoteDataSource
 import com.example.fooapp.core.network.di.NetworkDataSourceModule
 import com.example.fooapp.core.network.model.NetworkItem
-import com.example.fooapp.core.network.model.NetworkItemContent
 import com.example.fooapp.core.network.model.NetworkItemsPage
 import dagger.Binds
 import dagger.Module
@@ -106,7 +105,7 @@ class FooListNavigationE2ETest {
                     id = "e2e-101",
                     authorId = "author-1",
                     createdAt = Instant.parse("2026-09-15T08:00:00Z"),
-                    content = NetworkItemContent.Text("E2E Integration Item 101")
+                    content = "E2E Integration Item 101"
                 )
             )
         )

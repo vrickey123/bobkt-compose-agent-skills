@@ -10,7 +10,6 @@ import com.example.fooapp.core.ui.theme.AppTheme
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
-import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +32,7 @@ class FooListStaleWhileRevalidateScreenComposeTest {
     private val sampleItem = FooItem(
         id = "item-101",
         authorId = "author-42",
-        content = FooItemContent.Text("Stale-While-Revalidate Feed Item"),
+        content = "Stale-While-Revalidate Feed Item",
         counters = FooCounters(likes = 12, comments = 3),
         actions = FooActions(liked = false)
     )
