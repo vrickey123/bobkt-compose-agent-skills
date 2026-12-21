@@ -179,7 +179,7 @@ scenarios:
   - name: single_module_lightweight_manual_di_scaffolding
     prompt: |
       User answered: single app module, lightweight manual DI (AppContainer + viewModel { ... }) with network-only state,
-      and provided an authenticated REST API with sample JSON for a Stocks list feature in a live interview starter repo.
+      and provided an authenticated REST API with sample JSON for a Stocks list feature in a rapid prototype starter repo.
     expected_patterns:
       - "AppContainer"
       - "RetrofitRemoteDataSource\\.build"
@@ -196,7 +196,7 @@ scenarios:
       - scaffolding
       - single-module
       - manual-di
-      - interview
+      - rapid-prototype
     mock_response: |
       # Lightweight Single-Module Scaffold: Stocks (Manual DI + Network-Only)
 

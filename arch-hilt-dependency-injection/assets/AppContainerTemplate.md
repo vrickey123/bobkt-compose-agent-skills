@@ -12,8 +12,8 @@ import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
 import okhttp3.OkHttpClient
 
 /**
- * Lightweight manual DI container for single-module apps, live interviews, and
- * take-home challenges without Hilt/KSP setup overhead.
+ * Lightweight manual DI container for rapid prototypes and lightweight
+ * single-module apps without Hilt/KSP setup overhead.
  *
  * Pairs with `core-network/assets/RemoteDataSourceTemplateWithoutHiltDI.md`.
  * Replace with Hilt (`@HiltAndroidApp`, `@Module`, `@Singleton`) when scaling.

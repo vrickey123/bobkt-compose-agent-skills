@@ -12,9 +12,9 @@ Prompt your coding agent to activate [`arch-template-driven-agent-framework`](ar
 > **First-Prompt Clarification (No Existing Multi-Module Setup)**: When the project does not already have a multi-module setup (e.g., `settings.gradle.kts` does not include `:core:*` or `:feature:*` modules), `bobkt` asks any questions not already answered in your prompt before scaffolding:
 > 1. *"Do you want to scaffold a single app module or a multi-module project?"*
 > 2. *"Do you have any API documentation links and/or an example JSON response for the NetworkItem?"*
-> 3. *(Optional for single app module / live interviews / starter repos without Hilt or Room)*: *"Do you want Hilt + Room/Outbox, or lightweight manual DI (AppContainer + viewModel { ... }) with network-only state?"*
+> 3. *(Optional for rapid prototypes, lightweight apps, or starter repos without Hilt or Room)*: *"Do you want Hilt + Room/Outbox, or lightweight manual DI (AppContainer + viewModel { ... }) with network-only state?"*
 >
-> Multi-module remains the default. If you choose a single app module, `bobkt` preserves starter-repo config, resolves resources via `<rootPackage>.R`, mirrors architecture layers as packages inside `:app` (pairing `RemoteDataSourceTemplateWithoutHiltDI.md` + `AppContainerTemplate.md` when manual DI is chosen, and allowing co-located layer files for *"lean"* / *"interview"* scaffolds), and loads any API keys from `local.properties` via `BuildConfig`.
+> Multi-module remains the default. If you choose a single app module, `bobkt` preserves starter-repo config, resolves resources via `<rootPackage>.R`, mirrors architecture layers as packages inside `:app` (pairing `RemoteDataSourceTemplateWithoutHiltDI.md` + `AppContainerTemplate.md` when manual DI is chosen, and allowing co-located layer files for *"lean"* / *"rapid prototype"* scaffolds), and loads any API keys from `local.properties` via `BuildConfig`.
 
 * **Pattern 1: Shared Item Model (Default)**:
 Uses [arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)

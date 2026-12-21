@@ -38,7 +38,7 @@ metadata:
 - [CoroutinesHiltModuleTemplate.md](assets/CoroutinesHiltModuleTemplate.md): Qualified CoroutineDispatcher providers in `:core:concurrency`.
 - [AndroidEntryPointTemplate_MainActivity.md](assets/AndroidEntryPointTemplate_MainActivity.md): Single-activity Hilt AndroidEntryPoint hosting root AppNav.
 - [AppAndroidEntryPointTemplate_MainActivity.md](assets/AppAndroidEntryPointTemplate_MainActivity.md): App-level entry point Activity hosting AppNav.
-- [AppContainerTemplate.md](assets/AppContainerTemplate.md): Lightweight manual DI `AppContainer` + Compose `viewModel { ... }` wiring (no Hilt/KSP; ideal for single-module interviews and prototypes).
+- [AppContainerTemplate.md](assets/AppContainerTemplate.md): Lightweight manual DI `AppContainer` + Compose `viewModel { ... }` wiring (no Hilt/KSP; ideal for rapid prototypes and lightweight single-module apps).
 
 ## References
 - [Hilt Architecture Documentation](references/documentation.md)
