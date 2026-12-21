@@ -16,6 +16,8 @@ kotlinxDatetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
 retrofit = "3.0.0" # https://github.com/square/retrofit/releases
 kotlinxSerializationJson = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization/releases
 okhttp = "5.5.1" # https://github.com/square/okhttp/releases
+navigation3 = "1.3.0-alpha07" # https://developer.android.com/jetpack/androidx/releases/navigation3
+# navigationCompose = "2.10.2" # https://developer.android.com/jetpack/androidx/releases/navigation
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,6 +37,10 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
+androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
+androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycleRuntimeKtx" }
+# androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }

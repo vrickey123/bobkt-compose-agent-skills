@@ -1182,6 +1182,8 @@ okhttp = "5.5.1"
 work = "2.10.0"
 hiltWork = "1.2.0"
 hiltNavigationCompose = "1.2.0"
+navigation3 = "1.3.0-alpha07"
+# navigationCompose = "2.10.2"
 coreKtx = "1.15.0"
 lifecycle = "2.8.7"
 composeBom = "2024.11.00"
@@ -1213,6 +1215,10 @@ androidx-compose-ui = {{ group = "androidx.compose.ui", name = "ui" }}
 androidx-compose-ui-tooling-preview = {{ group = "androidx.compose.ui", name = "ui-tooling-preview" }}
 androidx-lifecycle-viewmodel-compose = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }}
 androidx-hilt-navigation-compose = {{ group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }}
+androidx-navigation3-runtime = {{ group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }}
+androidx-navigation3-ui = {{ group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }}
+androidx-lifecycle-viewmodel-navigation3 = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }}
+# androidx-navigation-compose = {{ group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }}
 coil-compose = {{ group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }}
 
 # Network
