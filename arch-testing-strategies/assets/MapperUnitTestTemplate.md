@@ -3,8 +3,11 @@ package com.example.fooapp.feature.foo_list.data.mapper
 
 import com.example.fooapp.core.database.entity.ItemEntity
 import com.example.fooapp.core.network.model.NetworkItem
-import com.google.common.truth.Truth.assertThat
 import kotlinx.datetime.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -36,15 +39,15 @@ class FooItemMapperTest {
 
         val entity = networkItem.toEntity()
 
-        assertThat(entity.id).isEqualTo("item-42")
-        assertThat(entity.authorId).isEqualTo("author-7")
-        assertThat(entity.createdAt).isEqualTo(fixedTimestamp)
-        assertThat(entity.contentText).isEqualTo("Three-tier architecture verified")
-        assertThat(entity.imageUrl).isEqualTo("https://picsum.photos/seed/42/800/450")
-        assertThat(entity.imageAspectRatio).isEqualTo(1.7777778f)
-        assertThat(entity.likesCount).isEqualTo(15L)
-        assertThat(entity.commentsCount).isEqualTo(3L)
-        assertThat(entity.isLiked).isFalse()
+        assertEquals("item-42", entity.id)
+        assertEquals("author-7", entity.authorId)
+        assertEquals(fixedTimestamp, entity.createdAt)
+        assertEquals("Three-tier architecture verified", entity.contentText)
+        assertEquals("https://picsum.photos/seed/42/800/450", entity.imageUrl)
+        assertEquals(1.7777778f, entity.imageAspectRatio)
+        assertEquals(15L, entity.likesCount)
+        assertEquals(3L, entity.commentsCount)
+        assertFalse(entity.isLiked)
     }
 
     @Test
@@ -63,15 +66,15 @@ class FooItemMapperTest {
 
         val domain = entity.toDomain()
 
-        assertThat(domain.id).isEqualTo("item-42")
-        assertThat(domain.authorId).isEqualTo("author-7")
-        assertThat(domain.createdAt).isEqualTo(fixedTimestamp)
-        assertThat(domain.content).isEqualTo("Three-tier architecture verified")
-        assertThat(domain.counters.likes).isEqualTo(15)
-        assertThat(domain.counters.comments).isEqualTo(3)
-        assertThat(domain.actions.liked).isTrue()
-        assertThat(domain.imageUrl).isNull()
-        assertThat(domain.imageAspectRatio).isNull()
+        assertEquals("item-42", domain.id)
+        assertEquals("author-7", domain.authorId)
+        assertEquals(fixedTimestamp, domain.createdAt)
+        assertEquals("Three-tier architecture verified", domain.content)
+        assertEquals(15, domain.counters.likes)
+        assertEquals(3, domain.counters.comments)
+        assertTrue(domain.actions.liked)
+        assertNull(domain.imageUrl)
+        assertNull(domain.imageAspectRatio)
     }
 
     @Test
@@ -87,12 +90,12 @@ class FooItemMapperTest {
 
         val domain = networkItem.toDomain()
 
-        assertThat(domain.content).isEqualTo("Mock Body Content")
-        assertThat(domain.counters.likes).isEqualTo(4)
-        assertThat(domain.counters.comments).isEqualTo(1)
-        assertThat(domain.actions.liked).isFalse()
-        assertThat(domain.imageUrl).isNull()
-        assertThat(domain.imageAspectRatio).isNull()
+        assertEquals("Mock Body Content", domain.content)
+        assertEquals(4, domain.counters.likes)
+        assertEquals(1, domain.counters.comments)
+        assertFalse(domain.actions.liked)
+        assertNull(domain.imageUrl)
+        assertNull(domain.imageAspectRatio)
     }
 
     @Test
@@ -104,11 +107,11 @@ class FooItemMapperTest {
 
         val domainList = entities.toDomain()
 
-        assertThat(domainList).hasSize(2)
-        assertThat(domainList.map { it.id }).containsExactly("1", "2").inOrder()
-        assertThat(domainList[0].counters.likes).isEqualTo(1)
-        assertThat(domainList[1].counters.likes).isEqualTo(5)
-        assertThat(domainList[1].actions.liked).isTrue()
+        assertEquals(2, domainList.size)
+        assertEquals(listOf("1", "2"), domainList.map { it.id })
+        assertEquals(1, domainList[0].counters.likes)
+        assertEquals(5, domainList[1].counters.likes)
+        assertTrue(domainList[1].actions.liked)
     }
 }
 ```

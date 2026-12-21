@@ -5,9 +5,10 @@ import com.example.fooapp.core.utils.DataError
 import com.example.fooapp.core.utils.Result
 import com.example.fooapp.feature.foo_list.api.model.FooActionKind
 import com.example.fooapp.feature.foo_list.api.repository.fake.FakeFooItemsRepository
-import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -39,8 +40,8 @@ class PerformFooActionUseCaseTest {
         val exception = assertThrows(IllegalArgumentException::class.java) {
             useCase(itemId = "item-101", kind = FooActionKind.COMMENT, payload = "   ")
         }
-        assertThat(exception).hasMessageThat().contains("Comment body cannot be blank")
-        assertThat(fakeRepository.performedActions).isEmpty()
+        assertTrue(exception.message.orEmpty().contains("Comment body cannot be blank"))
+        assertTrue(fakeRepository.performedActions.isEmpty())
     }
 
     @Test
@@ -49,8 +50,8 @@ class PerformFooActionUseCaseTest {
         val exception = assertThrows(IllegalArgumentException::class.java) {
             useCase(itemId = "item-101", kind = FooActionKind.COMMENT, payload = longPayload)
         }
-        assertThat(exception).hasMessageThat().contains("exceeds maximum 500 characters")
-        assertThat(fakeRepository.performedActions).isEmpty()
+        assertTrue(exception.message.orEmpty().contains("exceeds maximum 500 characters"))
+        assertTrue(fakeRepository.performedActions.isEmpty())
     }
 
     @Test
@@ -59,9 +60,10 @@ class PerformFooActionUseCaseTest {
         val result = useCase(itemId = "item-101", kind = FooActionKind.LIKE)
 
         // Then: Action recorded in fake repository outbox and returns Result.Success(Unit)
-        assertThat(result).isEqualTo(Result.Success(Unit))
-        assertThat(fakeRepository.performedActions).containsExactly(
-            Triple("item-101", FooActionKind.LIKE, null)
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(
+            listOf(Triple("item-101", FooActionKind.LIKE, null)),
+            fakeRepository.performedActions
         )
     }
 
@@ -71,7 +73,7 @@ class PerformFooActionUseCaseTest {
 
         val result = useCase(itemId = "item-101", kind = FooActionKind.LIKE)
 
-        assertThat(result).isEqualTo(Result.Error(DataError.Network.NO_INTERNET))
+        assertEquals(Result.Error(DataError.Network.NO_INTERNET), result)
     }
 
     @Test
@@ -79,9 +81,10 @@ class PerformFooActionUseCaseTest {
         val validComment = "Great architectural writeup!"
         val result = useCase(itemId = "item-101", kind = FooActionKind.COMMENT, payload = validComment)
 
-        assertThat(result).isEqualTo(Result.Success(Unit))
-        assertThat(fakeRepository.performedActions).containsExactly(
-            Triple("item-101", FooActionKind.COMMENT, validComment)
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(
+            listOf(Triple("item-101", FooActionKind.COMMENT, validComment)),
+            fakeRepository.performedActions
         )
     }
 }

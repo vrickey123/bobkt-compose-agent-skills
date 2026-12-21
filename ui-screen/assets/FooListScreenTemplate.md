@@ -28,7 +28,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.example.fooapp.core.ui.component.EmptyState
 import com.example.fooapp.core.ui.component.EngagementRow
 import com.example.fooapp.core.ui.component.ErrorState

@@ -10,7 +10,7 @@ import com.example.fooapp.core.ui.theme.AppTheme
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
-import com.google.common.truth.Truth.assertThat
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,7 +84,7 @@ class FooListStaleWhileRevalidateScreenComposeTest {
 
         composeTestRule.mainClock.advanceTimeBy(5_000)
         composeTestRule.waitForIdle()
-        assertThat(shownMessageIds).containsExactly(42L)
+        assertEquals(listOf(42L), shownMessageIds)
     }
 
     @Test

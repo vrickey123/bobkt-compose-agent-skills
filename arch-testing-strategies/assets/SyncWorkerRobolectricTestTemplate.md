@@ -13,8 +13,9 @@ import com.example.fooapp.core.database.entity.OutboxActionEntity
 import com.example.fooapp.core.network.client.RemoteDataSource
 import com.example.fooapp.core.network.model.SyncResponse
 import com.example.fooapp.core.outbox.SyncWorker
-import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,8 +55,8 @@ class SyncWorkerRobolectricTest {
 
         val result = worker.doWork()
 
-        assertThat(result).isEqualTo(ListenableWorker.Result.success())
-        assertThat(fakeApi.syncCallsCount).isEqualTo(0)
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals(0, fakeApi.syncCallsCount)
     }
 
     @Test
@@ -87,9 +88,9 @@ class SyncWorkerRobolectricTest {
 
         val result = worker.doWork()
 
-        assertThat(result).isEqualTo(ListenableWorker.Result.success())
-        assertThat(fakeDao.entities).isEmpty()
-        assertThat(fakeApi.syncCallsCount).isEqualTo(1)
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertTrue(fakeDao.entities.isEmpty())
+        assertEquals(1, fakeApi.syncCallsCount)
     }
 
     @Test
@@ -110,9 +111,9 @@ class SyncWorkerRobolectricTest {
 
         val result = worker.doWork()
 
-        assertThat(result).isEqualTo(ListenableWorker.Result.retry())
+        assertEquals(ListenableWorker.Result.retry(), result)
         // Outbox entity remains queued for next scheduled sync retry
-        assertThat(fakeDao.entities).hasSize(1)
+        assertEquals(1, fakeDao.entities.size)
     }
 
     // -------------------------------------------------------------------------

@@ -185,58 +185,79 @@ plugins {
 
 ```toml
 [versions]
-agp = "8.7.3"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.28"
-hilt = "2.51.1"
-coroutines = "1.9.0"
-datetime = "0.6.1"
-serialization = "1.13.0"
-coil = "2.7.0"
-room = "2.6.1"
-retrofit = "3.0.0"
-okhttp = "5.5.1"
-work = "2.10.0"
-hiltWork = "1.2.0"
-hiltNavigationCompose = "1.2.0"
-navigation3 = "1.3.0-alpha07"
-# navigationCompose = "2.10.2"
-coreKtx = "1.15.0"
-lifecycle = "2.8.7"
-composeBom = "2024.11.00"
-junit = "4.13.2"
-junitVersion = "1.2.1"
-espressoCore = "3.6.1"
+agp = "9.5.3" # https://developer.android.com/build/releases/gradle-plugin
+kotlin = "2.5.0" # https://github.com/JetBrains/kotlin/releases
+ksp = "2.3.16" # https://github.com/google/ksp/releases
+hilt = "2.60.1" # https://github.com/google/dagger/releases
+coroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
+datetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
+serialization = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization/releases
+coil = "3.7.0" # https://github.com/coil-kt/coil/releases
+room = "2.8.5" # https://developer.android.com/jetpack/androidx/releases/room
+paging = "3.5.3" # https://developer.android.com/jetpack/androidx/releases/paging
+retrofit = "3.0.0" # https://github.com/square/retrofit/releases
+okhttp = "5.5.1" # https://github.com/square/okhttp/releases
+work = "2.12.0" # https://developer.android.com/jetpack/androidx/releases/work
+hiltWork = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
+hiltNavigationCompose = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
+navigation3 = "1.3.0-alpha07" # https://developer.android.com/jetpack/androidx/releases/navigation3
+# navigationCompose = "2.10.2" # https://developer.android.com/jetpack/androidx/releases/navigation
+coreKtx = "1.20.0" # https://developer.android.com/jetpack/androidx/releases/core
+annotation = "1.11.0" # https://developer.android.com/jetpack/androidx/releases/annotation
+lifecycle = "2.11.1" # https://developer.android.com/jetpack/androidx/releases/lifecycle
+activityCompose = "1.13.1" # https://developer.android.com/jetpack/androidx/releases/activity
+composeBom = "2026.12.00" # https://developer.android.com/develop/ui/compose/bom
+# firebaseBom = "35.3.0" # https://firebase.google.com/support/release-notes/android
+junit = "4.13.2" # https://github.com/junit-team/junit4/releases
+junitVersion = "1.3.0" # https://developer.android.com/jetpack/androidx/releases/test
+espressoCore = "3.7.0" # https://developer.android.com/jetpack/androidx/releases/test
+androidxTestCore = "1.7.0" # https://developer.android.com/jetpack/androidx/releases/test
+mockk = "1.14.13" # https://github.com/mockk/mockk/releases
+robolectric = "4.18.1" # https://github.com/robolectric/robolectric/releases
 appcompat = "1.7.0"
 material = "1.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 # Kotlin & Coroutines
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
 
 # Compose & UI
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-savedstate = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
 androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 # androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
-coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 
 # Network
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
@@ -244,19 +265,28 @@ mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", versio
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
 
-# Database & Storage
+# Database, Paging & Storage
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
+androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 
 # WorkManager & Outbox
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "work" }
 androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }
+
+# Optional: Firebase Cloud Messaging (PushSyncHandlerTemplate.md)
+# firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+# firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 
 # Hilt DI
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -279,10 +309,10 @@ According to Google's official [Android Kotlin Support Matrix](https://developer
 - **AGP 9.x+ (specifically 9.0.28+) requires Kotlin 2.3+**.
 - Attempting to compile AGP 9.x+ projects with Kotlin 2.0 results in compiler and plugin version mismatches.
 - Version alignment for AGP 9.x+:
-  - `kotlin = "2.3.20"`
-  - `ksp = "2.3.12"`
-  - `hilt = "2.59.2"`
-  - `room = "2.7.2"`
+  - `kotlin = "2.5.0"`
+  - `ksp = "2.3.16"`
+  - `hilt = "2.60.1"`
+  - `room = "2.8.5"`
 
 #### Built-in Kotlin Android Support (No `kotlin.android` in Android Modules)
 - **AGP 9.x+**: Native Kotlin support is built directly into `com.android.application` and `com.android.library`. Applying `alias(libs.plugins.kotlin.android)` causes a Gradle configuration collision:

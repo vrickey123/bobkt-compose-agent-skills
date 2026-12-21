@@ -11,13 +11,15 @@ import com.example.fooapp.feature.foo_list.api.repository.fake.FakeFooItemsRepos
 import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.RefreshFooItemsUseCase
-import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -71,7 +73,7 @@ class FooListViewModelTest {
         }
 
         // Initial state defined in stateIn initialValue
-        assertThat(states.first()).isEqualTo(FooListUiState.Loading(isRefreshing = false))
+        assertEquals(FooListUiState.Loading(isRefreshing = false), states.first())
 
         // Emit items into the fake repository
         val sampleItems = listOf(
@@ -82,7 +84,7 @@ class FooListViewModelTest {
         advanceUntilIdle()
 
         // UI state transitions to Success with the emitted items
-        assertThat(states.last()).isEqualTo(FooListUiState.Success(items = sampleItems))
+        assertEquals(FooListUiState.Success(items = sampleItems), states.last())
     }
 
     @Test
@@ -96,8 +98,9 @@ class FooListViewModelTest {
         fakeRepository.emitError(DataError.Local.CORRUPTED)
         advanceUntilIdle()
 
-        assertThat(states.last()).isEqualTo(
-            FooListUiState.Error(messageRes = R.string.error_local_corrupted)
+        assertEquals(
+            FooListUiState.Error(messageRes = R.string.error_local_corrupted),
+            states.last()
         )
     }
 
@@ -115,13 +118,14 @@ class FooListViewModelTest {
         viewModel.onRefresh()
         advanceUntilIdle()
 
-        assertThat(states.last()).isEqualTo(
+        assertEquals(
             FooListUiState.Success(
                 items = cachedItems,
                 syncErrorRes = R.string.error_no_internet
-            )
+            ),
+            states.last()
         )
-        assertThat(fakeRepository.refreshCallCount).isEqualTo(1)
+        assertEquals(1, fakeRepository.refreshCallCount)
     }
 
     @Test
@@ -129,8 +133,9 @@ class FooListViewModelTest {
         viewModel.onLikeClicked(itemId = "item-1")
         advanceUntilIdle()
 
-        assertThat(fakeRepository.performedActions).containsExactly(
-            Triple("item-1", FooActionKind.LIKE, null)
+        assertEquals(
+            listOf(Triple("item-1", FooActionKind.LIKE, null)),
+            fakeRepository.performedActions
         )
     }
 
@@ -142,15 +147,15 @@ class FooListViewModelTest {
         }
 
         // Initially online -> isOffline = false
-        assertThat(isOfflineValues.last()).isFalse()
+        assertFalse(isOfflineValues.last())
 
         // Simulate losing connection
         fakeNetworkObserver.setOnline(false)
-        assertThat(isOfflineValues.last()).isTrue()
+        assertTrue(isOfflineValues.last())
 
         // Simulate reconnection
         fakeNetworkObserver.setOnline(true)
-        assertThat(isOfflineValues.last()).isFalse()
+        assertFalse(isOfflineValues.last())
     }
 
     // -------------------------------------------------------------------------

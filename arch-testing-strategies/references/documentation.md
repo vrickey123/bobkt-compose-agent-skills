@@ -8,7 +8,7 @@ Comprehensive architectural specification and test methodology for modern Androi
 |:---|:---|
 | **Layer & Scope** | Architecture / Testing (`src/test` & `src/androidTest` across all modules) |
 | **Primary API** | 5-Layer Test Pyramid + Meszaros Double Taxonomy + MockK + Coroutines Test + Robolectric + Compose UI Test |
-| **Key Collaborators** | JUnit 4, Google Truth, MockK, Coroutines Test, Robolectric, Compose UI Test, Hilt Testing |
+| **Key Collaborators** | JUnit 4, MockK, Coroutines Test, Robolectric, Compose UI Test, Hilt Testing |
 
 ## Public API: Test Drivers & Framework Contracts
 
@@ -45,7 +45,7 @@ Comprehensive architectural specification and test methodology for modern Androi
 
 | Layer | Primary Target | Execution Environment | Typical Duration | Frameworks & Libraries | Assertion Scope |
 |:---|:---|:---|:---|:---|:---|
-| **Layer 1: Pure JVM Unit** | Domain Logic & Mappers | Plain JVM (`src/test`) | `< 10 ms` | JUnit 4, Google Truth, AssertK | Pure business rules, UseCase validation, Two-way DTO mappers. |
+| **Layer 1: Pure JVM Unit** | Domain Logic & Mappers | Plain JVM (`src/test`) | `< 10 ms` | JUnit 4 (`org.junit.Assert`), MockK | Pure business rules, UseCase validation, Two-way DTO mappers. |
 | **Layer 2: ViewModel Coroutines** | ViewModels & StateFlows | Plain JVM (`src/test`) | `< 50 ms` | `kotlinx-coroutines-test`, `MainDispatcherRule` | `StateFlow<UiState>` emission sequences, `WhileSubscribed(5_000)` debounce, LCE state transitions. |
 | **Layer 3: Storage & Workers** | SQLite & Workers | JVM (`src/test`) or Device | `50 – 200 ms` | Robolectric / Room in-memory, WorkManager Test Driver | Room DAOs, SQLite foreign keys, database migrations, Outbox sync workers. |
 | **Layer 4: Compose UI & Screenshot** | Visuals & Semantics | Device / GMD (`src/androidTest`) | `100 – 500 ms` | `createComposeRule` / Compose Screenshot Testing | Preview screenshot regression, dark/light theme parity, semantics tree node clicks. |
