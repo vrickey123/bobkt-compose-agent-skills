@@ -30,8 +30,8 @@ metadata:
 2. **Conflict Resolution & Fallback**: If version conflicts or toolchain incompatibilities arise (e.g. AGP/Kotlin compiler mismatches, KSP plugin version skew, or Hilt variant API errors), fallback to the last known cross-compatible version set defined in `libs_versions_toml_template.md`.
 3. **Version Catalog Alignment**: All module dependencies must reference `libs.versions.toml` library and plugin aliases rather than hardcoding version strings in `build.gradle.kts`.
 4. **Plugin Classpath Isolation**: Root `build.gradle.kts` must declare subproject plugins with `apply false`.
-5. **Target Compatibility**: Align Java compatibility (`JavaVersion.VERSION_11` / `JavaVersion.VERSION_17`) and SDK versions (`compileSdk`, `targetSdk`, `minSdk`).
-6. **Build Features & KSP Wiring**: Enable `compose = true` and `buildConfig = true` (when exposing `BuildConfig.API_KEY` from `local.properties`) in `buildFeatures`, and configure `ksp(libs.hilt.compiler)`, `ksp(libs.androidx.hilt.compiler)`, and `ksp(libs.androidx.room.compiler)` via `com.google.devtools.ksp`.
+5. **Target Compatibility**: Align Java compatibility (`JavaVersion.VERSION_11` / `JavaVersion.VERSION_17`), runtime JDK (**JDK 17+** enforced by Kotlin `2.5.0+`), and SDK versions (`compileSdk`, `targetSdk`, `minSdk`).
+6. **Build Features & KSP Wiring**: Enable `compose = true` and `buildConfig = true` (when exposing `BuildConfig.API_KEY` from `local.properties`) in `buildFeatures`, and configure `ksp(libs.hilt.compiler)`, `ksp(libs.androidx.hilt.compiler)`, and `ksp(libs.androidx.room.compiler)` via `com.google.devtools.ksp`. When using **Kotlin `2.5.0+` with Hilt `2.61+`**, also declare `ksp(libs.kotlin.metadata.jvm)` (and `kspAndroidTest(libs.kotlin.metadata.jvm)` where `kspAndroidTest(libs.hilt.compiler)` is used) in `:app` and any Hilt library submodule to override Hilt's transitive `kotlin-metadata-jvm` version (Dagger issue #5415).
 7. **Namespace & Package Naming Convention**: Fallback to `com.example.fooapp` for greenfield template fallbacks (`namespace = "com.example.fooapp"`). When an `:app` module exists or the user specifies a company and app name (e.g. `com.<company>.<appname>`), derive all feature and core module namespaces under that root domain: `com.<company>.<appname>.core.<module>` and `com.<company>.<appname>.feature.<feature>.<layer>`.
 
 ## Cross-Compatible Version Fallback Matrix
@@ -48,7 +48,8 @@ When version lookup encounters conflicts or resolution failures, use the verifie
 | `composeBom` | `androidx.compose:compose-bom` (`foundation`, `material3`, `material-icons-extended`, `ui`) | `2026.12.00` |
 | `lifecycleRuntimeKtx` | `androidx.lifecycle:lifecycle-runtime-ktx` / `viewmodel-ktx` / `viewmodel-compose` / `runtime-compose` / `viewmodel-navigation3` | `2.11.1` |
 | `activityCompose` | `androidx.activity:activity-compose` | `1.13.1` |
-| `hilt` | `com.google.dagger:hilt-android` / `hilt-compiler` / `hilt-android-testing` | `2.60.1` |
+| `hilt` | `com.google.dagger:hilt-android` / `hilt-compiler` / `hilt-android-testing` | `2.61` |
+| `kotlin` *(metadata override)* | `org.jetbrains.kotlin:kotlin-metadata-jvm` (required in `ksp(...)` with Hilt `2.61` + Kotlin `2.5.0`) | `2.5.0` |
 | `hiltNavigationCompose` | `androidx.hilt:hilt-navigation-compose` / `hilt-work` / `hilt-compiler` | `1.4.0` |
 | `room` | `androidx.room:room-runtime` / `room-ktx` / `room-paging` / `room-compiler` | `2.8.5` |
 | `paging` | `androidx.paging:paging-runtime` / `paging-compose` | `3.5.3` |
@@ -59,7 +60,7 @@ When version lookup encounters conflicts or resolution failures, use the verifie
 | `kotlinxSerializationJson` | `org.jetbrains.kotlinx:kotlinx-serialization-json` | `1.13.0` |
 | `retrofit` | `com.squareup.retrofit2:retrofit` / `converter-kotlinx-serialization` | `3.0.0` |
 | `okhttp` | `com.squareup.okhttp3:okhttp` / `mockwebserver` | `5.5.1` |
-| `navigation3` | `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.3.0-alpha07` |
+| `navigation3` | `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.2.2` |
 | `navigationCompose` | `androidx.navigation:navigation-compose` (optional Navigation 2) | `2.10.2` |
 | `firebaseBom` | `com.google.firebase:firebase-bom` / `firebase-messaging` (optional push sync) | `35.3.0` |
 | `junit` / `junitVersion` / `espressoCore` / `androidxTestCore` | `junit`, `androidx.test.ext:junit`, `espresso-core`, `androidx.test:core-ktx` | `4.13.2` / `1.3.0` / `3.7.0` / `1.7.0` |

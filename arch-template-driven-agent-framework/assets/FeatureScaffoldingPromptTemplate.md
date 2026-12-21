@@ -146,7 +146,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 agp = "9.5.3" # https://developer.android.com/build/releases/gradle-plugin
 kotlin = "2.5.0" # https://github.com/JetBrains/kotlin/releases
 ksp = "2.3.16" # https://github.com/google/ksp/releases
-hilt = "2.60.1" # https://github.com/google/dagger/releases
+hilt = "2.61" # https://github.com/google/dagger/releases
 room = "2.8.5" # https://developer.android.com/jetpack/androidx/releases/room
 paging = "3.5.3" # https://developer.android.com/jetpack/androidx/releases/paging
 coroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
@@ -158,7 +158,7 @@ okhttp = "5.5.1" # https://github.com/square/okhttp/releases
 work = "2.12.0" # https://developer.android.com/jetpack/androidx/releases/work
 hiltWork = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
 hiltNavigationCompose = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
-navigation3 = "1.3.0-alpha07" # https://developer.android.com/jetpack/androidx/releases/navigation3
+navigation3 = "1.2.2" # https://developer.android.com/jetpack/androidx/releases/navigation3
 # navigationCompose = "2.10.2" # https://developer.android.com/jetpack/androidx/releases/navigation
 coreKtx = "1.20.0" # https://developer.android.com/jetpack/androidx/releases/core
 annotation = "1.11.0" # https://developer.android.com/jetpack/androidx/releases/annotation
@@ -221,6 +221,7 @@ androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", vers
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
+kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
