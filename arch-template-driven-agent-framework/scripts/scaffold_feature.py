@@ -748,7 +748,17 @@ dependencies {{
         use_ksp=True,
         use_hilt=True,
     )
-    net_gradle = f"""{net_plugins}
+    net_gradle = f"""import java.util.Properties
+
+{net_plugins}
+
+val localProps = Properties().apply {{
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}}
+
+fun localProp(key: String): String =
+    localProps.getProperty(key, "").trim().removeSurrounding("\\"")
 
 android {{
     namespace = "com.example.fooapp.core.network"
@@ -756,6 +766,11 @@ android {{
 
     defaultConfig {{
         minSdk = 24
+        buildConfigField("String", "API_KEY", "\\"${{localProp("API_KEY")}}\\"")
+    }}
+
+    buildFeatures {{
+        buildConfig = true
     }}
 }}
 
