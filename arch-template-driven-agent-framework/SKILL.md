@@ -26,6 +26,7 @@ metadata:
 | Foo Templates | Canonical parameterizable abstractions grounded in human-audited assets. |
 | Invariant Verification | Automated AST and script checks enforcing 8 Return Zero architecture rules. |
 | Pattern Routing Guardrail | Default to Pattern 1 (Shared Item); opt-in to Pattern 2 (Dedicated Detail) only on explicit prompt. |
+| First-Prompt Clarification | When no existing multi-module setup exists, ask for single vs. multi-module layout and API docs / `NetworkItem` JSON before scaffolding. |
 
 ## Core Rules & Guardrails
 
@@ -35,6 +36,7 @@ metadata:
 4. **Token Sipping Protocol**: Fetch context hierarchically (L0 Frontmatter $\rightarrow$ L1 Templates $\rightarrow$ L2 Diagrams $\rightarrow$ L3 Specs) to eliminate context rot.
 5. **Pattern 2 Opt-In Guardrail**: Default to Pattern 1 (Shared Item Model); activate Pattern 2 dedicated detail templates only when explicitly requested.
 6. **AppNavHost Registration**: Every new feature UI module MUST have a NavGraph entry in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`.
+7. **First-Prompt Clarification Gate**: On the first prompt to scaffold when no multi-module setup exists (`settings.gradle.kts` lacks `:core:*` / `:feature:*`), ask any unanswered questions before generating files: (1) *"Do you want to scaffold a single app module or a multi-module project?"*, (2) *"Do you have any API documentation links and/or an example JSON response for the NetworkItem?"*, and (when single-module or Hilt/Room are absent) optionally ask Hilt + Room/Outbox vs. lightweight manual DI (`AppContainerTemplate.md` + `RemoteDataSourceTemplateWithoutHiltDI.md`) + network-only. Default stays multi-module; for single-module, preserve starter config, use `<rootPackage>.R`, and load API secrets via `local.properties` + `BuildConfig`.
 
 ## Token Spend & Efficiency Benchmark
 
