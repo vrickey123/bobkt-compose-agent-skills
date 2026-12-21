@@ -38,7 +38,7 @@ metadata:
 
 ## Code Templates & Assets
 - [RemoteDataSourceTemplate.md](assets/RemoteDataSourceTemplate.md): Retrofit API interface and remote data source (Hilt DI).
-- [RemoteDataSourceTemplateWithoutDI.md](assets/RemoteDataSourceTemplateWithoutDI.md): Standalone Retrofit remote data source with manual `AppContainer`/factory builders (no Hilt; requires `buildFeatures { buildConfig = true }` and `BuildConfig.API_KEY`).
+- [RemoteDataSourceTemplateWithoutHiltDI.md](assets/RemoteDataSourceTemplateWithoutHiltDI.md): Standalone Retrofit remote data source with manual `AppContainer`/factory builders (no Hilt; requires `buildFeatures { buildConfig = true }` and `BuildConfig.API_KEY`).
 - [NetworkDetailTemplate.md](assets/NetworkDetailTemplate.md): Pattern 2 full-content detail wire model.
 - [RetrofitRemoteDataSourceMockWebServerTestTemplate.md](../arch-testing-strategies/assets/RetrofitRemoteDataSourceMockWebServerTestTemplate.md): MockWebServer test template for Retrofit client & interceptor verification.
 - [FakeRemoteDataSourceTestTemplate.md](../arch-testing-strategies/assets/FakeRemoteDataSourceTestTemplate.md): Pure Kotlin fake test template for fast repository/usecase unit testing.
