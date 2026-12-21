@@ -23,38 +23,49 @@ import javax.inject.Singleton
  */
 @OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
+    suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
+
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
-    
-    suspend fun getItemDetail(itemId: String): NetworkItem
+
+    suspend fun getItem(itemId: String): NetworkItem
 
     suspend fun getDetail(itemId: String): NetworkDetail
-    
+
     suspend fun performAction(
-        itemId: String, 
-        actionId: String, 
+        itemId: String,
+        actionId: String,
         action: NetworkOutboxActionRequest
     ): NetworkOutboxActionResponse
 }
 
+/**
+ * Relative paths omit a leading `/` so they resolve against the versioned `baseUrl`
+ * (e.g., `https://api.example.com/v1/` + `items` -> `https://api.example.com/v1/items`).
+ */
 @OptIn(InternalSerializationApi::class)
 private interface RetrofitAppApi {
-    @GET("v1/items")
+    @GET("itemCollection")
+    suspend fun getDynamicItemCollection(
+        @Query("keys") keys: String
+    ): Map<String, NetworkItem>
+
+    @GET("items")
     suspend fun getItems(
         @Query("cursor") cursor: String?,
         @Query("limit") limit: Int = 20
     ): NetworkItemsPage
 
-    @GET("v1/items/{itemId}")
-    suspend fun getItemDetail(
+    @GET("items/{itemId}")
+    suspend fun getItem(
         @Path("itemId") itemId: String
     ): NetworkItem
 
-    @GET("v1/items/{itemId}/detail")
+    @GET("items/{itemId}/detail")
     suspend fun getDetail(
         @Path("itemId") itemId: String
     ): NetworkDetail
 
-    @POST("v1/items/{itemId}/actions")
+    @POST("items/{itemId}/actions")
     suspend fun performAction(
         @Path("itemId") itemId: String,
         @Header("Idempotency-Key") actionId: String,
@@ -74,24 +85,25 @@ class RetrofitRemoteDataSource @Inject constructor(
 
     private val networkApi = retrofit.create(RetrofitAppApi::class.java)
 
-    override suspend fun getItems(cursor: String?, limit: Int): NetworkItemsPage =
-        networkApi.getItems(cursor = cursor, limit = limit)
+    override suspend fun getDynamicItemCollection(
+        keys: List<String>
+    ): Map<String, NetworkItem> =
+        networkApi.getDynamicItemCollection(keys.joinToString(","))
 
-    override suspend fun getItemDetail(itemId: String): NetworkItem =
-        networkApi.getItemDetail(itemId = itemId)
+    override suspend fun getItems(cursor: String?, limit: Int): NetworkItemsPage =
+        networkApi.getItems(cursor, limit)
+
+    override suspend fun getItem(itemId: String): NetworkItem =
+        networkApi.getItem(itemId)
 
     override suspend fun getDetail(itemId: String): NetworkDetail =
-        networkApi.getDetail(itemId = itemId)
+        networkApi.getDetail(itemId)
 
     override suspend fun performAction(
         itemId: String,
         actionId: String,
         action: NetworkOutboxActionRequest
     ): NetworkOutboxActionResponse =
-        networkApi.performAction(
-            itemId = itemId,
-            actionId = actionId,
-            action = action
-        )
+        networkApi.performAction(itemId, actionId, action)
 }
 ```

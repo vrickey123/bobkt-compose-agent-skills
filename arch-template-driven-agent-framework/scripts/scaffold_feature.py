@@ -807,8 +807,9 @@ import kotlinx.serialization.InternalSerializationApi
  */
 @OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
+    suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
-    suspend fun getItemDetail(itemId: String): NetworkItem
+    suspend fun getItem(itemId: String): NetworkItem
     suspend fun getDetail(itemId: String): NetworkDetail
     suspend fun performAction(
         itemId: String,

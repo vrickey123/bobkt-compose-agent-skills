@@ -80,7 +80,7 @@ object NetworkHiltModule {
         }
 
         val retrofit = Retrofit.Builder()
-            .baseUrl("https://api.example.com/")
+            .baseUrl("https://api.example.com/v1/")
             .client(client)
             .addConverterFactory(
                 networkJson.asConverterFactory("application/json".toMediaType()),
