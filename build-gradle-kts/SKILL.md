@@ -41,15 +41,18 @@ When version lookup encounters conflicts or resolution failures, use the verifie
 | Catalog Variable | Artifact / Plugin ID | Fallback Version |
 | :--- | :--- | :--- |
 | `agp` | `com.android.application` / `com.android.library` | `9.5.3` |
-| `kotlin` | `org.jetbrains.kotlin.android` / `org.jetbrains.kotlin.plugin.compose` | `2.4.21` |
-| `coreKtx` | `androidx.core:core-ktx` | `1.19.1` |
-| `composeBom` | `androidx.compose:compose-bom` | `2026.11.01` |
+| `kotlin` | `org.jetbrains.kotlin.android` / `org.jetbrains.kotlin.plugin.compose` / `org.jetbrains.kotlin.plugin.serialization` | `2.5.0` |
+| `coreKtx` | `androidx.core:core-ktx` | `1.20.0` |
+| `composeBom` | `androidx.compose:compose-bom` | `2026.12.00` |
 | `hilt` | `com.google.dagger:hilt-android` | `2.60.1` |
 | `hiltNavigationCompose` | `androidx.hilt:hilt-navigation-compose` | `1.4.0` |
 | `coroutines` | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0` |
 | `kotlinxDatetime` | `org.jetbrains.kotlinx:kotlinx-datetime` | `0.8.0` |
 | `lifecycleRuntimeKtx` | `androidx.lifecycle:lifecycle-runtime-ktx` | `2.11.1` |
-| `activityCompose` | `androidx.activity:activity-compose` | `1.13.0` |
+| `activityCompose` | `androidx.activity:activity-compose` | `1.13.1` |
+| `retrofit` | `com.squareup.retrofit2:retrofit` / `converter-kotlinx-serialization` | `3.0.0` |
+| `kotlinxSerializationJson` | `org.jetbrains.kotlinx:kotlinx-serialization-json` | `1.13.0` |
+| `okhttp` | `com.squareup.okhttp3:okhttp` / `mockwebserver` | `5.5.1` |
 
 ## Code Templates & Assets
 - [libs_versions_toml_template.md](assets/libs_versions_toml_template.md): Version catalog template with dependencies, versions, and plugins.

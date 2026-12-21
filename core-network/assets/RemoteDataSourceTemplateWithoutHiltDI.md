@@ -7,7 +7,6 @@ import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
 import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
 import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
-import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -23,7 +22,6 @@ import retrofit2.http.Query
 /**
  * Public interface for cross-feature network calls.
  */
-@OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
     suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
 
@@ -42,7 +40,6 @@ interface RemoteDataSource {
  * Relative paths omit a leading `/` so they resolve against the versioned [RetrofitRemoteDataSource.BASE_URL_V1]
  * (e.g., `https://api.example.com/v1/` + `items` -> `https://api.example.com/v1/items`).
  */
-@OptIn(InternalSerializationApi::class)
 private interface RetrofitExampleApi {
     @GET("itemCollection")
     suspend fun getDynamicItemCollection(
@@ -71,7 +68,6 @@ private interface RetrofitExampleApi {
 /**
  * [Retrofit] backed implementation of [RemoteDataSource] for manual DI (`AppContainer`) without Hilt.
  */
-@OptIn(InternalSerializationApi::class)
 class RetrofitRemoteDataSource(
     retrofit: Retrofit, // Retrofit 3 instance
 ) : RemoteDataSource {
