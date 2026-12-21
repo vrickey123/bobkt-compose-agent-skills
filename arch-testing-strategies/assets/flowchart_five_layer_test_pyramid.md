@@ -39,7 +39,7 @@ flowchart TD
     subgraph L1 ["Layer 1: Pure JVM Unit Tests • < 10 ms / Test (Shift-Left Core)"]
         direction TB
         L1_Env["Environment: Plain JVM (Zero Android SDK Dependencies) • src/test"]
-        L1_Tools["Tools: JUnit 4, Truth / AssertK, pure Kotlin test doubles"]
+        L1_Tools["Tools: JUnit 4 (org.junit.Assert), MockK, pure Kotlin test doubles"]
         L1_Target["Verified: UseCase business rules, validation bounds, Three-Model mappers (Network <-> Entity <-> Domain)"]
         L1_Env --- L1_Tools --- L1_Target
     end

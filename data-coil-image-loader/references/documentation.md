@@ -41,10 +41,14 @@ The Coil `ImageLoader` is the singleton image orchestration engine. It coordinat
 
 ```kotlin
 val imageLoader = ImageLoader.Builder(context)
-    .memoryCache { MemoryCache.Builder(context).maxSizePercent(0.125).build() }  // Allocates 1/8th of app heap budget
-    .diskCache { DiskCache.Builder().maxSizeBytes(200L * 1024 * 1024).build() }  // 200 MB disk allocation
-    .okHttpClient(appOkHttpClient)  // Reuses shared OkHttpClient instance
-    .respectCacheHeaders(false)    // Offline-first cache
+    .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.125).build() }  // Allocates 1/8th of app heap budget
+    .diskCache {
+        DiskCache.Builder()
+            .directory(context.cacheDir.resolve("image_cache"))
+            .maxSizeBytes(200L * 1024 * 1024)  // 200 MB disk allocation
+            .build()
+    }
+    .components { add(OkHttpNetworkFetcherFactory(callFactory = { appOkHttpClient })) }  // Reuses shared OkHttpClient instance
     .build()
 ```
 
@@ -59,7 +63,7 @@ The in-memory image cache is set to `Runtime.maxMemory() / 8` (`12.5%` of JVM he
 The disk cache is pinned to `200MB` in the app's internal cache directory. This bounds storage usage while providing multi-day persistence for frequent feed assets.
 
 ### 3. Shared OkHttp Client & Connection Pool
-`ImageLoader` must be configured with `okHttpClient(appOkHttpClient)` to reuse existing HTTP/2 TCP sockets, TLS handshakes, and DNS caches established with the REST API.
+`ImageLoader` must be configured with `OkHttpNetworkFetcherFactory(callFactory = { appOkHttpClient })` to reuse existing HTTP/2 TCP sockets, TLS handshakes, and DNS caches established with the REST API.
 
 ---
 
@@ -92,5 +96,6 @@ The disk cache is pinned to `200MB` in the app's internal cache directory. This 
 ---
 
 ## Dependencies
-- `io.coil-kt:coil`
+- `io.coil-kt.coil3:coil-compose`
+- `io.coil-kt.coil3:coil-network-okhttp`
 - `com.squareup.okhttp3:okhttp`

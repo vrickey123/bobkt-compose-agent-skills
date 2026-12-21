@@ -717,7 +717,10 @@ android {{
 dependencies {{
     implementation(platform(libs.androidx.compose.bom))
     implementation(projects.core.designSystem)
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
 }}
@@ -964,7 +967,9 @@ dependencies {{
     implementation(libs.kotlinx.datetime)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.paging)
     ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }}
@@ -1154,16 +1159,16 @@ def get_version_catalog_content(
     kotlin_version: str | None = None,
 ) -> str:
     if is_agp_9_plus:
-        hilt_ver = "2.59.2"
-        kotlin_ver = kotlin_version or "2.3.20"
-        room_ver = "2.7.2"
+        hilt_ver = "2.60.1"
+        kotlin_ver = kotlin_version or "2.5.0"
+        room_ver = "2.8.5"
     else:
         hilt_ver = "2.51.1"
         kotlin_ver = kotlin_version or "2.0.21"
         room_ver = "2.6.1"
 
-    if "2.3" in kotlin_ver:
-        ksp_ver = "2.3.12"
+    if is_agp_9_plus or kotlin_ver.startswith(("2.3", "2.4", "2.5")):
+        ksp_ver = "2.3.16"
     else:
         ksp_ver = "2.0.21-1.0.28"
 
@@ -1172,54 +1177,79 @@ agp = "{agp_version}"
 kotlin = "{kotlin_ver}"
 ksp = "{ksp_ver}"
 hilt = "{hilt_ver}"
-coroutines = "1.9.0"
-datetime = "0.6.1"
+coroutines = "1.11.0"
+datetime = "0.8.0"
 serialization = "1.13.0"
-coil = "2.7.0"
+coil = "3.7.0"
 room = "{room_ver}"
+paging = "3.5.3"
 retrofit = "3.0.0"
 okhttp = "5.5.1"
-work = "2.10.0"
-hiltWork = "1.2.0"
-hiltNavigationCompose = "1.2.0"
+work = "2.12.0"
+hiltWork = "1.4.0"
+hiltNavigationCompose = "1.4.0"
 navigation3 = "1.3.0-alpha07"
 # navigationCompose = "2.10.2"
-coreKtx = "1.15.0"
-lifecycle = "2.8.7"
-composeBom = "2024.11.00"
+coreKtx = "1.20.0"
+annotation = "1.11.0"
+lifecycle = "2.11.1"
+activityCompose = "1.13.1"
+composeBom = "2026.12.00"
+# firebaseBom = "35.3.0"
 junit = "4.13.2"
-junitVersion = "1.2.1"
-espressoCore = "3.6.1"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
+androidxTestCore = "1.7.0"
+mockk = "1.14.13"
+robolectric = "4.18.1"
 appcompat = "1.7.0"
 material = "1.12.0"
 
 [libraries]
 androidx-core-ktx = {{ group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }}
+androidx-annotation = {{ group = "androidx.annotation", name = "annotation", version.ref = "annotation" }}
 junit = {{ group = "junit", name = "junit", version.ref = "junit" }}
 androidx-junit = {{ group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }}
 androidx-espresso-core = {{ group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }}
+androidx-test-core = {{ group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }}
+mockk = {{ group = "io.mockk", name = "mockk", version.ref = "mockk" }}
+robolectric = {{ group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }}
 androidx-appcompat = {{ group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }}
 material = {{ group = "com.google.android.material", name = "material", version.ref = "material" }}
 
 # Kotlin & Coroutines
 kotlinx-coroutines-core = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }}
+kotlinx-coroutines-android = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }}
 kotlinx-coroutines-test = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }}
 kotlinx-datetime = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }}
 kotlinx-serialization-json = {{ group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }}
 javax-inject = {{ group = "javax.inject", name = "javax.inject", version = "1" }}
 
 # Compose & UI
+androidx-activity-compose = {{ group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }}
 androidx-compose-bom = {{ group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }}
+androidx-compose-foundation = {{ group = "androidx.compose.foundation", name = "foundation" }}
 androidx-compose-material3 = {{ group = "androidx.compose.material3", name = "material3" }}
+androidx-compose-material-icons-core = {{ group = "androidx.compose.material", name = "material-icons-core" }}
+androidx-compose-material-icons-extended = {{ group = "androidx.compose.material", name = "material-icons-extended" }}
 androidx-compose-ui = {{ group = "androidx.compose.ui", name = "ui" }}
+androidx-compose-ui-graphics = {{ group = "androidx.compose.ui", name = "ui-graphics" }}
+androidx-compose-ui-tooling = {{ group = "androidx.compose.ui", name = "ui-tooling" }}
 androidx-compose-ui-tooling-preview = {{ group = "androidx.compose.ui", name = "ui-tooling-preview" }}
+androidx-compose-ui-test-manifest = {{ group = "androidx.compose.ui", name = "ui-test-manifest" }}
+androidx-compose-ui-test-junit4 = {{ group = "androidx.compose.ui", name = "ui-test-junit4" }}
+androidx-lifecycle-runtime-ktx = {{ group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }}
+androidx-lifecycle-viewmodel-ktx = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }}
+androidx-lifecycle-viewmodel-savedstate = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }}
 androidx-lifecycle-viewmodel-compose = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }}
+androidx-lifecycle-runtime-compose = {{ group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }}
 androidx-hilt-navigation-compose = {{ group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }}
 androidx-navigation3-runtime = {{ group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }}
 androidx-navigation3-ui = {{ group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }}
 androidx-lifecycle-viewmodel-navigation3 = {{ group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }}
 # androidx-navigation-compose = {{ group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }}
-coil-compose = {{ group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }}
+coil-compose = {{ group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }}
+coil-network-okhttp = {{ group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }}
 
 # Network
 okhttp = {{ group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }}
@@ -1227,19 +1257,28 @@ mockwebserver = {{ group = "com.squareup.okhttp3", name = "mockwebserver", versi
 retrofit = {{ group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }}
 retrofit-converter-kotlinx-serialization = {{ group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }}
 
-# Database & Storage
+# Database, Paging & Storage
 androidx-room-runtime = {{ group = "androidx.room", name = "room-runtime", version.ref = "room" }}
 androidx-room-ktx = {{ group = "androidx.room", name = "room-ktx", version.ref = "room" }}
+androidx-room-paging = {{ group = "androidx.room", name = "room-paging", version.ref = "room" }}
 androidx-room-compiler = {{ group = "androidx.room", name = "room-compiler", version.ref = "room" }}
+androidx-paging-runtime = {{ group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }}
+androidx-paging-compose = {{ group = "androidx.paging", name = "paging-compose", version.ref = "paging" }}
 
 # WorkManager & Outbox
 androidx-work-runtime-ktx = {{ group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }}
+androidx-work-testing = {{ group = "androidx.work", name = "work-testing", version.ref = "work" }}
 androidx-hilt-work = {{ group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }}
 androidx-hilt-compiler = {{ group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }}
+
+# Optional: Firebase Cloud Messaging (PushSyncHandlerTemplate.md)
+# firebase-bom = {{ group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }}
+# firebase-messaging = {{ group = "com.google.firebase", name = "firebase-messaging" }}
 
 # Hilt DI
 hilt-android = {{ group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }}
 hilt-compiler = {{ group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }}
+hilt-android-testing = {{ group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }}
 
 [plugins]
 android-application = {{ id = "com.android.application", version.ref = "agp" }}
@@ -1865,7 +1904,9 @@ dependencies {{
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.paging)
     ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.paging.runtime)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -2015,9 +2056,13 @@ dependencies {{
     implementation(projects.core.network)
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -2079,9 +2124,13 @@ dependencies {{
     implementation(projects.core.designSystem)
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

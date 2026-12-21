@@ -87,6 +87,7 @@ Coil must share the application's root `OkHttpClient` (configured with disk cach
 ---
 
 ## Dependencies
-- `io.coil-kt:coil-compose`
+- `io.coil-kt.coil3:coil-compose`
+- `io.coil-kt.coil3:coil-network-okhttp`
 - `androidx.compose.ui:ui`
 - `androidx.compose.foundation:foundation`

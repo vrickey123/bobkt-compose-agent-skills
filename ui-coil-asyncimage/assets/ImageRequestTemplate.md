@@ -2,9 +2,10 @@
 package com.example.fooapp.core.ui.image
 
 import android.content.Context
-import coil.request.ImageRequest
-import coil.size.Scale
-import coil.size.Size
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.size.Scale
+import coil3.size.Size
 
 fun buildOptimizedImageRequest(context: Context, url: String): ImageRequest {
     return ImageRequest.Builder(context)

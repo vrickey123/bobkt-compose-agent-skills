@@ -3,7 +3,6 @@ package com.example.fooapp.feature.foo_list.api.usecase
 
 import com.example.fooapp.core.analytics.AnalyticsTracker
 import com.example.fooapp.feature.foo_list.api.model.FooActionKind
-import com.google.common.truth.Truth.assertThat
 import io.mockk.Runs
 import io.mockk.clearMocks
 import io.mockk.coEvery
@@ -15,6 +14,8 @@ import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 
@@ -73,9 +74,9 @@ class TrackFooItemEngagementUseCaseTest {
 
         // Assert captured payload attributes
         val captured = paramsSlot.captured
-        assertThat(captured["item_id"]).isEqualTo("item-42")
-        assertThat(captured["action_type"]).isEqualTo("LIKE")
-        assertThat(captured["timestamp_epoch"]).isNotNull()
+        assertEquals("item-42", captured["item_id"])
+        assertEquals("LIKE", captured["action_type"])
+        assertNotNull(captured["timestamp_epoch"])
 
         // Verify no unexpected calls were made to user property APIs
         verify(exactly = 0) { analyticsTracker.setUserProperty(any(), any()) }
@@ -106,8 +107,8 @@ class TrackFooItemEngagementUseCaseTest {
         }
 
         val captured = paramsSlot.captured
-        assertThat(captured["action_type"]).isEqualTo("COMMENT")
-        assertThat(captured["comment_length"]).isEqualTo(34)
+        assertEquals("COMMENT", captured["action_type"])
+        assertEquals(34, captured["comment_length"])
         confirmVerified(analyticsTracker)
     }
 }

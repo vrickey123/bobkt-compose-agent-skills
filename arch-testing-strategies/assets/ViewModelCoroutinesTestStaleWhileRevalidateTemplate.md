@@ -11,7 +11,6 @@ import com.example.fooapp.feature.foo_list.api.repository.fake.FakeFooItemsRepos
 import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.RefreshFooItemsUseCase
-import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +18,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -72,7 +74,7 @@ class FooListPullToRefreshViewModelTest {
         fakeRepository.emitError(DataError.Local.NOT_FOUND)
         advanceUntilIdle()
 
-        assertThat(states.last()).isEqualTo(FooListUiState.Empty)
+        assertEquals(FooListUiState.Empty, states.last())
     }
 
     @Test
@@ -86,7 +88,7 @@ class FooListPullToRefreshViewModelTest {
         fakeRepository.emitItems(sampleItems)
         advanceUntilIdle()
 
-        assertThat(states.last()).isEqualTo(FooListUiState.Live(items = sampleItems))
+        assertEquals(FooListUiState.Live(items = sampleItems), states.last())
     }
 
     @Test
@@ -103,15 +105,16 @@ class FooListPullToRefreshViewModelTest {
         fakeRepository.onRefreshHook = { refreshGate.await() }
 
         viewModel.onRefresh()
-        assertThat(states.last()).isEqualTo(
-            FooListUiState.Cached(items = sampleItems, refreshing = true)
+        assertEquals(
+            FooListUiState.Cached(items = sampleItems, refreshing = true),
+            states.last()
         )
 
         refreshGate.complete(Unit)
         advanceUntilIdle()
 
-        assertThat(states.last()).isEqualTo(FooListUiState.Live(items = sampleItems))
-        assertThat(fakeRepository.refreshCallCount).isEqualTo(1)
+        assertEquals(FooListUiState.Live(items = sampleItems), states.last())
+        assertEquals(1, fakeRepository.refreshCallCount)
     }
 
     @Test
@@ -130,17 +133,19 @@ class FooListPullToRefreshViewModelTest {
         fakeNetworkObserver.setOnline(false)
         advanceUntilIdle()
 
-        assertThat(offlineFlags.last()).isTrue()
-        assertThat(states.last()).isEqualTo(
-            FooListUiState.Offline(items = sampleItems, snackbarMessage = null)
+        assertTrue(offlineFlags.last())
+        assertEquals(
+            FooListUiState.Offline(items = sampleItems, snackbarMessage = null),
+            states.last()
         )
 
         fakeNetworkObserver.setOnline(true)
         advanceUntilIdle()
 
-        assertThat(offlineFlags.last()).isFalse()
-        assertThat(states.last()).isEqualTo(
-            FooListUiState.Live(items = sampleItems, snackbarMessage = null)
+        assertFalse(offlineFlags.last())
+        assertEquals(
+            FooListUiState.Live(items = sampleItems, snackbarMessage = null),
+            states.last()
         )
     }
 
@@ -159,18 +164,19 @@ class FooListPullToRefreshViewModelTest {
         advanceUntilIdle()
 
         val liveState = states.last() as FooListUiState.Live
-        assertThat(liveState.items).isEqualTo(sampleItems)
-        assertThat(liveState.snackbarMessage?.messageResId).isEqualTo(R.string.error_server)
+        assertEquals(sampleItems, liveState.items)
+        assertEquals(R.string.error_server, liveState.snackbarMessage?.messageResId)
 
         val messageId = requireNotNull(liveState.snackbarMessage?.id)
         viewModel.onSnackbarMessageShown(messageId + 1L) // stale/unrelated ID must not clear active message
         advanceUntilIdle()
-        assertThat((states.last() as FooListUiState.Live).snackbarMessage?.id).isEqualTo(messageId)
+        assertEquals(messageId, (states.last() as FooListUiState.Live).snackbarMessage?.id)
 
         viewModel.onSnackbarMessageShown(messageId)
         advanceUntilIdle()
-        assertThat(states.last()).isEqualTo(
-            FooListUiState.Live(items = sampleItems, snackbarMessage = null)
+        assertEquals(
+            FooListUiState.Live(items = sampleItems, snackbarMessage = null),
+            states.last()
         )
     }
 
@@ -189,9 +195,10 @@ class FooListPullToRefreshViewModelTest {
         advanceUntilIdle()
 
         val liveState = states.last() as FooListUiState.Live
-        assertThat(liveState.snackbarMessage?.messageResId).isEqualTo(R.string.error_no_internet)
-        assertThat(fakeRepository.performedActions).containsExactly(
-            Triple("item-1", FooActionKind.LIKE, null)
+        assertEquals(R.string.error_no_internet, liveState.snackbarMessage?.messageResId)
+        assertEquals(
+            listOf(Triple("item-1", FooActionKind.LIKE, null)),
+            fakeRepository.performedActions
         )
     }
 

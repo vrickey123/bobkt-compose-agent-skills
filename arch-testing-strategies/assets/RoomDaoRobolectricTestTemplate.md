@@ -6,13 +6,14 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.fooapp.core.database.AppDatabase
 import com.example.fooapp.core.database.entity.ItemEntity
-import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Instant
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,7 +60,7 @@ class FooItemEntityDaoRobolectricTest {
         }
 
         // Initially empty
-        assertThat(emissions.last()).isEmpty()
+        assertTrue(emissions.last().isEmpty())
 
         // Insert single item
         val item1 = ItemEntity(
@@ -75,9 +76,9 @@ class FooItemEntityDaoRobolectricTest {
 
         // Flow emits updated list
         val emittedList = emissions.last()
-        assertThat(emittedList).hasSize(1)
-        assertThat(emittedList.first().id).isEqualTo("item-1")
-        assertThat(emittedList.first().contentText).isEqualTo("First Post")
+        assertEquals(1, emittedList.size)
+        assertEquals("item-1", emittedList.first().id)
+        assertEquals("First Post", emittedList.first().contentText)
     }
 
     @Test
@@ -104,10 +105,10 @@ class FooItemEntityDaoRobolectricTest {
         fooItemEntityDao.upsertAll(listOf(earlierItem, laterItem))
 
         val items = fooItemEntityDao.observeItems().first()
-        assertThat(items).hasSize(2)
+        assertEquals(2, items.size)
         // Query orders by createdAt DESC
-        assertThat(items[0].id).isEqualTo("item-2")
-        assertThat(items[1].id).isEqualTo("item-1")
+        assertEquals("item-2", items[0].id)
+        assertEquals("item-1", items[1].id)
     }
 
     @Test
@@ -128,9 +129,9 @@ class FooItemEntityDaoRobolectricTest {
             fooItemEntityDao.observeItem("item-99").collect { emissions.add(it) }
         }
 
-        assertThat(emissions.last()?.isLiked).isFalse()
+        assertEquals(false, emissions.last()?.isLiked)
 
         fooItemEntityDao.toggleLike("item-99", liked = true)
-        assertThat(emissions.last()?.isLiked).isTrue()
+        assertEquals(true, emissions.last()?.isLiked)
     }
 }

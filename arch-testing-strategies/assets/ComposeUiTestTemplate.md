@@ -14,7 +14,7 @@ import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
 import com.example.fooapp.feature.foo_list.ui.FooListItemCard
-import com.google.common.truth.Truth.assertThat
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,7 +88,7 @@ class FooListItemCardComposeTest {
             .onNodeWithText("Architecture-driven testing in Jetpack Compose")
             .performClick()
 
-        assertThat(clickedItemId).isEqualTo("item-101")
+        assertEquals("item-101", clickedItemId)
     }
 
     @Test
@@ -109,7 +109,7 @@ class FooListItemCardComposeTest {
             .onNodeWithContentDescription("Like")
             .performClick()
 
-        assertThat(likedItemId).isEqualTo("item-101")
+        assertEquals("item-101", likedItemId)
     }
 
     @Test
