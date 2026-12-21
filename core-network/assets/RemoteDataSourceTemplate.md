@@ -6,8 +6,6 @@ import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
 import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
 import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
-import kotlinx.serialization.InternalSerializationApi
-import kotlinx.serialization.json.Json
 import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -21,7 +19,6 @@ import javax.inject.Singleton
 /**
  * Public interface for cross-feature network calls.
  */
-@OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
     suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
 
@@ -42,7 +39,6 @@ interface RemoteDataSource {
  * Relative paths omit a leading `/` so they resolve against the versioned `baseUrl`
  * (e.g., `https://api.example.com/v1/` + `items` -> `https://api.example.com/v1/items`).
  */
-@OptIn(InternalSerializationApi::class)
 private interface RetrofitAppApi {
     @GET("itemCollection")
     suspend fun getDynamicItemCollection(
@@ -76,11 +72,9 @@ private interface RetrofitAppApi {
 /**
  * [Retrofit] backed implementation of the [RemoteDataSource].
  */
-@OptIn(InternalSerializationApi::class)
 @Singleton
 class RetrofitRemoteDataSource @Inject constructor(
-    retrofit: Retrofit,
-    networkJson: Json,
+    retrofit: Retrofit, // Retrofit 3 instance
 ) : RemoteDataSource {
 
     private val networkApi = retrofit.create(RetrofitAppApi::class.java)

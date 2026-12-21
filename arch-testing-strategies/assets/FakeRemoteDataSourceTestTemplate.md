@@ -6,7 +6,6 @@ import com.example.fooapp.core.network.model.NetworkItemsPage
 import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
 import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.InternalSerializationApi
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException
@@ -17,7 +16,6 @@ import java.io.IOException
  *
  * When to Use: Use for fast (<10ms) zero-overhead unit testing of Repositories and UseCases on the host JVM.
  */
-@OptIn(InternalSerializationApi::class)
 class FakeRemoteDataSourceTest {
 
     private val fakeRemoteDataSource = FakeRemoteDataSource()

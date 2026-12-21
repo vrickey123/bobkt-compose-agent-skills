@@ -14,7 +14,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
 import okhttp3.MediaType.Companion.toMediaType
@@ -68,10 +67,9 @@ object NetworkHiltModule {
             .build()
     }
 
-    @OptIn(InternalSerializationApi::class)
     @Provides
     @Singleton
-    fun provideRetrofitRetrofitRemoteDataSource(
+    fun provideRetrofitRemoteDataSource(
         client: OkHttpClient,
     ): RetrofitRemoteDataSource {
         val networkJson = Json {
@@ -86,11 +84,10 @@ object NetworkHiltModule {
                 networkJson.asConverterFactory("application/json".toMediaType()),
             )
             .build()
-        
-        return RetrofitRemoteDataSource(retrofit, networkJson)
+
+        return RetrofitRemoteDataSource(retrofit)
     }
 
-    @OptIn(InternalSerializationApi::class)
     @Provides
     @Singleton
     fun provideRemoteDataSource(

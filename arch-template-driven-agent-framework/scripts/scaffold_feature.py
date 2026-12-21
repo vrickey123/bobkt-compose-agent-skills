@@ -800,12 +800,10 @@ import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
 import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
 import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
-import kotlinx.serialization.InternalSerializationApi
 
 /**
  * Public interface for cross-feature network calls.
  */
-@OptIn(InternalSerializationApi::class)
 interface RemoteDataSource {
     suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
@@ -823,10 +821,8 @@ interface RemoteDataSource {
 
     net_models_code = """package com.example.fooapp.core.network.model
 
-import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
 
-@InternalSerializationApi
 @Serializable
 data class NetworkItem(
     val id: String,
@@ -834,14 +830,12 @@ data class NetworkItem(
     val content: String = ""
 )
 
-@InternalSerializationApi
 @Serializable
 data class NetworkItemsPage(
     val items: List<NetworkItem> = emptyList(),
     val nextCursor: String? = null
 )
 
-@InternalSerializationApi
 @Serializable
 data class NetworkDetail(
     val id: String,
@@ -849,7 +843,6 @@ data class NetworkDetail(
     val body: String = ""
 )
 
-@InternalSerializationApi
 @Serializable
 data class NetworkOutboxActionRequest(
     val actionId: String,
@@ -857,7 +850,6 @@ data class NetworkOutboxActionRequest(
     val payload: String? = null
 )
 
-@InternalSerializationApi
 @Serializable
 data class NetworkOutboxActionResponse(
     val success: Boolean = true
@@ -1174,11 +1166,11 @@ ksp = "{ksp_ver}"
 hilt = "{hilt_ver}"
 coroutines = "1.9.0"
 datetime = "0.6.1"
-serialization = "1.7.3"
+serialization = "1.13.0"
 coil = "2.7.0"
 room = "{room_ver}"
 retrofit = "3.0.0"
-okhttp = "4.12.0"
+okhttp = "5.5.1"
 work = "2.10.0"
 hiltWork = "1.2.0"
 hiltNavigationCompose = "1.2.0"

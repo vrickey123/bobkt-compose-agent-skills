@@ -5,7 +5,6 @@ import com.example.fooapp.core.network.util.safeRemoteCall
 import com.example.fooapp.core.utils.DataError
 import com.example.fooapp.core.utils.Result
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -27,7 +26,6 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
  * status code handling (200, 404, 500), malformed JSON handling via [safeRemoteCall],
  * or OkHttp retry interceptors.
  */
-@OptIn(InternalSerializationApi::class)
 class RetrofitRemoteDataSourceMockWebServerTest {
 
     private lateinit var mockWebServer: MockWebServer
@@ -49,7 +47,7 @@ class RetrofitRemoteDataSourceMockWebServerTest {
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
 
-        remoteDataSource = RetrofitRemoteDataSource(retrofit, json)
+        remoteDataSource = RetrofitRemoteDataSource(retrofit)
     }
 
     @After

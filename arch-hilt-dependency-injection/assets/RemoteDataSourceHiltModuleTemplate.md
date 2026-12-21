@@ -7,7 +7,6 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.InternalSerializationApi
 import javax.inject.Singleton
 
 /**
@@ -18,7 +17,6 @@ import javax.inject.Singleton
  * - Feature repositories consume the abstract [RemoteDataSource] interface.
  * - Hilt injects the concrete [RetrofitRemoteDataSource] at compile time.
  */
-@OptIn(InternalSerializationApi::class)
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RemoteDataSourceHiltModule {

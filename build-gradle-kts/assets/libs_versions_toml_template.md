@@ -1,18 +1,21 @@
 ```toml
 [versions]
 agp = "9.5.3" # https://developer.android.com/build/releases/gradle-plugin
-coreKtx = "1.19.1" # https://developer.android.com/jetpack/androidx/releases/core
+coreKtx = "1.20.0" # https://developer.android.com/jetpack/androidx/releases/core
 junit = "4.13.2" # https://github.com/junit-team/junit4/releases
 junitVersion = "1.3.0" # https://developer.android.com/jetpack/androidx/releases/test
 espressoCore = "3.7.0" # https://developer.android.com/jetpack/androidx/releases/test
 lifecycleRuntimeKtx = "2.11.1" # https://developer.android.com/jetpack/androidx/releases/lifecycle
-activityCompose = "1.13.0" # https://developer.android.com/jetpack/androidx/releases/activity
-kotlin = "2.4.21" # https://github.com/JetBrains/kotlin/releases
-composeBom = "2026.11.01" # https://developer.android.com/jetpack/androidx/releases/compose
+activityCompose = "1.13.1" # https://developer.android.com/jetpack/androidx/releases/activity
+kotlin = "2.5.0" # https://github.com/JetBrains/kotlin/releases
+composeBom = "2026.12.00" # https://developer.android.com/jetpack/androidx/releases/compose
 hilt = "2.60.1" # https://github.com/google/dagger/releases
 hiltNavigationCompose = "1.4.0" # https://developer.android.com/jetpack/androidx/releases/hilt
 coroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
 kotlinxDatetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
+retrofit = "3.0.0" # https://github.com/square/retrofit/releases
+kotlinxSerializationJson = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization/releases
+okhttp = "5.5.1" # https://github.com/square/okhttp/releases
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -39,12 +42,19 @@ hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.r
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+
+retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofit-kotlin-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 legacy-kapt = { id = "com.android.legacy-kapt", version.ref = "agp" }
 ```
