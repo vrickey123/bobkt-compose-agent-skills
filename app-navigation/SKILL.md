@@ -27,12 +27,13 @@ metadata:
 | `UriDeepLinkMatcher` | Type-safe deep link resolver binding URI templates to typed `NavKey` serializers. |
 
 ## Core Rules & Guardrails
-1. **Type-Safe NavKey Routes**: Declare routes as `@Serializable data object` or `data class` implementing `NavKey`.
-2. **Single Root Scaffold**: Feature screens never declare nested `Scaffold` composables; root `AppNav` manages top/bottom bars.
-3. **Decoupled Backstack State**: In Navigation 3, backstacks are observable collections (`add()`, `removeLastOrNull()`).
-4. **Hilt Multibinding Isolation**: Features contribute routes via `@IntoSet EntryProviderInstaller` without cross-feature coupling.
-5. **SavedStateHandle Extraction**: ViewModels extract parameters via `savedStateHandle.toRoute<T>()` without coupling to NavHost.
-6. **Feature UI NavGraph Registration**: Every new feature UI module MUST have a corresponding nested NavGraph entry registered in `AppNavHost` following [`NavHostNestedNavGraphTemplate.md`](assets/NavHostNestedNavGraphTemplate.md).
+1. **Navigation 3 Default (Preserve Existing Navigation 2)**: Default to **Navigation 3** (`androidx.navigation3`, `NavDisplay`, `NavKey`, `rememberNavBackStack`, `entryProvider`, `rememberViewModelStoreNavEntryDecorator`) for greenfield projects and projects without an existing navigation library. Only use **Navigation 2** (`NavHost` + `NavHostNestedNavGraphTemplate.md`) when `androidx.navigation:navigation-compose` or `NavHost` is already present in the project, or when explicitly requested. Never mix Navigation 2 and Navigation 3 in the same project.
+2. **Type-Safe NavKey Routes**: Declare routes as `@Serializable data object` or `data class` implementing `NavKey`.
+3. **Single Root Scaffold**: Feature screens never declare nested `Scaffold` composables; root `AppNav` manages top/bottom bars.
+4. **Decoupled Backstack State**: In Navigation 3, backstacks are observable collections (`add()`, `removeLastOrNull()`).
+5. **Hilt Multibinding Isolation**: Features contribute routes via `@IntoSet EntryProviderInstaller` without cross-feature coupling.
+6. **SavedStateHandle Extraction**: ViewModels extract parameters via `savedStateHandle.toRoute<T>()` (Nav 2) or `NavKey` constructor/assisted injection (Nav 3) without coupling to `NavHost`.
+7. **Feature UI Route Registration**: Every new feature UI module MUST be registered in root `AppNav` / `AppNavHost` — via Navigation 3 `entry<*NavKey>` / `EntryProviderInstaller` ([`AppNavComposableTemplate_Navigation3.md`](assets/AppNavComposableTemplate_Navigation3.md) / [`Nav3ModularHiltInstallerTemplate.md`](assets/Nav3ModularHiltInstallerTemplate.md)) by default, or nested `NavHost` ([`NavHostNestedNavGraphTemplate.md`](assets/NavHostNestedNavGraphTemplate.md)) when Navigation 2 is already in use.
 
 ## Code Templates & Assets
 - [AppNavComposableTemplate_Navigation3.md](assets/AppNavComposableTemplate_Navigation3.md): Root NavDisplay container with NavKey backstack.

@@ -42,9 +42,9 @@ You are an expert Android Architecture Gatekeeper. Your role is to perform a str
    - Target: Navigation route objects.
    - Assertion: Navigation routes must pass only primitive identifiers (`itemId: String`), never entire serialized or Parcelable object graphs.
 
-8. **Rule 8: Feature UI NavGraph Entry in AppNavHost**
-   - Target: Feature UI module (`:feature:{{$featureNameKebab}}-list` or `:feature:{{$featureNameKebab}}-detail`) and `AppNavHost.kt` (`app/src/main/kotlin/.../navigation/AppNavHost.kt`).
-   - Assertion: Every new feature UI module MUST have a corresponding NavGraph entry or nested navigation graph registered in `AppNavHost` following [`NavHostNestedNavGraphTemplate.md`](../../app-navigation/assets/NavHostNestedNavGraphTemplate.md) (e.g. encapsulated via `navigation<{{$featureNamePascal}}Graph>(startDestination = ...) { ... }` or destination composables).
+8. **Rule 8: Feature UI Route Registration & Navigation 3 Default**
+   - Target: Feature UI module (`:feature:{{$featureNameKebab}}-list` or `:feature:{{$featureNameKebab}}-detail`) and root navigation (`AppNav.kt` or `AppNavHost.kt`).
+   - Assertion: Default to **Navigation 3** (`NavDisplay`, `NavKey`, `rememberNavBackStack`, `entryProvider` / `EntryProviderInstaller`, `rememberViewModelStoreNavEntryDecorator`) following [`AppNavComposableTemplate_Navigation3.md`](../../app-navigation/assets/AppNavComposableTemplate_Navigation3.md) or [`Nav3ModularHiltInstallerTemplate.md`](../../app-navigation/assets/Nav3ModularHiltInstallerTemplate.md) unless Navigation 2 (`navigation-compose` / `NavHost`) is already used in the project (in which case preserve Navigation 2 via [`NavHostNestedNavGraphTemplate.md`](../../app-navigation/assets/NavHostNestedNavGraphTemplate.md)). Never mix Navigation 2 and Navigation 3. Every new feature UI module MUST have a registered route/entry in root `AppNav` / `AppNavHost`.
 
 9. **Rule 9: AppDatabase Database Name Customization**
    - Target: `AppDatabaseHiltModule.kt` / `DatabaseHiltModule.kt` (`provideAppDatabase` method).
@@ -76,7 +76,7 @@ Emit a Markdown report in the following schema:
 | 5 | Atomic Outbox Mutation | [PASS/FAIL] | ... | ... |
 | 6 | Cross-Feature Decoupling | [PASS/FAIL] | ... | ... |
 | 7 | Primitive Nav Arguments | [PASS/FAIL] | ... | ... |
-| 8 | Feature UI NavGraph Entry in AppNavHost | [PASS/FAIL] | ... | ... |
+| 8 | Feature UI Route Registration & Nav 3 Default | [PASS/FAIL] | ... | ... |
 | 9 | AppDatabase Name Customization | [PASS/FAIL] | ... | ... |
 | 10 | Core Module Registration & Integrity | [PASS/FAIL] | ... | ... |
 | 11 | Repository L1 & L2 Caching | [PASS/FAIL] | ... | ... |

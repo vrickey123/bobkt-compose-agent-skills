@@ -494,6 +494,45 @@ def detect_app_package(app_dir: Path) -> str:
     return "com.example.fooapp"
 
 
+def detect_existing_navigation2(output_dir: Path) -> bool:
+    """
+    Detect whether the target project already uses Jetpack Navigation 2 (navigation-compose / NavHost).
+    bobkt defaults to Navigation 3 unless Navigation 2 is already in use.
+    """
+    app_gradle = output_dir / "app/build.gradle.kts"
+    if app_gradle.exists():
+        for line in app_gradle.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("//"):
+                continue
+            if "androidx.navigation.compose" in stripped or "navigation-compose" in stripped:
+                return True
+
+    app_src = output_dir / "app/src/main"
+    if app_src.is_dir():
+        for kt_file in app_src.rglob("*.kt"):
+            content = kt_file.read_text(encoding="utf-8", errors="ignore")
+            if "import androidx.navigation.compose.NavHost" in content:
+                return True
+
+    toml_file = output_dir / "gradle/libs.versions.toml"
+    if toml_file.exists():
+        has_nav2 = False
+        has_nav3 = False
+        for line in toml_file.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            if "androidx.navigation3" in stripped:
+                has_nav3 = True
+            if "navigation-compose" in stripped:
+                has_nav2 = True
+        if has_nav2 and not has_nav3:
+            return True
+
+    return False
+
+
 def detect_agp_version(output_dir: Path, cli_agp: str | None = None) -> tuple[str, bool]:
     """
     Detect AGP version from CLI flag or existing gradle/libs.versions.toml.
@@ -1570,9 +1609,9 @@ def generate_gradle_sync_artifacts(
         verif_lines.append(f"{step_num}. Compile Feature Detail UI (ViewModels, Compose Screens, Routes):")
         verif_lines.append(f"   ./gradlew :feature:{kebab}-detail:compileDebugKotlin\n")
         step_num += 1
-        verif_lines.append(f"{step_num}. Verify Feature NavGraph Entry in AppNavHost:")
-        verif_lines.append(f"   - Ensure :feature:{kebab}-list and :feature:{kebab}-detail have corresponding NavGraph entries registered in `AppNavHost` following `app-navigation/assets/NavHostNestedNavGraphTemplate.md`.")
-        verif_lines.append(f"   - Verify that `app-integration/{pascal}NavGraph.kt` or nested `navigation<{pascal}Graph>` is wired into the root `AppNavHost` navigation graph.\n")
+        verif_lines.append(f"{step_num}. Verify Feature Route Registration in Root Navigation:")
+        verif_lines.append(f"   - Default (Navigation 3): Ensure :feature:{kebab}-list and :feature:{kebab}-detail have `entry<{pascal}*NavKey>` registrations in `AppNav.kt` following `app-navigation/assets/AppNavComposableTemplate_Navigation3.md`.")
+        verif_lines.append(f"   - Existing Navigation 2 projects only: Ensure nested `navigation<{pascal}Graph>` is wired into `AppNavHost.kt` following `app-navigation/assets/NavHostNestedNavGraphTemplate.md`.\n")
         step_num += 1
         verif_lines.append(f"{step_num}. Assemble Application Binary:")
         verif_lines.append("   ./gradlew :app:assembleDebug\n")
@@ -2194,7 +2233,10 @@ dependencies {{
         app_nav_dir = output_dir / "app-integration"
         app_pkg_prefix = "package com.example.fooapp.navigation"
 
-    nav_graph = f"""{app_pkg_prefix}
+    use_nav2 = detect_existing_navigation2(output_dir)
+    if use_nav2:
+        print("  [INFO] Existing Navigation 2 detected; preserving NavHostNestedNavGraphTemplate.")
+        nav_graph = f"""{app_pkg_prefix}
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -2217,9 +2259,9 @@ fun NavGraphBuilder.{kebab}NavGraph(
     }}
 }}
 """
-    write_file(app_nav_dir / f"{pascal}NavGraph.kt", nav_graph)
+        write_file(app_nav_dir / f"{pascal}NavGraph.kt", nav_graph)
 
-    app_nav_host = f"""{app_pkg_prefix}
+        app_nav_host = f"""{app_pkg_prefix}
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
@@ -2256,7 +2298,81 @@ fun AppNavHost(controller: NavHostController) {{
     }}
 }}
 """
-    write_file(app_nav_dir / "AppNavHost.kt", app_nav_host)
+        write_file(app_nav_dir / "AppNavHost.kt", app_nav_host)
+        generated_nav_files = [f"{pascal}NavGraph.kt", "AppNavHost.kt"]
+    else:
+        camel_feature = to_camel_accessor(kebab, "")
+        nav_entries = f"""{app_pkg_prefix}
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import {package}.ui.{pascal}DetailRoute
+import {package}.ui.{pascal}ListRoute
+import kotlinx.serialization.Serializable
+
+@Serializable data object {pascal}ListNavKey : NavKey
+@Serializable data class {pascal}DetailNavKey(val itemId: String) : NavKey
+
+fun EntryProviderScope<NavKey>.{camel_feature}NavEntries(
+    backStack: NavBackStack<NavKey>,
+) {{
+    entry<{pascal}ListNavKey> {{
+        {pascal}ListRoute(
+            onItemClick = {{ itemId -> backStack.add({pascal}DetailNavKey(itemId)) }},
+        )
+    }}
+    entry<{pascal}DetailNavKey> {{ key ->
+        {pascal}DetailRoute(
+            itemId = key.itemId,
+            onBackClick = {{ backStack.removeLastOrNull() }},
+        )
+    }}
+}}
+"""
+        write_file(app_nav_dir / f"{pascal}NavEntries.kt", nav_entries)
+
+        app_nav = f"""{app_pkg_prefix}
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+
+/**
+ * Root Navigation 3 AppNav (default) following
+ * app-navigation/assets/AppNavComposableTemplate_Navigation3.md.
+ */
+@Composable
+fun AppNav(
+    modifier: Modifier = Modifier,
+    backStack: NavBackStack<NavKey> = rememberNavBackStack({pascal}ListNavKey),
+) {{
+    Scaffold(modifier = modifier) {{ innerPadding ->
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.padding(innerPadding),
+            onBack = {{ backStack.removeLastOrNull() }},
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {{
+                {camel_feature}NavEntries(backStack = backStack)
+            }},
+        )
+    }}
+}}
+"""
+        write_file(app_nav_dir / "AppNav.kt", app_nav)
+        generated_nav_files = [f"{pascal}NavEntries.kt", "AppNav.kt"]
 
     if not app_dir.is_dir():
         main_activity_tmpl = repo_root / "arch-hilt-dependency-injection/assets/AndroidEntryPointTemplate_MainActivity.md"
@@ -2292,8 +2408,8 @@ dependencies {{
                 write_file(app_gradle, existing_gradle)
                 print("  [OK] Updated app/build.gradle.kts with feature module dependencies")
 
-    print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/{pascal}NavGraph.kt")
-    print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/AppNavHost.kt")
+    for nav_file in generated_nav_files:
+        print(f"  [OK] Generated {app_nav_dir.relative_to(output_dir)}/{nav_file}")
     print("  [OK] Stage 5 App integration completed.\n")
 
     # =========================================================================

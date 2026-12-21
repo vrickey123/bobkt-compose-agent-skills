@@ -208,3 +208,26 @@ scenarios:
       - `di/AppContainer.kt`: `AppContainer` + `DefaultAppContainer` sharing one `OkHttpClient`
       - `feature/stocks/{api,data,ui}`: `Stock`, `StocksRepository`, `NetworkFirstStocksRepository`, `StocksViewModel`, `StocksScreen`
       - `MainActivity.kt`: `val viewModel = viewModel { StocksViewModel(container.stocksRepository) }`
+
+  - name: default_navigation3_unless_nav2_present
+    prompt: |
+      Scaffold navigation for a new Forecast feature in a greenfield Compose app with no existing navigation library.
+    expected_patterns:
+      - "NavKey"
+      - "rememberNavBackStack"
+      - "NavDisplay"
+      - "entryProvider"
+      - "rememberViewModelStoreNavEntryDecorator"
+    forbidden_patterns:
+      - "NavHost\\("
+      - "androidx\\.navigation\\.compose"
+    tags:
+      - scaffolding
+      - navigation3
+      - default
+    mock_response: |
+      # Navigation 3 Default Registration: Forecast
+
+      No existing Navigation 2 dependency detected; defaulting to Navigation 3 (`AppNavComposableTemplate_Navigation3.md`):
+      - `ForecastListNavKey : NavKey` (`@Serializable`)
+      - `AppNav` using `rememberNavBackStack(ForecastListNavKey)`, `NavDisplay`, `rememberViewModelStoreNavEntryDecorator()`, and `entryProvider { entry<ForecastListNavKey> { ... } }`
