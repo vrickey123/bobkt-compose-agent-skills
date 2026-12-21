@@ -36,7 +36,7 @@ Brief 1-2 sentence description of the component's single responsibility and arch
 | `id` | `String` | Required | — | Unique entity identifier (UUID or server slug). |
 | `createdAt` | `Instant` | Required | — | UTC creation timestamp. |
 | `payload` | `String?` | Nullable | `null` | Optional serialized metadata or request body. |
-| `counters` | `Counters` | Required | `Counters()` | Aggregate counts (likes, comments, views). |
+| `counters` | `FooCounters` | Required | `FooCounters()` | Aggregate counts (likes, comments). |
 
 ---
 
