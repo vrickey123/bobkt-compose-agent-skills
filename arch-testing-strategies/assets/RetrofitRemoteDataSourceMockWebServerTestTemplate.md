@@ -62,11 +62,10 @@ class RetrofitRemoteDataSourceMockWebServerTest {
               "items": [
                 {
                   "id": "item-1",
-                  "title": "Mock Title",
                   "content": "Mock Body Content"
                 }
               ],
-              "nextCursor": "cursor-2"
+              "next_cursor": "cursor-2"
             }
         """.trimIndent()
 
@@ -83,6 +82,8 @@ class RetrofitRemoteDataSourceMockWebServerTest {
         assertEquals("/v1/items?limit=10", recordedRequest.path)
         assertEquals(1, result.items.size)
         assertEquals("item-1", result.items[0].id)
+        assertEquals("Mock Body Content", result.items[0].content)
+        assertEquals("cursor-2", result.nextCursor)
     }
 
     @Test

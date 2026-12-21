@@ -140,7 +140,7 @@ components:
   schemas:
     Item:
       type: object
-      required: [id, author_id, created_at, content, counters, my_actions]
+      required: [id]
       properties:
         id:
           type: string
@@ -149,22 +149,9 @@ components:
         created_at:
           type: string
           format: date-time
+          nullable: true
         content:
           type: string
-        counters:
-          type: object
-          required: [likes, comments]
-          properties:
-            likes:
-              type: integer
-            comments:
-              type: integer
-        my_actions:
-          type: object
-          required: [liked]
-          properties:
-            liked:
-              type: boolean
         image_url:
           type: string
           nullable: true
@@ -172,6 +159,12 @@ components:
           type: number
           format: float
           nullable: true
+        likes:
+          type: integer
+          format: int64
+        comments:
+          type: integer
+          format: int64
 
 security:
   - BearerAuth: []

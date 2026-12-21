@@ -29,31 +29,31 @@ The REST API defines the authoritative remote wire contracts for feed retrieval,
 ### `NetworkItemsPage` (`Wire Model`)
 *JSON schema returned by `GET /v1/items`.*
 
-| Field | JSON / Kotlin Type | Required / Nullable | Description |
+| Field (JSON) | JSON / Kotlin Type | Required / Nullable | Description |
 | :--- | :--- | :--- | :--- |
 | `items` | `Array<NetworkItem>` | Required | Array of wire item models. |
-| `nextCursor` | `String?` | Nullable | Opaque token for subsequent page; null when end of feed is reached. |
+| `nextCursor` (`next_cursor`) | `String?` | Nullable | Opaque token for subsequent page; null when end of feed is reached. |
 
 ### `NetworkItem` (`Wire Model`)
 *JSON schema representing individual item on wire.*
 
-| Field | JSON / Kotlin Type | Required / Nullable | Description |
+| Field (JSON) | JSON / Kotlin Type | Required / Nullable | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | Required | Unique server-assigned entity ID. |
-| `authorId` | `String` | Required | Author user ID. |
-| `createdAt` | `String` (ISO 8601) | Required | Creation timestamp. |
-| `title` | `String` | Required | Item title or headline. |
-| `likeCount` | `Long` | Required | Server-calculated total like count. |
-| `commentCount` | `Long` | Required | Server-calculated total comment count. |
-| `imageUrl` | `String?` | Nullable | CDN asset URL. |
-| `imageAspectRatio` | `Float?` | Nullable | Pre-computed aspect ratio. |
+| `authorId` (`author_id`) | `String` | Optional | Author user ID (default `""`). |
+| `createdAt` (`created_at`) | `String?` (ISO 8601) | Nullable | Optional creation timestamp. |
+| `content` | `String` | Optional | Plain item text content for Pattern 1 feed cards (default `""`). |
+| `imageUrl` (`image_url`) | `String?` | Nullable | CDN asset URL (`null` when text-only). |
+| `imageAspectRatio` (`image_aspect_ratio`) | `Float?` | Nullable | Pre-computed aspect ratio. |
+| `likes` | `Long` | Optional | Server-calculated total like count (default `0L`). |
+| `comments` | `Long` | Optional | Server-calculated total comment count (default `0L`). |
 
 ### `NetworkOutboxActionRequest` (`Wire Model`)
 *JSON payload sent to `POST /v1/items/{itemId}/actions`.*
 
-| Field | JSON / Kotlin Type | Required / Nullable | Description |
+| Field (JSON) | JSON / Kotlin Type | Required / Nullable | Description |
 | :--- | :--- | :--- | :--- |
-| `actionId` | `String` | Required | Client-generated UUID idempotency key matching the HTTP header. |
+| `actionId` (`action_id`) | `String` | Required | Client-generated UUID idempotency key matching the HTTP header. |
 | `kind` | `String` | Required | Action discriminator string (`LIKE`, `UNLIKE`, `COMMENT`). |
 | `payload` | `String?` | Nullable | Optional action body payload. |
 

@@ -2,32 +2,23 @@
 package com.example.fooapp.core.network.model
 
 import kotlinx.datetime.Instant
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@Serializable
-data class Counters(
-    val likes: Long = 0L,
-    val comments: Long = 0L
-)
-
-@Serializable
-data class MyActions(
-    val liked: Boolean = false
-)
-
-@Serializable
-sealed interface ItemContent {
-    @Serializable
-    data class Text(val text: String) : ItemContent
-}
-
+/**
+ * Authoritative wire DTO representing a single item returned by the API.
+ * Domain value objects (`FooCounters`, `FooActions`) belong in
+ * `:feature:*-api` and are constructed in `FooItemMapper`.
+ */
 @Serializable
 data class NetworkItem(
     val id: String,
-    val authorId: String,
-    val createdAt: Instant,
-    val content: ItemContent,
-    val counters: Counters = Counters(),
-    val myActions: MyActions = MyActions(),
+    @SerialName("author_id") val authorId: String = "",
+    @SerialName("created_at") val createdAt: Instant? = null,
+    val content: String = "",
+    @SerialName("image_url") val imageUrl: String? = null,
+    @SerialName("image_aspect_ratio") val imageAspectRatio: Float? = null,
+    val likes: Long = 0L,
+    val comments: Long = 0L,
 )
 ```

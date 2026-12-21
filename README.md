@@ -135,6 +135,8 @@ Project's Multi-Module Templates:
 1. [Pattern 1: Shared FooItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern1_Shared-FooItemsRepository.md)
 2. [Pattern 2: Separate FooDetailItemsRepository](arch-multi-module-project-structure/assets/MultiModuleProjectStructureTemplate_Pattern2_Separate-FooDetailItemsRepository.md)
 
+See [Pattern 1 vs. Pattern 2 Content Modeling](data-model/references/pattern1-vs-pattern2-content-modeling.md) for why Pattern 1 uses plain `content: String` while Pattern 2 owns polymorphic content blocks (`DetailInsetItem`).
+
 ```
     project-root/
     ├── app/                      # Client App

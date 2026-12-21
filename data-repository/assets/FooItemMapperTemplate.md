@@ -1,20 +1,19 @@
 ```kotlin
 package com.example.fooapp.feature.foo_list.data.mapper
 
+import com.example.fooapp.core.database.entity.ItemEntity
 import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
-import com.example.fooapp.core.database.entity.ItemEntity
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
-import com.example.fooapp.feature.foo_list.api.model.FooItemContent
 import kotlinx.datetime.Instant
 
 /**
  * Three-Model Layout Mappers (Return Zero Architecture).
  *
  * Non-negotiable boundary discipline:
- * - [NetworkItem] / [NetworkItemsPage]: Network wire contract as the server ships it.
+ * - [NetworkItem] / [NetworkItemsPage]: Flat network wire DTO as the server ships it.
  * - [ItemEntity]: SQLite on-disk cache schema that survives migrations.
  * - [FooItem]: Clean domain model consumed by UI and UseCases.
  */
@@ -26,14 +25,13 @@ import kotlinx.datetime.Instant
 fun NetworkItem.toEntity(): ItemEntity = ItemEntity(
     id = id,
     authorId = authorId,
-    createdAt = createdAt,
-    contentText = when (content) {
-        is FooItemContent.Text -> content.text
-        else -> content.toString()
-    },
-    likesCount = counters.likes,
-    commentsCount = counters.comments,
-    isLiked = actions.liked
+    createdAt = createdAt ?: Instant.fromEpochMilliseconds(0),
+    contentText = content,
+    likesCount = likes,
+    commentsCount = comments,
+    isLiked = false,
+    imageUrl = imageUrl,
+    imageAspectRatio = imageAspectRatio,
 )
 
 fun List<NetworkItem>.toEntities(): List<ItemEntity> = map { it.toEntity() }
@@ -46,14 +44,16 @@ fun ItemEntity.toDomain(): FooItem = FooItem(
     id = id,
     authorId = authorId,
     createdAt = createdAt,
-    content = FooItemContent.Text(contentText),
+    content = contentText,
     counters = FooCounters(
-        likes = likesCount,
-        comments = commentsCount
+        likes = likesCount.toInt(),
+        comments = commentsCount.toInt(),
     ),
     actions = FooActions(
-        liked = isLiked
-    )
+        liked = isLiked,
+    ),
+    imageUrl = imageUrl,
+    imageAspectRatio = imageAspectRatio,
 )
 
 fun List<ItemEntity>.toDomain(): List<FooItem> = map { it.toDomain() }
@@ -65,9 +65,14 @@ fun List<ItemEntity>.toDomain(): List<FooItem> = map { it.toDomain() }
 fun NetworkItem.toDomain(): FooItem = FooItem(
     id = id,
     authorId = authorId,
-    createdAt = createdAt,
+    createdAt = createdAt ?: Instant.fromEpochMilliseconds(0),
     content = content,
-    counters = counters,
-    actions = actions
+    counters = FooCounters(
+        likes = likes.toInt(),
+        comments = comments.toInt(),
+    ),
+    actions = FooActions(liked = false),
+    imageUrl = imageUrl,
+    imageAspectRatio = imageAspectRatio,
 )
 ```

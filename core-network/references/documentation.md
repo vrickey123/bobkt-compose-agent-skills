@@ -29,23 +29,22 @@ The `RemoteDataSource` is built on OkHttp + Retrofit and serves as the network g
 ## Data Models & Schema
 
 ### `NetworkItemsPage` (Pagination Envelope)
-| Field | Type | Required | Description |
+| Field (JSON) | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `items` | `List<NetworkItem>` | Yes | List of feed items for the requested page window. |
-| `nextCursor` | `String?` | No | Opaque server-minted cursor token for requesting the next page window (`APPEND`). `null` when end of feed is reached. |
+| `nextCursor` (`next_cursor`) | `String?` | No | Opaque server-minted cursor token for requesting the next page window (`APPEND`). `null` when end of feed is reached. |
 
 ### `NetworkItem` (Item Wire Model)
-| Field | Type | Required | Description |
+| Field (JSON) | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | Yes | Unique server-side identifier for the item (UUID or slug). |
-| `authorId` | `String` | Yes | User ID of the content creator. |
-| `createdAt` | `Instant` | Yes | ISO-8601 creation timestamp. |
-| `title` | `String` | Yes | Body content / title of the post. |
-| `likeCount` | `Long` | Yes | Total aggregate likes counter. |
-| `commentCount` | `Long` | Yes | Total aggregate comments counter. |
-| `liked` | `Boolean` | Yes | Whether the authenticated user has liked this item. |
-| `imageUrl` | `String?` | No | Optional URL to remote hero image asset. |
-| `imageAspectRatio` | `Float?` | No | Pre-computed image width/height aspect ratio to prevent Cumulative Layout Shift (CLS). |
+| `authorId` (`author_id`) | `String` | No | User ID of the content creator (default `""`). |
+| `createdAt` (`created_at`) | `Instant?` | No | Optional ISO-8601 creation timestamp. |
+| `content` | `String` | No | Plain item text content for Pattern 1 feed cards (default `""`). |
+| `imageUrl` (`image_url`) | `String?` | No | Optional URL to remote hero image asset (`null` when text-only). |
+| `imageAspectRatio` (`image_aspect_ratio`) | `Float?` | No | Pre-computed image width/height aspect ratio to prevent Cumulative Layout Shift (CLS). |
+| `likes` | `Long` | No | Total aggregate likes counter (default `0L`). |
+| `comments` | `Long` | No | Total aggregate comments counter (default `0L`). |
 
 ### `NetworkOutboxActionRequest` (Mutation Request)
 | Field | Type | Required | Description |
