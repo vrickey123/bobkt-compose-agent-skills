@@ -336,6 +336,13 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             data_repo = out_path / "feature" / "article-data" / "src" / "main" / "kotlin" / "com" / "example" / "fooapp" / "feature" / "article" / "data" / "repository" / "OfflineFirstArticlesRepository.kt"
             self.assertTrue(data_repo.exists())
 
+            # Feature-data Android library aligns annotation-experimental via androidx-core-ktx
+            data_gradle = (out_path / "feature" / "article-data" / "build.gradle.kts").read_text(encoding="utf-8")
+            self.assertIn("implementation(libs.androidx.core.ktx)", data_gradle)
+            self.assertIn("version = release(37)", data_gradle)
+            self.assertIn("minorApiLevel = 2", data_gradle)
+            self.assertNotIn("compileSdk = 35", data_gradle)
+
             # Module registration check: individual modules included, no monolithic module
             settings_snippet = (out_path / "gradle-sync" / "settings_gradle_snippet.txt").read_text(encoding="utf-8")
             self.assertIn('include(":feature:article-list")', settings_snippet)
@@ -445,6 +452,10 @@ class TestRetrofit3MigrationVerification(unittest.TestCase):
             self.assertIn('name = "kotlinx-coroutines-test"', toml)
             self.assertNotIn("jakewharton", toml.lower())
 
+            self.assertIn("implementation(libs.androidx.core.ktx)", net_gradle)
+            self.assertIn("version = release(37)", net_gradle)
+            self.assertIn("minorApiLevel = 2", net_gradle)
+            self.assertNotIn("compileSdk = 35", net_gradle)
             self.assertIn("api(libs.okhttp)", net_gradle)
             self.assertIn("implementation(libs.retrofit)", net_gradle)
             self.assertIn("implementation(libs.retrofit.converter.kotlinx.serialization)", net_gradle)

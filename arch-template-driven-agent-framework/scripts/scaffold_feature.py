@@ -688,7 +688,11 @@ dependencies {
 
 android {{
     namespace = "com.example.fooapp.core.design_system"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -742,7 +746,11 @@ fun AppTheme(
 
 android {{
     namespace = "com.example.fooapp.core.ui"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -804,7 +812,11 @@ fun localProp(key: String): String =
 
 android {{
     namespace = "com.example.fooapp.core.network"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -819,6 +831,7 @@ android {{
 dependencies {{
     implementation(projects.core.model)
     implementation(projects.core.utils)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
@@ -994,7 +1007,11 @@ import javax.inject.Singleton
 
 android {{
     namespace = "com.example.fooapp.core.database"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -1127,7 +1144,11 @@ object DatabaseHiltModule {{
 
 android {{
     namespace = "com.example.fooapp.core.outbox"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -1929,7 +1950,11 @@ dependencies {
 
 android {{
     namespace = "{package}.data"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -1942,6 +1967,7 @@ dependencies {{
     implementation(projects.core.network)
     implementation(projects.core.outboxDispatcher)
 
+    implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
 
@@ -2081,7 +2107,11 @@ dependencies {{
 
 android {{
     namespace = "{package}.list"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
@@ -2151,7 +2181,11 @@ dependencies {{
 
 android {{
     namespace = "{package}.detail"
-    compileSdk = 35
+    compileSdk {{
+        version = release(37) {{
+            minorApiLevel = 2
+        }}
+    }}
 
     defaultConfig {{
         minSdk = 24
