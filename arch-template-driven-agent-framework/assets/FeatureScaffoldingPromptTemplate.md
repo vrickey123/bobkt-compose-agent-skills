@@ -59,7 +59,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
    - **For List Feature**: Scaffold `:feature:{{$featureNameKebab}}-list` containing UI State (`{{$featureNamePascal}}ListUiState`), ViewModel (`{{$featureNamePascal}}ListViewModel` with `WhileSubscribed(5_000)`), stateless Screen (`{{$featureNamePascal}}ListScreen`, zero internal `Scaffold`), Route, and Card. Depends on `:feature:{{$featureNameKebab}}-list-api`, `:core:ui`. NEVER depends on `-data`.
    - **For Detail Feature (Pattern 1)**: Scaffold `:feature:{{$featureNameKebab}}-detail` containing Detail UI State (`{{$featureNamePascal}}DetailUiState`), ViewModel (`{{$featureNamePascal}}DetailViewModel`), stateless Screen (`{{$featureNamePascal}}DetailScreen`), and Route. Consumes shared `FooItemsRepository` from `:feature:{{$featureNameKebab}}-list-api`.
 5. **Stage 5: App Module Integration (`:app`)**:
-   - Navigation graph registration in `AppNavHost.kt` and root Hilt assembly.
+   - Navigation registration in `AppNav.kt` (defaulting to **Navigation 3** `NavDisplay` + `entryProvider` via `AppNavComposableTemplate_Navigation3.md` / `Nav3ModularHiltInstallerTemplate.md`, or preserving **Navigation 2** `AppNavHost.kt` + `NavHostNestedNavGraphTemplate.md` only when `navigation-compose` / `NavHost` is already used in the project) and root DI assembly.
 6. **Stage 6: Project Gradle Sync & Verification**:
    - Configure root build files (`enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` in `settings.gradle.kts`, plugin classpath declarations with `apply false` in root `build.gradle.kts`, and `gradle/libs.versions.toml`).
    - Register all modules in `settings.gradle.kts` and verify with sequential bottom-up compilation.
@@ -81,6 +81,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
      _Pattern 2: Detail Prompt_: `"Scaffold a new 'Article' detail feature using a detail item model with bobkt templates."` &rarr; MUST ONLY be used when the prompt explicitly requests `"detail item model"` (or `"dedicated detail model"`). Builds `:feature:{{$featureNameKebab}}-detail` with dedicated `FooDetail` repository/DAO/screens.
 9. **AppDatabase Database Name Customization**: In `AppDatabaseHiltModule` (or `DatabaseHiltModule`), the database file name passed to `Room.databaseBuilder` MUST NOT be equal to `"fooApp-appdatabase.db"`. The placeholder `"fooApp"` MUST be replaced with the consuming project's app name (e.g., `"{{$featureNameCamel}}App-appdatabase.db"` or `"${appName}-appdatabase.db"`).
 10. **Core Infrastructure Verification & Registration**: Verify that all `:core:*` modules (`:core:utils`, `:core:network`, `:core:database`, `:core:outbox-dispatcher`, `:core:ui`, `:core:design-system`) possess valid `build.gradle.kts` files and are registered via `include(":core:*")` in `settings.gradle.kts`. If `:core` modules are missing, scaffold them before proceeding. Ensure root `gradle/libs.versions.toml` and root `build.gradle.kts` declare all required plugins and dependencies with `apply false`.
+11. **Navigation 3 Default (Preserve Existing Navigation 2)**: Default to **Navigation 3** (`androidx.navigation3`, `NavDisplay`, `NavKey`, `rememberNavBackStack`, `entryProvider`, `rememberViewModelStoreNavEntryDecorator`) for greenfield projects and projects without an existing navigation library. Only use **Navigation 2** (`androidx.navigation:navigation-compose`, `NavHost`, `NavHostNestedNavGraphTemplate.md`) when Navigation 2 is already used in the project (`gradle/libs.versions.toml` or existing `navigation/` sources) or explicitly requested. Never mix Navigation 2 and Navigation 3 in the same project.
 
 ### Bottom-Up Template Substitution Table (Default: Pattern 1 - Shared Item Model):
 
@@ -128,8 +129,8 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 #### Stage 5: App Module (`:app`) Integration
 | Target File | Description |
 |:---|:---|
-| `app/src/main/kotlin/.../navigation/{{$featureNamePascal}}NavGraph.kt` | Feature navigation graph extension function |
-| `app/src/main/kotlin/.../navigation/AppNavHost.kt` | Root AppNavHost registering nested feature NavGraph following `app-navigation/assets/NavHostNestedNavGraphTemplate.md` |
+| `app/src/main/kotlin/.../navigation/{{$featureNamePascal}}NavEntries.kt` *(Nav 3 default)* or `{{$featureNamePascal}}NavGraph.kt` *(existing Nav 2)* | Feature navigation entry installer (`EntryProviderScope<NavKey>` / `EntryProviderInstaller`) or Nav 2 `NavGraphBuilder` extension |
+| `app/src/main/kotlin/.../navigation/AppNav.kt` *(Nav 3 default)* or `AppNavHost.kt` *(existing Nav 2)* | Root navigation shell defaulting to Navigation 3 (`app-navigation/assets/AppNavComposableTemplate_Navigation3.md` / `Nav3ModularHiltInstallerTemplate.md`), or preserving Navigation 2 (`app-navigation/assets/NavHostNestedNavGraphTemplate.md`) only when Navigation 2 is already used in the project |
 
 #### Stage 6: Project Gradle Sync & Build Configuration
 | Target File | Description |

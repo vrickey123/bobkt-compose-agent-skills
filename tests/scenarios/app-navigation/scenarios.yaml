@@ -4,10 +4,81 @@ config:
   temperature: 0.3
 
 scenarios:
+  - name: navigation3_default_navdisplay_registration
+    prompt: |
+      Scaffold root AppNav and type-safe list/detail routes for a greenfield Compose app
+      with no existing navigation library.
+    expected_patterns:
+      - "@Serializable"
+      - ": NavKey"
+      - "rememberNavBackStack"
+      - "NavDisplay"
+      - "rememberViewModelStoreNavEntryDecorator"
+      - "entryProvider"
+    forbidden_patterns:
+      - "NavHost\\("
+      - "rememberNavController"
+      - 'composable\("detail/'
+    tags:
+      - navigation
+      - navigation3
+      - default
+      - routes
+    mock_response: |
+      package com.example.fooapp.navigation
+
+      import androidx.compose.foundation.layout.padding
+      import androidx.compose.material3.Scaffold
+      import androidx.compose.runtime.Composable
+      import androidx.compose.ui.Modifier
+      import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+      import androidx.navigation3.runtime.NavBackStack
+      import androidx.navigation3.runtime.NavKey
+      import androidx.navigation3.runtime.entryProvider
+      import androidx.navigation3.runtime.rememberNavBackStack
+      import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+      import androidx.navigation3.ui.NavDisplay
+      import com.example.fooapp.feature.foo_detail.FooDetailRoute
+      import com.example.fooapp.feature.foo_list.FooListRoute
+      import kotlinx.serialization.Serializable
+
+      @Serializable
+      data object FooListNavKey : NavKey
+
+      @Serializable
+      data class FooDetailNavKey(val itemId: String) : NavKey
+
+      @Composable
+      fun AppNav(
+          modifier: Modifier = Modifier,
+          backStack: NavBackStack<NavKey> = rememberNavBackStack(FooListNavKey),
+      ) {
+          Scaffold(modifier = modifier) { innerPadding ->
+              NavDisplay(
+                  backStack = backStack,
+                  modifier = Modifier.padding(innerPadding),
+                  onBack = { backStack.removeLastOrNull() },
+                  entryDecorators = listOf(
+                      rememberSaveableStateHolderNavEntryDecorator(),
+                      rememberViewModelStoreNavEntryDecorator(),
+                  ),
+                  entryProvider = entryProvider {
+                      entry<FooListNavKey> {
+                          FooListRoute(onFooItemClick = { id -> backStack.add(FooDetailNavKey(id)) })
+                      }
+                      entry<FooDetailNavKey> { key ->
+                          FooDetailRoute(itemId = key.itemId, onBackClick = { backStack.removeLastOrNull() })
+                      }
+                  },
+              )
+          }
+      }
+
   - name: typesafe_navigation_route_registration
     prompt: |
-      Define a type-safe Serializable route FooDetailRoute(val itemId: String)
-      and register it in NavGraphBuilder using type-safe composable<FooDetailRoute>.
+      In a project already using Jetpack Navigation 2 (navigation-compose), define a type-safe
+      Serializable route FooDetailRoute(val itemId: String) and register it in NavGraphBuilder
+      using type-safe composable<FooDetailRoute>.
     expected_patterns:
       - "@Serializable"
       - "data class FooDetailRoute"

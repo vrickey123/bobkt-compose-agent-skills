@@ -1,6 +1,6 @@
 # AppNav Composable (App)
 
-The `AppNav` composable is the root navigation container and orchestrator. It owns the application's single root `Scaffold`, coordinates the backstack via `NavHost`, and resolves type-safe `@Serializable` destinations across feature boundaries.
+The `AppNav` composable is the root navigation container and orchestrator. It owns the application's single root `Scaffold`, defaults to **Google Navigation 3** (`NavDisplay` + `rememberNavBackStack` + `entryProvider`) unless Jetpack Navigation 2 (`navigation-compose` / `NavHost`) is already used in the project, and resolves type-safe `@Serializable` destinations across feature boundaries.
 
 ---
 
@@ -18,9 +18,9 @@ The `AppNav` composable is the root navigation container and orchestrator. It ow
 
 | Composable / Component | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `AppNav` | `navController: NavHostController = rememberNavController()` | `Unit` | `@Composable` (Main) | Root container hosting single `Scaffold`, bottom navigation bar, and feature `NavHost`. |
-| `FooList` | None | `data object` | Pure Object | Type-safe `@Serializable` destination route representing the main item list. |
-| `FooDetail` | `itemId: String` | `data class` | Pure Data Class | Type-safe `@Serializable` destination route passing required entity identifier. |
+| `AppNav` | `backStack: NavBackStack<NavKey> = rememberNavBackStack(FooListNavKey)` | `Unit` | `@Composable` (Main) | Root container hosting single `Scaffold`, bottom bar, and Navigation 3 `NavDisplay` (or `NavHost` when Navigation 2 is already in use). |
+| `FooListNavKey` | None | `data object : NavKey` | Pure Object | Type-safe `@Serializable` Navigation 3 key representing the main item list. |
+| `FooDetailNavKey` | `itemId: String` | `data class : NavKey` | Pure Data Class | Type-safe `@Serializable` Navigation 3 key passing required entity identifier. |
 
 ---
 
@@ -125,7 +125,8 @@ Google Navigation 3 (`androidx.navigation3`) introduces a decoupled, observable 
 | **Nested Scaffolds in Screens** | Introduces duplicate insets, conflicting padding, and overlapping bars. | Keep a single root `Scaffold` in `AppNav` and pass `contentPadding`. |
 | **Fetching Arguments Inside Children** | Tightly couples child composables to navigation backstack. | Extract arguments in ViewModel via `SavedStateHandle` or at `*Route` boundary. |
 | **Tight Cross-Feature Graph Coupling** | `:feature:foo-list` importing `:feature:foo-detail` breaks Clean Architecture modularity. | Use Hilt multibinding `EntryProviderInstaller` with decoupled `Navigator`. |
-| **Orphan Feature UI Modules** | Omitting a feature UI module's NavGraph entry from `AppNavHost` makes its screens unreachable. | Register every feature UI module as a nested NavGraph in `AppNavHost` following `NavHostNestedNavGraphTemplate.md`. |
+| **Orphan Feature UI Modules** | Omitting a feature UI module's route/entry from root navigation makes its screens unreachable. | Register every feature UI in `AppNav` via Navigation 3 `entry<*NavKey>` / `EntryProviderInstaller` by default, or nested `NavHost` (`NavHostNestedNavGraphTemplate.md`) when Navigation 2 is already used. |
+| **Mixing Nav 2 & Nav 3** | Dual navigation runtimes cause conflicting backstacks and bloated dependencies. | Default to Navigation 3 on greenfield projects; preserve Navigation 2 only when `navigation-compose` / `NavHost` is already present. |
 
 ## Implementation Patterns & Templates
 - [AppNavComposableTemplate_Navigation2.md](../assets/AppNavComposableTemplate_Navigation2.md)

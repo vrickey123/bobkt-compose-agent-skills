@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.fooapp.feature.foo_detail.FooDetailRoute
 import com.example.fooapp.feature.foo_list.FooListRoute
@@ -22,9 +24,11 @@ data object FooListNavKey : NavKey
 data class FooDetailNavKey(val itemId: String) : NavKey
 
 /**
- * Navigation 3 AppNav:
+ * Navigation 3 AppNav (default navigation template for new projects):
  * - Uses `rememberNavBackStack` for observable state-backed backstack history.
  * - Single root `Scaffold` hosts top/bottom bars without nested scaffold conflicts.
+ * - `entryDecorators` pair `rememberSaveableStateHolderNavEntryDecorator` with
+ *   `rememberViewModelStoreNavEntryDecorator` so ViewModels scope per NavEntry.
  * - `NavDisplay` coordinates destination rendering decoupled from controller singletons.
  * - `entryProvider` registers typed `entry<T>` content factories.
  */
@@ -42,6 +46,10 @@ fun AppNav(
             backStack = backStack,
             modifier = Modifier.padding(innerPadding),
             onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
             entryProvider = entryProvider {
                 entry<FooListNavKey> {
                     FooListRoute(
