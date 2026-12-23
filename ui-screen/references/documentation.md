@@ -18,7 +18,7 @@ and skips any unaffected UI.
 | Composable | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListRoute` | `onFooItemClick: (String) -> Unit, modifier: Modifier = Modifier, vm: FooListViewModel = hiltViewModel()` | `Unit` | `@Composable` (Main) | Stateful route destination; injects `FooListViewModel`, collects `FooListUiState` with lifecycle awareness, and hoists navigation. |
-| `FooListScreen` | `uiState: FooListUiState, isRefreshing: Boolean, onRefresh: () -> Unit, onFooItemClick: (String) -> Unit, onLikeClick: (String) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier` | `Unit` | `@Composable` (Stateless) | Pure visual function of `FooListUiState`; renders Loading, Error with retry, Empty state, or LazyColumn feed with stable keys. |
+| `FooListScreen` | `uiState: FooListUiState, onFooItemClick: (String) -> Unit, onLikeClick: (String) -> Unit, onRetry: () -> Unit, onSnackbarMessageShown: (Long) -> Unit = {}, modifier: Modifier = Modifier` | `Unit` | `@Composable` (Stateless) | Pure visual function of `FooListUiState`; renders Loading, Error with retry, Empty state, or LazyColumn feed with stable keys and overlaid `UserMessage` snackbar. |
 | `FooDetailRoute` | `onBackClick: () -> Unit, modifier: Modifier = Modifier, vm: FooDetailViewModel = hiltViewModel()` | `Unit` | `@Composable` (Main) | Stateful detail route destination; injects `FooDetailViewModel`, binds item ID, and hoists back navigation (Pattern 1). |
 | `FooDetailScreen` | `uiState: FooDetailUiState, onBackClick: () -> Unit, onLikeClick: (String) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier` | `Unit` | `@Composable` (Stateless) | Pure visual function of `FooDetailUiState`; renders full content header, engagement row, and comment list without nested scaffolds (Pattern 1). |
 | `FooDetailPattern2Route` | `onBackClick: () -> Unit, modifier: Modifier = Modifier, vm: FooDetailPattern2ViewModel = hiltViewModel()` | `Unit` | `@Composable` (Main) | Stateful detail route destination; injects `FooDetailPattern2ViewModel`, binds item ID, and hoists back navigation (Pattern 2). |
@@ -46,7 +46,7 @@ For full details and Mermaid diagrams, see [ui_hierarchy.md](ui_hierarchy.md).
 | :--- | :--- | :--- | :--- | :--- |
 | `FooListUiState.Loading` | `data object` | N/A | — | Initial state while cold cache or network head page is hydrating (<100ms). |
 | `FooListUiState.Success.items` | `List<FooItem>` | Required | — | Populated list of feed items rendered within `LazyColumn`. |
-| `FooListUiState.Success.isOffline` | `Boolean` | Required | `false` | Indicates network disconnection; triggers persistent `OfflineBanner`. |
+| `FooListUiState.Success.snackbarMessage` | `UserMessage?` | Nullable | `null` | Optional transient one-shot feedback (failed refresh/action) rendered via `SnackbarHost` and cleared by ID. |
 | `FooListUiState.Error.messageRes` | `@StringRes Int` | Required | — | Localized string resource mapped from `DataError` via `toStringRes()`. |
 
 ### `FooDetailUiState` (`UI State`)

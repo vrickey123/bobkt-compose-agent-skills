@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
@@ -77,7 +78,7 @@ class OfflineFirstFooDetailRepository @Inject constructor(
             }
             .catch { emit(Result.Error(DataError.Local.CORRUPTED)) }
             .onEach { result ->
-                l1Cache.value = l1Cache.value + (itemId to result)
+                l1Cache.update { it + (itemId to result) }
             }
             .flowOn(dispatcher)
 

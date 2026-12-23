@@ -33,7 +33,7 @@ metadata:
 5. **Pattern 1 Default**: Use `FooDetailScreenTemplate.md` by default; use `Pattern 2` only when dedicated full-content detail is requested.
 
 ## Code Templates & Assets
-- [FooListScreenTemplate.md](assets/FooListScreenTemplate.md): Feed/list screen with pull-to-refresh and LazyColumn.
+- [FooListScreenTemplate.md](assets/FooListScreenTemplate.md): Standard LCE feed/list screen with `LazyColumn`, hoisted `rememberLazyListState()`, and `UserMessage` snackbar.
 - [FooListScreenStaleWhileRevalidateTemplate.md](assets/FooListScreenStaleWhileRevalidateTemplate.md): Discriminated stale-while-revalidate list screen (`Live`, `Cached`, `Offline`, `Empty`) with state-driven snackbar.
 - [FooDetailScreenTemplate.md](assets/FooDetailScreenTemplate.md): Pattern 1 shared-model detail screen.
 - [FooDetailScreenTemplate_Pattern2.md](assets/FooDetailScreenTemplate_Pattern2.md): Pattern 2 dedicated full-content detail screen with insets.

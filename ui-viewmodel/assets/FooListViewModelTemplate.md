@@ -12,6 +12,7 @@ import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +52,7 @@ class FooListViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var initialRefresh = true
+    private var refreshJob: Job? = null
     private val _userMessage = MutableStateFlow<UserMessage?>(null)
 
     val uiState: StateFlow<FooListUiState> = combine(
@@ -76,14 +78,7 @@ class FooListViewModel @Inject constructor(
         .onStart {
             if (initialRefresh) {
                 initialRefresh = false
-                viewModelScope.launch {
-                    when (val result = refreshFooItems()) {
-                        is Result.Success -> _userMessage.value = null
-                        is Result.Error -> _userMessage.value = UserMessage(
-                            messageResId = result.error.toStringRes()
-                        )
-                    }
-                }
+                onRefresh()
             }
         }
         .stateIn(
@@ -91,6 +86,18 @@ class FooListViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = FooListUiState.Loading,
         )
+
+    fun onRefresh() {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            when (val result = refreshFooItems()) {
+                is Result.Success -> _userMessage.value = null
+                is Result.Error -> _userMessage.value = UserMessage(
+                    messageResId = result.error.toStringRes()
+                )
+            }
+        }
+    }
 
     fun onLike(itemId: String) {
         viewModelScope.launch {

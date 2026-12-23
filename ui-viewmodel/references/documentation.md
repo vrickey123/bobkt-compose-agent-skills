@@ -9,7 +9,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 | Attribute | Specification |
 | :--- | :--- |
 | **Layer & Scope** | State Management (`:feature:foo-list`, `:feature:foo-detail`) |
-| **Primary API** | `FooListViewModel`, `FooDetailViewModel`, `FooDetailPattern2ViewModel` |
+| **Primary API** | `FooListViewModel`, `FooListPullToRefreshViewModel`, `FooDetailViewModel`, `FooDetailPattern2ViewModel` |
 | **Key Collaborators** | `ObserveFooItemsUseCase`, `RefreshFooItemsUseCase`, `RefreshFooDetailUseCase`, `PerformFooActionUseCase`, `NetworkObserver`, `SavedStateHandle` |
 
 ---
@@ -18,11 +18,11 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 
 | Function / Property | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uiState` (`FooListViewModel`) | None | `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes current list LCE state; configured with `SharingStarted.WhileSubscribed(5_000)` to preserve state across rotation. |
-| `isOffline` (`FooListViewModel`) | None | `StateFlow<Boolean>` | Hot `StateFlow` (`viewModelScope`) | Exposes active connectivity state for non-blocking offline banner (Return Zero DD4). |
-| `onRefresh()` (`FooListViewModel`) | None | `Unit` | `viewModelScope.launch` | Triggers head-page refresh via `RefreshFooItemsUseCase`; toggles `isRefreshing` and maps errors via `toStringRes()`. |
-| `onLikeClicked()` (`FooListViewModel`) | `itemId: String` | `Unit` | `viewModelScope.launch` | Dispatches optimistic mutation (<16ms) via `PerformFooActionUseCase`. |
-| `onSnackbarMessageShown()` (`FooListViewModel`) | `messageId: Long` | `Unit` | Main Thread | Clears consumed `UserMessage` from state after snackbar display. |
+| `uiState` (`FooListViewModel`) | None | `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes standard LCE state (`Loading`, `Success(items, snackbarMessage)`, `Error`) with `SharingStarted.WhileSubscribed(5_000)`. |
+| `onRefresh()` / `onLike()` (`FooListViewModel`) | None / `itemId: String` | `Unit` | `viewModelScope.launch` | Runs `refreshJob`-guarded retry via `RefreshFooItemsUseCase` and optimistic likes via `PerformFooActionUseCase`; maps errors to `UserMessage`. |
+| `onSnackbarMessageShown()` (List VMs) | `messageId: Long` | `Unit` | Main Thread | Clears consumed `UserMessage` by ID after snackbar display. |
+| `isOffline` / `uiState` (`FooListPullToRefreshViewModel`) | None | `StateFlow<Boolean>` / `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Pure connectivity stream for `OfflineBanner` plus discriminated SWR state (`Live`, `Cached`, `Offline`, `Empty`). |
+| `onRefresh()` / `onLikeClicked()` (`FooListPullToRefreshViewModel`) | None / `itemId: String` | `Unit` | `viewModelScope.launch` | `refreshJob`-guarded pull-to-refresh (`try/finally`) and optimistic likes mapping failures to `UserMessage`. |
 | `uiState` (`FooDetailViewModel`) | None | `StateFlow<FooDetailUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes detail presentation model stream (`FooItemDetail`) combining item and comments (Pattern 1). |
 | `uiState` (`FooDetailPattern2ViewModel`) | None | `StateFlow<FooDetailPattern2UiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes full-content detail model stream (`FooDetail`) with polymorphic insets (Pattern 2). |
 | `onLikeClicked()` (`FooDetailViewModel`) | None | `Unit` | `viewModelScope.launch` | Dispatches optimistic like action for the current item ID bound via `SavedStateHandle`. |
@@ -65,7 +65,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 
 ```kotlin
 @HiltViewModel
-class FooListViewModel @Inject constructor(
+class FooListPullToRefreshViewModel @Inject constructor(
     observeFooItemsUseCase: ObserveFooItemsUseCase,
     private val refreshFooItemsUseCase: RefreshFooItemsUseCase,
     private val performFooActionUseCase: PerformFooActionUseCase,
@@ -128,6 +128,7 @@ A ViewModel must **never** hold a reference to an Android `Activity`, `Fragment`
 ## Implementation Patterns & Templates
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
+- [FooListViewModelTemplate_NetworkOnly.md](../assets/FooListViewModelTemplate_NetworkOnly.md)
 - [FooDetailViewModelTemplate.md](../assets/FooDetailViewModelTemplate.md)
 - [FooDetailViewModelTemplate_Pattern2.md](../assets/FooDetailViewModelTemplate_Pattern2.md)
 - [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md)

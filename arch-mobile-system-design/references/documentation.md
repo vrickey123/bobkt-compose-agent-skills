@@ -32,7 +32,7 @@ The architectural boundary contracts and data flow directions across the six sys
 | Layer | Key Components | Data / Event Direction | Contract / Interface | Concurrency / Execution Context |
 |:---|:---|:---|:---|:---|
 | **1. UI** | `FooListScreen`, `FooDetailScreen`, `FooListViewModel`, `FooDetailViewModel` | Events Down, State Up | Renders `StateFlow<UiState>`, hoists callbacks (`(FooEvent) -> Unit`) | Main Thread / `@Composable` context |
-| **2. Domain** | `GetFooItemsUseCase`, `GetFooItemDetailUseCase`, `PerformFooActionUseCase` | Intents Down, Data Up | Pure Kotlin `operator fun invoke(...)`, domain models (`FooItem`, `FooDetail`) | Structured Concurrency (`Dispatchers.Default` or caller) |
+| **2. Domain** | `ObserveFooItemsUseCase`, `RefreshFooItemsUseCase`, `GetFooItemDetailUseCase`, `PerformFooActionUseCase` | Intents Down, Data Up | Pure Kotlin `operator fun invoke(...)`, domain models (`FooItem`, `FooDetail`) | Structured Concurrency (`Dispatchers.Default` or caller) |
 | **3. Data** | `FooItemsRepository`, `FooDetailRepository` | Data Up (L1/L2), Writes Down (Outbox) | Exposes `observeItems(): Flow<List<FooItem>>`, `refresh()`, `performAction()` | `CoroutineDispatcher` (`Dispatchers.IO`) |
 | **4. Local Storage** | Room `FooItemEntityDao`, `OutboxActionDao`, L1 `StateFlow`, Coil Disk/Memory Cache | Persistence | Room `@Dao` reactive queries (`Flow<List<ItemEntity>>`), atomic transactions | SQLite thread pool (`Dispatchers.IO`) |
 | **5. Network** | `RemoteDataSource`, `OutboxDispatcher` (`SyncWorker`), `PushSyncReceiver` | Egress / Ingress | Retrofit interfaces (`getItems()`, `postAction()`), WorkManager worker | OkHttp background thread pool, WorkManager background executor |
@@ -76,7 +76,7 @@ If something is unclear, read the png image in the next section.
 ### Lifecycle & Data Flow Walkthrough
 Traces the reactive flow from launch through user interaction and background synchronization (see [Return Zero Happy Path Traces](https://returnzero.dev/study/mobile/design/android-app-template#happy-path)):
 
-1. **Cold Start**: The list `ViewModel` requests data through `GetFooItemsUseCase`, observing a cached `Flow` from `FooItemsRepository`.
+1. **Cold Start**: The list `ViewModel` observes a cached `Flow` from `FooItemsRepository` via `ObserveFooItemsUseCase` and triggers an initial background sync via `RefreshFooItemsUseCase`.
 2. **Immediate Render**: The repository synchronously emits local L1 cache or initial Room L2 records, rendering cached UI in `<100ms`.
 3. **Background Fetch**: The repository calls `refresh()` via `RemoteDataSource`. On response, a transaction writes fresh data to the Room SQLite database.
 4. **Reactive Re-emission**: Room's database invalidation triggers the observing `Flow`. The ViewModel updates `StateFlow<UiState>`, and Compose re-composes modified items.

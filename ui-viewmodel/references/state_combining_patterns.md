@@ -71,7 +71,7 @@ It is also the safe way to clear transient one-time UI state conditionally—for
 
 ```kotlin
 fun onSnackbarMessageShown(messageId: Long) {
-    userMessage.update { current ->
+    _userMessage.update { current ->
         if (current?.id == messageId) null else current
     }
 }
@@ -108,6 +108,7 @@ val state: StateFlow<LoginUiState> = _state.asStateFlow()
 | **Pure reactive stream** | Single domain `Flow` | `.map { ... }.onStart { ... }.stateIn(viewModelScope, WhileSubscribed(5_000), Loading)` | [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md) |
 | **Reactive stream + 1–2 local flags** | Domain `Flow` + 1–2 `MutableStateFlow`s | `combine(domainFlow, _flag) { ... }.stateIn(WhileSubscribed(5_000))` | [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md) |
 | **Reactive stream + 3+ local fields** | Domain `Flow` + bundled `LocalState` | `combine(domainFlow, _localState) { ... }.stateIn(WhileSubscribed(5_000))` | [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md) |
+| **Read-only network-only list** | One-shot `FetchFooItemsUseCase` (no Room / L2 cache) | Private `_uiState` + `.onStart { onRefresh() }.stateIn(WhileSubscribed(5_000), Loading)` | [FooListViewModelTemplate_NetworkOnly.md](../assets/FooListViewModelTemplate_NetworkOnly.md) |
 | **One-shot transactional screen** | Suspend calls only (no reactive `Flow`) | Private `MutableStateFlow` + `.asStateFlow()` + `.update { ... }` | [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md) |
 
 ---
@@ -118,5 +119,6 @@ val state: StateFlow<LoginUiState> = _state.asStateFlow()
 - [Return Zero UserMessage Pattern](snackbar_user_message_pattern.md)
 - [FooListViewModelTemplate.md](../assets/FooListViewModelTemplate.md)
 - [FooListPullToRefreshViewModelTemplate.md](../assets/FooListPullToRefreshViewModelTemplate.md)
+- [FooListViewModelTemplate_NetworkOnly.md](../assets/FooListViewModelTemplate_NetworkOnly.md)
 - [LoginViewModelTemplate.md](../assets/LoginViewModelTemplate.md)
 - [FooListViewModelTemplate_MVVM.md](../../arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md)

@@ -326,6 +326,32 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             self.assertFalse((list_ui / "ArticleDetailViewModel.kt").exists())
             self.assertFalse((list_ui / "ArticleDetailScreen.kt").exists())
 
+            # Verify no duplicate UiState/UserMessage in scaffolded ViewModel, clean imports, and aligned Screen/Nav/Gradle
+            list_vm_code = (list_ui / "ArticleListViewModel.kt").read_text(encoding="utf-8")
+            self.assertNotIn("sealed interface ArticleListUiState", list_vm_code)
+            self.assertNotIn("data class UserMessage", list_vm_code)
+            self.assertNotIn("performFooAction", list_vm_code)
+            self.assertNotIn("import java.util.UUID", list_vm_code)
+            self.assertIn("fun onRefresh()", list_vm_code)
+            self.assertIn("fun onSnackbarMessageShown(", list_vm_code)
+
+            list_screen_code = (list_ui / "ArticleListScreen.kt").read_text(encoding="utf-8")
+            self.assertIn("package com.example.fooapp.feature.article\n", list_screen_code)
+            self.assertIn("import com.example.fooapp.feature.article.ui.ArticleListUiState", list_screen_code)
+            self.assertIn("import com.example.fooapp.feature.article.ui.ArticleListViewModel", list_screen_code)
+            self.assertIn("onArticleItemClick", list_screen_code)
+            self.assertNotIn("isOffline", list_screen_code)
+
+            api_gradle = (out_path / "feature" / "article-api" / "build.gradle.kts").read_text(encoding="utf-8")
+            self.assertIn("api(libs.kotlinx.datetime)", api_gradle)
+
+            list_gradle = (out_path / "feature" / "article-list" / "build.gradle.kts").read_text(encoding="utf-8")
+            self.assertIn("implementation(libs.androidx.compose.ui.tooling.preview)", list_gradle)
+
+            nav_entries = (out_path / "app-integration" / "ArticleNavEntries.kt").read_text(encoding="utf-8")
+            self.assertIn("import com.example.fooapp.feature.article.ArticleListRoute", nav_entries)
+            self.assertIn("onArticleItemClick =", nav_entries)
+
             # Detail feature checks: Detail files present, list files ABSENT
             self.assertTrue((detail_ui / "ArticleDetailViewModel.kt").exists())
             self.assertTrue((detail_ui / "ArticleDetailScreen.kt").exists())
@@ -535,6 +561,120 @@ class TestRetrofit3MigrationVerification(unittest.TestCase):
         self.assertIn("DataError.Network.NOT_FOUND", mock_test_tmpl)
         self.assertIn("DataError.Network.SERVER_ERROR", mock_test_tmpl)
         self.assertIn("DataError.Network.SERIALIZATION", mock_test_tmpl)
+
+
+class TestStateFlowConventionRules(unittest.TestCase):
+    """Verifies verify_skills.py Rule 17 (atomic MutableStateFlow RMW) and Rule 18 (backing MutableStateFlow)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+
+        script_path = REPO_ROOT / "arch-testing-strategies" / "scripts" / "verify_skills.py"
+        spec = importlib.util.spec_from_file_location("verify_skills", script_path)
+        cls.verify_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.verify_module)
+
+    def test_rule_17_flags_non_atomic_stateflow_rmw_and_allows_atomic_or_compose_state(self):
+        bad_copy = """
+        class SampleViewModel : ViewModel() {
+            private val _localState = MutableStateFlow(LocalState())
+            fun refresh() {
+                _localState.value = _localState.value.copy(isRefreshing = true)
+            }
+        }
+        """
+        res_copy = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_17_atomic_stateflow_rmw(bad_copy, "BadCopy.kt", res_copy)
+        self.assertEqual(res_copy.failed, 1)
+
+        bad_compound = """
+        class CounterViewModel : ViewModel() {
+            private val _count = MutableStateFlow(0)
+            fun inc() {
+                _count.value += 1
+            }
+        }
+        """
+        res_compound = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_17_atomic_stateflow_rmw(bad_compound, "BadCompound.kt", res_compound)
+        self.assertEqual(res_compound.failed, 1)
+
+        good_code = """
+        class GoodViewModel : ViewModel() {
+            private val _localState = MutableStateFlow(LocalState())
+            private val _userMessage = MutableStateFlow<String?>(null)
+            fun refresh() {
+                _localState.update { it.copy(isRefreshing = true) }
+                _userMessage.value = null
+            }
+        }
+        @Composable
+        fun CounterChip() {
+            val count = remember { mutableStateOf(0) }
+            count.value += 1
+        }
+        """
+        res_good = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_17_atomic_stateflow_rmw(good_code, "Good.kt", res_good)
+        self.assertEqual(res_good.failed, 0, f"Unexpected Rule 17 failures: {res_good.errors}")
+        self.assertGreaterEqual(res_good.passed, 1)
+
+    def test_rule_18_enforces_private_underscore_and_adjacent_placement(self):
+        missing_underscore = """
+        class BadVm : ViewModel() {
+            private val uiState = MutableStateFlow(0)
+        }
+        """
+        res1 = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_18_viewmodel_backing_stateflow(missing_underscore, "Bad1.kt", res1)
+        self.assertEqual(res1.failed, 1)
+
+        public_flow = """
+        class BadVm : ViewModel() {
+            val uiState = MutableStateFlow(0)
+        }
+        """
+        res2 = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_18_viewmodel_backing_stateflow(public_flow, "Bad2.kt", res2)
+        self.assertEqual(res2.failed, 1)
+
+        non_adjacent = """
+        class BadVm : ViewModel() {
+            private val _uiState = MutableStateFlow(0)
+            private val _userMessage = MutableStateFlow<String?>(null)
+            val uiState: StateFlow<Int> = _uiState.asStateFlow()
+        }
+        """
+        res3 = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_18_viewmodel_backing_stateflow(non_adjacent, "Bad3.kt", res3)
+        self.assertEqual(res3.failed, 1)
+
+        good_multiline = """
+        class GoodVm : ViewModel() {
+            private val _userMessage = MutableStateFlow<String?>(null)
+
+            private val _uiState = MutableStateFlow<UiState>(
+                UiState.Loading
+            )
+            // Public immutable StateFlow directly below backing property
+            val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+        }
+        """
+        res4 = self.verify_module.VerificationResult()
+        self.verify_module.check_rule_18_viewmodel_backing_stateflow(good_multiline, "Good.kt", res4)
+        self.assertEqual(res4.failed, 0, f"Unexpected Rule 18 failures: {res4.errors}")
+        self.assertGreaterEqual(res4.passed, 3)
+
+    def test_rule_18_ignores_test_templates_with_fakes(self):
+        res = self.verify_module.VerificationResult()
+        self.verify_module.verify_architectural_rules(
+            REPO_ROOT,
+            REPO_ROOT / "arch-testing-strategies",
+            res,
+            verbose=False,
+        )
+        self.assertEqual(res.failed, 0, f"Unexpected arch-testing-strategies failures: {res.errors}")
 
 
 if __name__ == "__main__":

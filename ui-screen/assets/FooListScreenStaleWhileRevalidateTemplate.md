@@ -1,10 +1,13 @@
 ```kotlin
 package com.example.fooapp.feature.foo_list.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -18,10 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.fooapp.core.ui.component.EmptyState
@@ -31,13 +36,13 @@ import com.example.fooapp.feature.foo_list.api.model.FooItem
 
 /**
  * Stateful Route Composable for Stale-While-Revalidate + Pull-to-Refresh list screens.
- * Collects discriminated [FooListUiState] and hoists callbacks to [FooListViewModel].
+ * Collects discriminated [FooListUiState] and hoists callbacks to [FooListPullToRefreshViewModel].
  */
 @Composable
 fun FooListStaleWhileRevalidateRoute(
     onFooItemClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FooListViewModel = hiltViewModel()
+    viewModel: FooListPullToRefreshViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
@@ -71,8 +76,10 @@ fun FooListStaleWhileRevalidateScreen(
     onSnackbarMessageShown: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
     val pullRefreshState = rememberPullToRefreshState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val currentOnSnackbarMessageShown by rememberUpdatedState(onSnackbarMessageShown)
 
     val snackbarMessage = when (uiState) {
         is FooListUiState.Offline -> uiState.snackbarMessage
@@ -85,8 +92,15 @@ fun FooListStaleWhileRevalidateScreen(
     LaunchedEffect(snackbarMessage?.id) {
         if (snackbarMessage != null && messageText != null) {
             snackbarHostState.showSnackbar(messageText)
-            onSnackbarMessageShown(snackbarMessage.id)
+            currentOnSnackbarMessageShown(snackbarMessage.id)
         }
+    }
+
+    val items = when (uiState) {
+        is FooListUiState.Live -> uiState.items
+        is FooListUiState.Cached -> uiState.items
+        is FooListUiState.Offline -> uiState.items
+        is FooListUiState.Empty -> null
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -101,32 +115,22 @@ fun FooListStaleWhileRevalidateScreen(
                 state = pullRefreshState,
                 modifier = Modifier.fillMaxSize()
             ) {
-                when (uiState) {
-                    is FooListUiState.Live -> FooListItemsContent(
-                        items = uiState.items,
+                if (items != null) {
+                    FooListItemsContent(
+                        items = items,
+                        listState = listState,
                         onFooItemClick = onFooItemClick,
                         onLikeClick = onLikeClick
                     )
-                    is FooListUiState.Cached -> FooListItemsContent(
-                        items = uiState.items,
-                        onFooItemClick = onFooItemClick,
-                        onLikeClick = onLikeClick
-                    )
-                    is FooListUiState.Offline -> FooListItemsContent(
-                        items = uiState.items,
-                        onFooItemClick = onFooItemClick,
-                        onLikeClick = onLikeClick
-                    )
-                    is FooListUiState.Empty -> {
-                        // Keep verticalScroll active so pull-to-refresh gesture remains usable on empty state
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                        ) {
-                            EmptyState()
-                        }
+                } else {
+                    // Keep verticalScroll active so pull-to-refresh gesture remains usable on empty state
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        EmptyState()
                     }
                 }
             }
@@ -142,13 +146,15 @@ fun FooListStaleWhileRevalidateScreen(
 @Composable
 private fun FooListItemsContent(
     items: List<FooItem>,
+    listState: LazyListState,
     onFooItemClick: (String) -> Unit,
     onLikeClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listState = rememberLazyListState()
     LazyColumn(
         state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxSize()
     ) {
         items(

@@ -1,8 +1,10 @@
 ```kotlin
 package com.example.fooapp.feature.foo_list
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,16 +17,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,12 +38,21 @@ import coil3.compose.AsyncImage
 import com.example.fooapp.core.ui.component.EmptyState
 import com.example.fooapp.core.ui.component.EngagementRow
 import com.example.fooapp.core.ui.component.ErrorState
-import com.example.fooapp.core.ui.component.OfflineBanner
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
+import com.example.fooapp.feature.foo_list.ui.FooListUiState
+import com.example.fooapp.feature.foo_list.ui.FooListViewModel
+import kotlinx.datetime.Clock
 
 /**
  * Stateful Route Composable (Google Now in Android pattern).
- * Injects FooListViewModel, collects UI state with lifecycle awareness, and hoists callbacks.
+ * Injects [FooListViewModel], collects LCE [FooListUiState] with lifecycle awareness,
+ * and hoists user & navigation callbacks.
+ *
+ * For pull-to-refresh + persistent OfflineBanner stale-while-revalidate feeds,
+ * use `FooListScreenStaleWhileRevalidateTemplate.md` paired with
+ * `FooListPullToRefreshViewModelTemplate.md`.
  */
 @Composable
 fun FooListRoute(
@@ -46,93 +61,98 @@ fun FooListRoute(
     viewModel: FooListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
 
     FooListScreen(
         uiState = uiState,
-        isOffline = isOffline,
         onFooItemClick = onFooItemClick,
-        onLikeClick = viewModel::onLikeClicked,
-        onRefresh = viewModel::onRefresh,
+        onLikeClick = viewModel::onLike,
+        onRetry = viewModel::onRefresh,
+        onSnackbarMessageShown = viewModel::onSnackbarMessageShown,
         modifier = modifier
     )
 }
 
 /**
- * Stateless Screen Composable.
- * Pure visual function of immutable UI state and event callback lambdas.
- * Note: Does NOT declare a Scaffold because root AppNav Composable owns the Scaffold.
+ * Stateless Screen Composable for standard LCE list screens (without pull-to-refresh).
+ * Pure visual function of immutable [FooListUiState] and hoisted callbacks.
+ * Note: Does NOT declare a Scaffold because root AppNav owns the single Scaffold;
+ * transient UserMessage errors render via an overlaid [SnackbarHost].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FooListScreen(
     uiState: FooListUiState,
-    isOffline: Boolean,
     onFooItemClick: (String) -> Unit,
     onLikeClick: (String) -> Unit,
-    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    onSnackbarMessageShown: (Long) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val pullRefreshState = rememberPullToRefreshState()
+    val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val currentOnSnackbarMessageShown by rememberUpdatedState(onSnackbarMessageShown)
 
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
-        // Non-blocking persistent connectivity banner (Return Zero DD4)
-        if (isOffline) {
-            OfflineBanner()
+    val snackbarMessage = (uiState as? FooListUiState.Success)?.snackbarMessage
+    val messageText = snackbarMessage?.let { stringResource(it.messageResId) }
+
+    LaunchedEffect(snackbarMessage?.id) {
+        if (snackbarMessage != null && messageText != null) {
+            snackbarHostState.showSnackbar(messageText)
+            currentOnSnackbarMessageShown(snackbarMessage.id)
         }
+    }
 
-        PullToRefreshBox(
-            isRefreshing = uiState is FooListUiState.Loading && uiState.isRefreshing,
-            onRefresh = onRefresh,
-            state = pullRefreshState,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            when (uiState) {
-                is FooListUiState.Loading -> {
-                    if (!uiState.isRefreshing) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    }
-                }
-                is FooListUiState.Success -> {
-                    if (uiState.items.isEmpty()) {
-                        EmptyState()
-                    } else {
-                        val listState = rememberLazyListState()
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            items(
-                                items = uiState.items,
-                                key = { it.id } // Stable key ensures recomposition isolation
-                            ) { item ->
-                                FooListItemCard(
-                                    item = item,
-                                    onClick = { onFooItemClick(item.id) },
-                                    onLikeClick = { onLikeClick(item.id) }
-                                )
-                            }
-                        }
-                    }
-                }
-                is FooListUiState.Error -> {
-                    ErrorState(
-                        messageRes = uiState.messageRes,
-                        onRetry = onRefresh
-                    )
+    Box(modifier = modifier.fillMaxSize()) {
+        when (uiState) {
+            is FooListUiState.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
                 }
             }
+            is FooListUiState.Success -> {
+                if (uiState.items.isEmpty()) {
+                    EmptyState()
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(
+                            items = uiState.items,
+                            key = { it.id } // Stable key ensures recomposition isolation
+                        ) { item ->
+                            FooListItemCard(
+                                item = item,
+                                onClick = { onFooItemClick(item.id) },
+                                onLikeClick = { onLikeClick(item.id) }
+                            )
+                        }
+                    }
+                }
+            }
+            is FooListUiState.Error -> {
+                ErrorState(
+                    messageRes = uiState.messageRes,
+                    onRetry = onRetry
+                )
+            }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
 /**
  * Material3 Card representing a single item in the list.
- * Conforms to UI Hierarchy Tier 4 (Card / List Row).
+ * Conforms to UI Hierarchy Tier 7 (Component / Card).
+ * Outer list padding and inter-item spacing are owned by the parent [LazyColumn].
  */
 @Composable
 fun FooListItemCard(
@@ -147,9 +167,7 @@ fun FooListItemCard(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         shape = MaterialTheme.shapes.medium,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+        modifier = modifier.fillMaxWidth()
     ) {
         Column {
             // Layout-shift-free image with reserved aspect ratio (Return Zero DD7)
@@ -183,6 +201,25 @@ fun FooListItemCard(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FooListItemCardPreview() {
+    MaterialTheme {
+        FooListItemCard(
+            item = FooItem(
+                id = "1",
+                authorId = "alex",
+                createdAt = Clock.System.now(),
+                content = "Offline-first UDF Compose card preview.",
+                counters = FooCounters(likes = 12, comments = 3),
+                actions = FooActions(liked = true)
+            ),
+            onClick = {},
+            onLikeClick = {}
+        )
     }
 }
 ```

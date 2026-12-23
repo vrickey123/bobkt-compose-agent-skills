@@ -343,11 +343,6 @@ def substitute_template(
         res,
     )
     res = re.sub(
-        r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.GetFooItemsUseCase",
-        f"import {package}.api.usecase.Get{pascal_plural}UseCase",
-        res,
-    )
-    res = re.sub(
         r"import com\.example\.fooapp\.feature\.foo_list\.api\.usecase\.ObserveFooItemsUseCase",
         f"import {package}.api.usecase.Observe{pascal_plural}UseCase",
         res,
@@ -377,6 +372,11 @@ def substitute_template(
         f"import {package}.data.repository.OfflineFirst{pascal_plural}Repository",
         res,
     )
+    res = re.sub(
+        r"import com\.example\.fooapp\.feature\.foo_list\.ui\.",
+        f"import {package}.ui.",
+        res,
+    )
 
     # Identifiers and types replaced with strict word boundaries (\b) to prevent double substitution
     word_replacements = [
@@ -402,7 +402,6 @@ def substitute_template(
         ("FooDetailRepository", f"{pascal}DetailRepository"),
         ("GetFooItemDetailUseCase", f"Get{pascal}DetailUseCase"),
         ("GetFooDetailUseCase", f"Get{pascal}DetailUseCase"),
-        ("GetFooItemsUseCase", f"Get{pascal_plural}UseCase"),
         ("ObserveFooItemsUseCase", f"Observe{pascal_plural}UseCase"),
         ("RefreshFooItemsUseCase", f"Refresh{pascal_plural}UseCase"),
         ("RefreshFooDetailUseCase", f"Refresh{pascal}DetailUseCase"),
@@ -437,11 +436,12 @@ def substitute_template(
         ("fooItemsRepo", f"{snake_plural}Repo"),
         ("fooDetailRepository", f"{snake}DetailRepository"),
         ("performFooActionUseCase", f"perform{pascal}ActionUseCase"),
+        ("performFooAction", f"perform{pascal}Action"),
+        ("onFooItemClick", f"on{pascal}ItemClick"),
         ("observeFooItemsUseCase", f"observe{pascal_plural}UseCase"),
         ("refreshFooItemsUseCase", f"refresh{pascal_plural}UseCase"),
         ("observeFooItems", f"observe{pascal_plural}"),
         ("refreshFooItems", f"refresh{pascal_plural}"),
-        ("getFooItemsUseCase", f"get{pascal_plural}UseCase"),
         ("getFooItemDetailUseCase", f"get{pascal}DetailUseCase"),
         ("getFooDetailUseCase", f"get{pascal}DetailUseCase"),
         ("fooDetailEntityDao", f"{snake}DetailEntityDao"),
@@ -468,6 +468,36 @@ def substitute_template(
     res = res.replace("foo_detail", f"{snake}_detail")
 
     return res
+
+
+def strip_top_level_kotlin_decl(code: str, header_pattern: str) -> str:
+    """Remove a balanced top-level Kotlin declaration matching header_pattern (supports () and {} bodies)."""
+    match = re.search(header_pattern, code, re.MULTILINE)
+    if not match:
+        return code
+
+    start = match.start()
+    idx = match.end()
+    n = len(code)
+    depth = 0
+    seen_opener = False
+
+    while idx < n:
+        ch = code[idx]
+        if ch in "({":
+            depth += 1
+            seen_opener = True
+        elif ch in ")}":
+            depth = max(0, depth - 1)
+            if seen_opener and depth == 0:
+                idx += 1
+                while idx < n and code[idx] in " \t\r\n":
+                    idx += 1
+                break
+        idx += 1
+
+    updated = code[:start] + code[idx:]
+    return re.sub(r"\n{3,}", "\n\n", updated)
 
 
 def write_file(path: Path, content: str):
@@ -1848,7 +1878,7 @@ def main():
 dependencies {
     implementation(projects.core.model)
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
+    api(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.javax.inject)
 }
@@ -2134,6 +2164,7 @@ dependencies {{
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
@@ -2156,9 +2187,18 @@ dependencies {{
         print(f"  [OK] Generated feature/{kebab}-list/src/main/kotlin/{pkg_path}/ui/{pascal}ListUiState.kt")
 
     # ViewModel
-    vm_tmpl = repo_root / "arch-mobile-client-unidirectional-data-flow/assets/FooListViewModelTemplate_MVVM.md"
+    vm_tmpl = repo_root / "ui-viewmodel/assets/FooListViewModelTemplate.md"
     if vm_tmpl.exists():
         code = extract_code_block(vm_tmpl.read_text(encoding="utf-8"))
+        # Strip inline UserMessage and FooListUiState declarations (defined in {Pascal}ListUiState.kt)
+        code = strip_top_level_kotlin_decl(code, r"^data\s+class\s+UserMessage\b")
+        code = strip_top_level_kotlin_decl(code, r"^sealed\s+interface\s+FooListUiState\b")
+        for unused_imp in (
+            "import androidx.annotation.StringRes\n",
+            "import com.example.fooapp.feature.foo_list.api.model.FooItem\n",
+            "import java.util.UUID\n",
+        ):
+            code = code.replace(unused_imp, "")
         subbed = substitute_template(code, pascal, snake, kebab, package)
         dest = list_ui_dir / f"src/main/kotlin/{pkg_path}/ui/{pascal}ListViewModel.kt"
         write_file(dest, subbed)
@@ -2274,7 +2314,7 @@ dependencies {{
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import {package}.ui.{pascal}ListRoute
+import {package}.{pascal}ListRoute
 import {package}.ui.{pascal}DetailRoute
 
 fun NavGraphBuilder.{kebab}NavGraph(
@@ -2283,7 +2323,7 @@ fun NavGraphBuilder.{kebab}NavGraph(
 ) {{
     composable("{kebab}-list") {{
         {pascal}ListRoute(
-            onItemClick = onNavigateToDetail
+            on{pascal}ItemClick = onNavigateToDetail
         )
     }}
     composable("{kebab}-detail/{{itemId}}") {{
@@ -2302,7 +2342,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
-import {package}.ui.{pascal}ListRoute
+import {package}.{pascal}ListRoute
 import {package}.ui.{pascal}DetailRoute
 import kotlinx.serialization.Serializable
 
@@ -2320,7 +2360,7 @@ fun AppNavHost(controller: NavHostController) {{
         navigation<{pascal}Graph>(startDestination = {pascal}List) {{
             composable<{pascal}List> {{
                 {pascal}ListRoute(
-                    onItemClick = {{ itemId -> controller.navigate({pascal}Detail(itemId)) }}
+                    on{pascal}ItemClick = {{ itemId -> controller.navigate({pascal}Detail(itemId)) }}
                 )
             }}
             composable<{pascal}Detail> {{
@@ -2342,7 +2382,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import {package}.ui.{pascal}DetailRoute
-import {package}.ui.{pascal}ListRoute
+import {package}.{pascal}ListRoute
 import kotlinx.serialization.Serializable
 
 @Serializable data object {pascal}ListNavKey : NavKey
@@ -2353,7 +2393,7 @@ fun EntryProviderScope<NavKey>.{camel_feature}NavEntries(
 ) {{
     entry<{pascal}ListNavKey> {{
         {pascal}ListRoute(
-            onItemClick = {{ itemId -> backStack.add({pascal}DetailNavKey(itemId)) }},
+            on{pascal}ItemClick = {{ itemId -> backStack.add({pascal}DetailNavKey(itemId)) }},
         )
     }}
     entry<{pascal}DetailNavKey> {{ key ->

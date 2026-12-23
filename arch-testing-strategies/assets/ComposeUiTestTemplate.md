@@ -7,14 +7,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.fooapp.core.ui.R
 import com.example.fooapp.core.ui.theme.AppTheme
+import com.example.fooapp.feature.foo_list.FooListItemCard
 import com.example.fooapp.feature.foo_list.FooListScreen
-import com.example.fooapp.feature.foo_list.FooListUiState
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
-import com.example.fooapp.feature.foo_list.ui.FooListItemCard
+import kotlinx.datetime.Clock
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +41,7 @@ class FooListItemCardComposeTest {
     private val sampleItem = FooItem(
         id = "item-101",
         authorId = "author-42",
+        createdAt = Clock.System.now(),
         content = "Architecture-driven testing in Jetpack Compose",
         counters = FooCounters(likes = 12, comments = 3),
         actions = FooActions(liked = false)
@@ -61,12 +64,9 @@ class FooListItemCardComposeTest {
             .onNodeWithText("Architecture-driven testing in Jetpack Compose")
             .assertIsDisplayed()
 
-        // Assert engagement counter strings
+        // Assert engagement like counter string rendered by EngagementRow
         composeTestRule
             .onNodeWithText("12")
-            .assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText("3")
             .assertIsDisplayed()
     }
 
@@ -113,23 +113,49 @@ class FooListItemCardComposeTest {
     }
 
     @Test
-    fun offlineBanner_isDisplayedWhenIsOfflineIsTrue() {
+    fun errorState_clickingRetryInvokesOnRetry() {
+        var retried = false
+
         composeTestRule.setContent {
             AppTheme {
                 FooListScreen(
-                    uiState = FooListUiState.Success(items = listOf(sampleItem)),
-                    isOffline = true,
+                    uiState = FooListUiState.Error(messageRes = R.string.error_no_internet),
                     onFooItemClick = {},
                     onLikeClick = {},
-                    onRefresh = {}
+                    onRetry = { retried = true }
                 )
             }
         }
 
-        // Return Zero DD4 non-blocking offline banner verification
         composeTestRule
-            .onNodeWithText("Offline Mode — changes will sync when connected")
-            .assertIsDisplayed()
+            .onNodeWithText("Retry")
+            .performClick()
+
+        assertTrue(retried)
+    }
+
+    @Test
+    fun successStateWithSnackbar_invokesOnSnackbarMessageShown() {
+        val shownMessageIds = mutableListOf<Long>()
+
+        composeTestRule.setContent {
+            AppTheme {
+                FooListScreen(
+                    uiState = FooListUiState.Success(
+                        items = listOf(sampleItem),
+                        snackbarMessage = UserMessage(id = 42L, messageResId = R.string.error_server)
+                    ),
+                    onFooItemClick = {},
+                    onLikeClick = {},
+                    onRetry = {},
+                    onSnackbarMessageShown = { shownMessageIds.add(it) }
+                )
+            }
+        }
+
+        composeTestRule.mainClock.advanceTimeBy(5_000)
+        composeTestRule.waitForIdle()
+        assertEquals(listOf(42L), shownMessageIds)
     }
 }
 ```
