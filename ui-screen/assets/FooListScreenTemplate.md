@@ -38,6 +38,7 @@ import coil3.compose.AsyncImage
 import com.example.fooapp.core.ui.component.EmptyState
 import com.example.fooapp.core.ui.component.EngagementRow
 import com.example.fooapp.core.ui.component.ErrorState
+import com.example.fooapp.core.ui.component.OfflineBanner
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
@@ -47,10 +48,10 @@ import kotlinx.datetime.Clock
 
 /**
  * Stateful Route Composable (Google Now in Android pattern).
- * Injects [FooListViewModel], collects LCE [FooListUiState] with lifecycle awareness,
- * and hoists user & navigation callbacks.
+ * Injects [FooListViewModel], collects LCE [FooListUiState] and [FooListViewModel.isOffline]
+ * with lifecycle awareness, and hoists user & navigation callbacks.
  *
- * For pull-to-refresh + persistent OfflineBanner stale-while-revalidate feeds,
+ * For pull-to-refresh + discriminated stale-while-revalidate feeds (`Live`, `Cached`, `Offline`, `Empty`),
  * use `FooListScreenStaleWhileRevalidateTemplate.md` paired with
  * `FooListPullToRefreshViewModelTemplate.md`.
  */
@@ -61,9 +62,11 @@ fun FooListRoute(
     viewModel: FooListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
 
     FooListScreen(
         uiState = uiState,
+        isOffline = isOffline,
         onFooItemClick = onFooItemClick,
         onLikeClick = viewModel::onLike,
         onRetry = viewModel::onRefresh,
@@ -74,13 +77,15 @@ fun FooListRoute(
 
 /**
  * Stateless Screen Composable for standard LCE list screens (without pull-to-refresh).
- * Pure visual function of immutable [FooListUiState] and hoisted callbacks.
+ * Pure visual function of immutable [FooListUiState], [isOffline], and hoisted callbacks.
  * Note: Does NOT declare a Scaffold because root AppNav owns the single Scaffold;
- * transient UserMessage errors render via an overlaid [SnackbarHost].
+ * persistent connectivity loss renders via [OfflineBanner], while transient UserMessage
+ * errors render via an overlaid [SnackbarHost].
  */
 @Composable
 fun FooListScreen(
     uiState: FooListUiState,
+    isOffline: Boolean,
     onFooItemClick: (String) -> Unit,
     onLikeClick: (String) -> Unit,
     onRetry: () -> Unit,
@@ -102,43 +107,49 @@ fun FooListScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        when (uiState) {
-            is FooListUiState.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+        Column(modifier = Modifier.fillMaxSize()) {
+            if (isOffline) {
+                OfflineBanner()
             }
-            is FooListUiState.Success -> {
-                if (uiState.items.isEmpty()) {
-                    EmptyState()
-                } else {
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize()
+
+            when (uiState) {
+                is FooListUiState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        items(
-                            items = uiState.items,
-                            key = { it.id } // Stable key ensures recomposition isolation
-                        ) { item ->
-                            FooListItemCard(
-                                item = item,
-                                onClick = { onFooItemClick(item.id) },
-                                onLikeClick = { onLikeClick(item.id) }
-                            )
+                        CircularProgressIndicator()
+                    }
+                }
+                is FooListUiState.Success -> {
+                    if (uiState.items.isEmpty()) {
+                        EmptyState()
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(
+                                items = uiState.items,
+                                key = { it.id } // Stable key ensures recomposition isolation
+                            ) { item ->
+                                FooListItemCard(
+                                    item = item,
+                                    onClick = { onFooItemClick(item.id) },
+                                    onLikeClick = { onLikeClick(item.id) }
+                                )
+                            }
                         }
                     }
                 }
-            }
-            is FooListUiState.Error -> {
-                ErrorState(
-                    messageRes = uiState.messageRes,
-                    onRetry = onRetry
-                )
+                is FooListUiState.Error -> {
+                    ErrorState(
+                        messageRes = uiState.messageRes,
+                        onRetry = onRetry
+                    )
+                }
             }
         }
 

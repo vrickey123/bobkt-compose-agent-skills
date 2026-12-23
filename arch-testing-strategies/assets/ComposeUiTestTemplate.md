@@ -120,6 +120,7 @@ class FooListItemCardComposeTest {
             AppTheme {
                 FooListScreen(
                     uiState = FooListUiState.Error(messageRes = R.string.error_no_internet),
+                    isOffline = false,
                     onFooItemClick = {},
                     onLikeClick = {},
                     onRetry = { retried = true }
@@ -135,6 +136,29 @@ class FooListItemCardComposeTest {
     }
 
     @Test
+    fun offlineBanner_isDisplayedWhenIsOfflineIsTrue() {
+        composeTestRule.setContent {
+            AppTheme {
+                FooListScreen(
+                    uiState = FooListUiState.Success(items = listOf(sampleItem)),
+                    isOffline = true,
+                    onFooItemClick = {},
+                    onLikeClick = {},
+                    onRetry = {}
+                )
+            }
+        }
+
+        // Return Zero DD4: persistent non-blocking OfflineBanner while cached items stay visible
+        composeTestRule
+            .onNodeWithText("Architecture-driven testing in Jetpack Compose")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("No internet connection. Browsing cached content.")
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun successStateWithSnackbar_invokesOnSnackbarMessageShown() {
         val shownMessageIds = mutableListOf<Long>()
 
@@ -145,6 +169,7 @@ class FooListItemCardComposeTest {
                         items = listOf(sampleItem),
                         snackbarMessage = UserMessage(id = 42L, messageResId = R.string.error_server)
                     ),
+                    isOffline = false,
                     onFooItemClick = {},
                     onLikeClick = {},
                     onRetry = {},

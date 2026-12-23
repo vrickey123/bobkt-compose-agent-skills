@@ -334,13 +334,16 @@ class TestPromptScaffoldingVerification(unittest.TestCase):
             self.assertNotIn("import java.util.UUID", list_vm_code)
             self.assertIn("fun onRefresh()", list_vm_code)
             self.assertIn("fun onSnackbarMessageShown(", list_vm_code)
+            self.assertIn("val isOffline: StateFlow<Boolean>", list_vm_code)
+            self.assertIn("NetworkObserver", list_vm_code)
 
             list_screen_code = (list_ui / "ArticleListScreen.kt").read_text(encoding="utf-8")
             self.assertIn("package com.example.fooapp.feature.article\n", list_screen_code)
             self.assertIn("import com.example.fooapp.feature.article.ui.ArticleListUiState", list_screen_code)
             self.assertIn("import com.example.fooapp.feature.article.ui.ArticleListViewModel", list_screen_code)
             self.assertIn("onArticleItemClick", list_screen_code)
-            self.assertNotIn("isOffline", list_screen_code)
+            self.assertIn("isOffline: Boolean", list_screen_code)
+            self.assertIn("OfflineBanner()", list_screen_code)
 
             api_gradle = (out_path / "feature" / "article-api" / "build.gradle.kts").read_text(encoding="utf-8")
             self.assertIn("api(libs.kotlinx.datetime)", api_gradle)

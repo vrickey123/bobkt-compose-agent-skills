@@ -18,7 +18,7 @@ A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmod
 
 | Function / Property | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uiState` (`FooListViewModel`) | None | `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Exposes standard LCE state (`Loading`, `Success(items, snackbarMessage)`, `Error`) with `SharingStarted.WhileSubscribed(5_000)`. |
+| `isOffline` / `uiState` (`FooListViewModel`) | None | `StateFlow<Boolean>` / `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Pure connectivity stream for `OfflineBanner` plus standard LCE state (`Loading`, `Success(items, snackbarMessage)`, `Error`) with `SharingStarted.WhileSubscribed(5_000)`. |
 | `onRefresh()` / `onLike()` (`FooListViewModel`) | None / `itemId: String` | `Unit` | `viewModelScope.launch` | Runs `refreshJob`-guarded retry via `RefreshFooItemsUseCase` and optimistic likes via `PerformFooActionUseCase`; maps errors to `UserMessage`. |
 | `onSnackbarMessageShown()` (List VMs) | `messageId: Long` | `Unit` | Main Thread | Clears consumed `UserMessage` by ID after snackbar display. |
 | `isOffline` / `uiState` (`FooListPullToRefreshViewModel`) | None | `StateFlow<Boolean>` / `StateFlow<FooListUiState>` | Hot `StateFlow` (`viewModelScope`) | Pure connectivity stream for `OfflineBanner` plus discriminated SWR state (`Live`, `Cached`, `Offline`, `Empty`). |

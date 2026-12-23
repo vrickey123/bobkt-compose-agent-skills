@@ -114,7 +114,7 @@ To ensure every imported symbol exists and code compiles cleanly without unresol
 | Canonical Foo Template | Target Output File | Target Package | Description |
 |:---|:---|:---|:---|
 | `arch-mobile-client-unidirectional-data-flow/assets/FooUiStateTemplate.md` | `{{$featureNamePascal}}ListUiState.kt` | `{{$packageRoot}}.ui` | Sealed LCE UI state hierarchy |
-| `ui-viewmodel/assets/FooListViewModelTemplate.md` | `{{$featureNamePascal}}ListViewModel.kt` | `{{$packageRoot}}.ui` | Hilt ViewModel with `stateIn(5_000)`, `UserMessage` snackbar state, and guarded `.onStart` / `onRefresh()` via `RefreshFooItemsUseCase` (use `ui-viewmodel/assets/FooListPullToRefreshViewModelTemplate.md` + `FooListScreenStaleWhileRevalidateTemplate.md` for pull-to-refresh) |
+| `ui-viewmodel/assets/FooListViewModelTemplate.md` | `{{$featureNamePascal}}ListViewModel.kt` | `{{$packageRoot}}.ui` | Hilt ViewModel with `isOffline` (`NetworkObserver`), `stateIn(5_000)`, `UserMessage` snackbar state, and guarded `.onStart` / `onRefresh()` via `RefreshFooItemsUseCase` (use `ui-viewmodel/assets/FooListPullToRefreshViewModelTemplate.md` + `FooListScreenStaleWhileRevalidateTemplate.md` for pull-to-refresh) |
 | `ui-screen/assets/FooListScreenTemplate.md` | `{{$featureNamePascal}}ListScreen.kt` | `{{$packageRoot}}` | Stateless screen & stateful route |
 
 #### Stage 4: Feature Detail Module (`:feature:{{$featureNameKebab}}-detail` - Pattern 1 Default Detail)

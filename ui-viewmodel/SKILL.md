@@ -35,7 +35,7 @@ metadata:
 7. **Lazy Non-Blocking Initial Refresh**: Trigger one-shot `Refresh*UseCase()` via `viewModelScope.launch` inside `.onStart` with an `initialRefresh` guard so cached Room/L1 items render immediately.
 
 ## Code Templates & Assets
-- [FooListViewModelTemplate.md](assets/FooListViewModelTemplate.md): Non-PTR MVVM list ViewModel (`Loading`, `Success`, `Error`) combining `observeFooItems()` with Return Zero `UserMessage` snackbar state, guarded `.onStart` / `onRefresh()`, and `stateIn(5_000)`.
+- [FooListViewModelTemplate.md](assets/FooListViewModelTemplate.md): Non-PTR MVVM list ViewModel (`Loading`, `Success`, `Error`) exposing pure `isOffline` for `OfflineBanner`, combining `observeFooItems()` with Return Zero `UserMessage` snackbar state, guarded `.onStart` / `onRefresh()`, and `stateIn(5_000)`.
 - [FooListPullToRefreshViewModelTemplate.md](assets/FooListPullToRefreshViewModelTemplate.md): Stale-while-revalidate pull-to-refresh ViewModel (`Live`, `Cached`, `Offline`, `Empty`) exposing pure `isOffline` for `OfflineBanner` and bundling `LocalState` + short-duration `UserMessage` snackbars with `stateIn(5_000)`.
 - [FooListViewModelTemplate_NetworkOnly.md](assets/FooListViewModelTemplate_NetworkOnly.md): Read-only network-only LCE list ViewModel (`FetchFooItemsUseCase`, Error Retry via `onRefresh()` + `refreshJob`, no Room/L2 persistence).
 - [FooDetailViewModelTemplate.md](assets/FooDetailViewModelTemplate.md): Pattern 1 shared-model detail ViewModel with guarded `.onStart` refresh and `UserMessage` snackbar state.

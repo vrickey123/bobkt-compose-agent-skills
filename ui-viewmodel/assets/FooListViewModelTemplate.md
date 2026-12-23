@@ -4,6 +4,7 @@ package com.example.fooapp.feature.foo_list.ui
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fooapp.core.network.observer.NetworkObserver
 import com.example.fooapp.core.ui.error.toStringRes
 import com.example.fooapp.core.utils.Result
 import com.example.fooapp.feature.foo_list.api.model.FooActionKind
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -40,20 +43,32 @@ sealed interface FooListUiState {
 
 /**
  * MVVM List ViewModel (without pull-to-refresh).
- * Triggers a one-shot initial refresh lazily on first UI subscription via [onStart]
- * without blocking cached Room emissions, combines transient errors as state via [UserMessage],
- * and maps typed [Result] failures via [toStringRes].
+ * Exposes a pure [isOffline] stream for a persistent `OfflineBanner`, triggers a one-shot initial
+ * refresh lazily on first UI subscription via [onStart] when online without blocking cached Room
+ * emissions, combines transient errors as state via [UserMessage], and maps typed [Result]
+ * failures via [toStringRes].
  */
 @HiltViewModel
 class FooListViewModel @Inject constructor(
     observeFooItems: ObserveFooItemsUseCase,
     private val refreshFooItems: RefreshFooItemsUseCase,
     private val performFooAction: PerformFooActionUseCase,
+    private val networkObserver: NetworkObserver,
 ) : ViewModel() {
 
     private var initialRefresh = true
     private var refreshJob: Job? = null
     private val _userMessage = MutableStateFlow<UserMessage?>(null)
+
+    // Drives persistent OfflineBanner (Return Zero DD4).
+    // Short-duration action/refresh errors are surfaced separately via UserMessage snackbars.
+    val isOffline: StateFlow<Boolean> = networkObserver.isOnline
+        .map { isOnline -> !isOnline }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false,
+        )
 
     val uiState: StateFlow<FooListUiState> = combine(
         observeFooItems(),
@@ -78,7 +93,11 @@ class FooListViewModel @Inject constructor(
         .onStart {
             if (initialRefresh) {
                 initialRefresh = false
-                onRefresh()
+                viewModelScope.launch {
+                    if (networkObserver.isOnline.first()) {
+                        onRefresh()
+                    }
+                }
             }
         }
         .stateIn(

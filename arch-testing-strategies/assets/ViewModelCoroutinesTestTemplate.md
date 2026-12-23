@@ -1,6 +1,7 @@
 ```kotlin
 package com.example.fooapp.feature.foo_list.ui
 
+import com.example.fooapp.core.network.observer.NetworkObserver
 import com.example.fooapp.core.testing.rule.MainDispatcherRule
 import com.example.fooapp.core.ui.R
 import com.example.fooapp.core.utils.DataError
@@ -14,6 +15,8 @@ import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -21,7 +24,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Clock
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +53,7 @@ class FooListViewModelTest {
     private lateinit var observeUseCase: ObserveFooItemsUseCase
     private lateinit var refreshUseCase: RefreshFooItemsUseCase
     private lateinit var performUseCase: PerformFooActionUseCase
+    private lateinit var fakeNetworkObserver: FakeNetworkObserver
     private lateinit var viewModel: FooListViewModel
 
     @Before
@@ -56,11 +62,13 @@ class FooListViewModelTest {
         observeUseCase = ObserveFooItemsUseCase(fooItemsRepository = fakeRepository)
         refreshUseCase = RefreshFooItemsUseCase(fooItemsRepository = fakeRepository)
         performUseCase = PerformFooActionUseCase(repository = fakeRepository)
+        fakeNetworkObserver = FakeNetworkObserver(initiallyOnline = true)
 
         viewModel = FooListViewModel(
             observeFooItems = observeUseCase,
             refreshFooItems = refreshUseCase,
-            performFooAction = performUseCase
+            performFooAction = performUseCase,
+            networkObserver = fakeNetworkObserver
         )
     }
 
@@ -169,6 +177,25 @@ class FooListViewModelTest {
         )
     }
 
+    @Test
+    fun isOffline_reflectsNetworkObserverChanges() = runTest {
+        val offlineFlags = mutableListOf<Boolean>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.isOffline.collect { offlineFlags.add(it) }
+        }
+
+        advanceUntilIdle()
+        assertFalse(offlineFlags.last())
+
+        fakeNetworkObserver.setOnline(false)
+        advanceUntilIdle()
+        assertTrue(offlineFlags.last())
+
+        fakeNetworkObserver.setOnline(true)
+        advanceUntilIdle()
+        assertFalse(offlineFlags.last())
+    }
+
     private fun sampleItem(id: String, authorId: String): FooItem = FooItem(
         id = id,
         authorId = authorId,
@@ -177,5 +204,15 @@ class FooListViewModelTest {
         counters = FooCounters(likes = 0, comments = 0),
         actions = FooActions(liked = false)
     )
+
+    private class FakeNetworkObserver(initiallyOnline: Boolean) : NetworkObserver {
+        private val onlineFlow = MutableStateFlow(initiallyOnline)
+
+        override val isOnline: Flow<Boolean> = onlineFlow
+
+        fun setOnline(online: Boolean) {
+            onlineFlow.value = online
+        }
+    }
 }
 ```

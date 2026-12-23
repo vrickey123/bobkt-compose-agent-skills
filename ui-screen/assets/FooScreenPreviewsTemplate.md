@@ -18,6 +18,7 @@ fun FooListScreenLoadingPreview() {
     MaterialTheme {
         FooListScreen(
             uiState = FooListUiState.Loading,
+            isOffline = false,
             onFooItemClick = {},
             onLikeClick = {},
             onRetry = {},
@@ -32,6 +33,22 @@ fun FooListScreenSuccessPreview() {
     MaterialTheme {
         FooListScreen(
             uiState = FooListUiState.Success(items = sampleItems),
+            isOffline = false,
+            onFooItemClick = {},
+            onLikeClick = {},
+            onRetry = {},
+            onSnackbarMessageShown = {}
+        )
+    }
+}
+
+@Preview(name = "Foo List Screen - Offline Banner", showBackground = true)
+@Composable
+fun FooListScreenOfflinePreview() {
+    MaterialTheme {
+        FooListScreen(
+            uiState = FooListUiState.Success(items = sampleItems),
+            isOffline = true,
             onFooItemClick = {},
             onLikeClick = {},
             onRetry = {},
@@ -49,6 +66,7 @@ fun FooListScreenSnackbarPreview() {
                 items = sampleItems,
                 snackbarMessage = UserMessage(messageResId = R.string.error_no_internet)
             ),
+            isOffline = false,
             onFooItemClick = {},
             onLikeClick = {},
             onRetry = {},
@@ -63,6 +81,7 @@ fun FooListScreenErrorPreview() {
     MaterialTheme {
         FooListScreen(
             uiState = FooListUiState.Error(messageRes = R.string.error_no_internet),
+            isOffline = false,
             onFooItemClick = {},
             onLikeClick = {},
             onRetry = {},

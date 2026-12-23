@@ -47,7 +47,7 @@ fun interface FetchFooItemsUseCase {
  * Read-only network-only MVVM List ViewModel (no Room / L2 cache, no pull-to-refresh).
  * Triggers a one-shot initial fetch lazily on first UI subscription via [onStart] and supports
  * Error Retry via [onRefresh] guarded by [refreshJob]. Compatible with `FooListScreen`
- * (pass `onLikeClick = {}`).
+ * (pass `isOffline = false, onLikeClick = {}`).
  *
  * For mutable screens or offline-first feeds, use `FooListViewModelTemplate.md` or
  * `FooListPullToRefreshViewModelTemplate.md`.
