@@ -13,6 +13,7 @@ import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.PerformFooActionUseCase
 import com.example.fooapp.feature.foo_list.api.usecase.RefreshFooItemsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +77,7 @@ class FooListPullToRefreshViewModel @Inject constructor(
     )
 
     private var initialRefresh = true
+    private var refreshJob: Job? = null
     private val _localState = MutableStateFlow(LocalState())
 
     // Drives persistent OfflineBanner and FooListUiState.Offline (Return Zero DD4).
@@ -134,7 +136,8 @@ class FooListPullToRefreshViewModel @Inject constructor(
         )
 
     fun onRefresh() {
-        viewModelScope.launch {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
             _localState.update { it.copy(isRefreshing = true) }
             try {
                 // Returns typed Result; map any DataError.Network to localized UserMessage

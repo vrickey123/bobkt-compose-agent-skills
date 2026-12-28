@@ -38,7 +38,8 @@ project-root/
 │   │       ├── repository/
 │   │       │   └── FooItemsRepository      # Interface (pure Kotlin)
 │   │       └── usecase/
-│   │           ├── GetFooItemsUseCase      # UseCase (pure Kotlin)
+│   │           ├── ObserveFooItemsUseCase  # Reactive stream UseCase (pure Kotlin)
+│   │           ├── RefreshFooItemsUseCase  # List refresh UseCase (pure Kotlin)
 │   │           └── PerformFooActionUseCase # Public domain use case (pure Kotlin)
 │   ├── foo-detail/                         # UI + ViewModels (imports :feature:foo-list-api)
 │   │   └── ui/

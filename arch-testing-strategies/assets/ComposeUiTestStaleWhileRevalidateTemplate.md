@@ -10,6 +10,7 @@ import com.example.fooapp.core.ui.theme.AppTheme
 import com.example.fooapp.feature.foo_list.api.model.FooActions
 import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
+import kotlinx.datetime.Clock
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,6 +33,7 @@ class FooListStaleWhileRevalidateScreenComposeTest {
     private val sampleItem = FooItem(
         id = "item-101",
         authorId = "author-42",
+        createdAt = Clock.System.now(),
         content = "Stale-While-Revalidate Feed Item",
         counters = FooCounters(likes = 12, comments = 3),
         actions = FooActions(liked = false)

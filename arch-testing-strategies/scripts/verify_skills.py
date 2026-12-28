@@ -366,6 +366,254 @@ def verify_kotlin_syntax(root_dir: Path, skill_dir: Path, result: VerificationRe
                     result.add_pass()
 
 
+def strip_kotlin_comments(code: str) -> str:
+    """Strip // and /* ... */ comments from Kotlin code while preserving line count and string literals."""
+    out: List[str] = []
+    i = 0
+    n = len(code)
+    in_string = False
+    in_char = False
+    in_line_comment = False
+    in_block_comment = False
+    escape = False
+
+    while i < n:
+        ch = code[i]
+        nxt = code[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                out.append("\n")
+            i += 1
+            continue
+
+        if in_block_comment:
+            if ch == "*" and nxt == "/":
+                in_block_comment = False
+                i += 2
+            else:
+                if ch == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+
+        if in_string:
+            out.append(ch)
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_string = False
+            i += 1
+            continue
+
+        if in_char:
+            out.append(ch)
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == "'":
+                in_char = False
+            i += 1
+            continue
+
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block_comment = True
+            i += 2
+            continue
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "'":
+            in_char = True
+            out.append(ch)
+            i += 1
+            continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out)
+
+
+def check_rule_17_atomic_stateflow_rmw(code: str, source_label: str, result: VerificationResult):
+    """
+    Rule 17: Detect non-atomic read-modify-write mutations on MutableStateFlow.value
+    (e.g., `_localState.value = _localState.value.copy(...)` or `_count.value += 1`),
+    scoped strictly to identifiers declared as MutableStateFlow to avoid false positives
+    on Compose MutableState (mutableStateOf).
+    """
+    stripped = strip_kotlin_comments(code)
+    if "MutableStateFlow" not in stripped:
+        return
+
+    stateflow_idents: Set[str] = set()
+    for match in re.finditer(
+        r"\bval\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*(?::\s*MutableStateFlow\b[^=\n]*)?=\s*MutableStateFlow\b",
+        stripped,
+    ):
+        stateflow_idents.add(match.group(1))
+    for match in re.finditer(
+        r"\bval\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*MutableStateFlow\b",
+        stripped,
+    ):
+        stateflow_idents.add(match.group(1))
+
+    if not stateflow_idents:
+        return
+
+    found_violation = False
+    for line_no, line in enumerate(stripped.splitlines(), start=1):
+        for ident in sorted(stateflow_idents):
+            escaped = re.escape(ident)
+            rmw_match = re.search(
+                rf"\b({escaped})\.value\s*=\s*[^\n]*\b\1\.value\b",
+                line,
+            )
+            compound_match = re.search(
+                rf"\b({escaped})\.value\s*(?:\+=|-=|\*=|/=)",
+                line,
+            )
+            if rmw_match or compound_match:
+                found_violation = True
+                result.add_fail(
+                    f"Rule 17 Atomic MutableStateFlow Violation in {source_label} (line +{line_no}): "
+                    f"Non-atomic read-modify-write on '{ident}.value' ({line.strip()}). "
+                    f"Replace with atomic '{ident}.update {{ ... }}'."
+                )
+
+    if not found_violation:
+        result.add_pass()
+
+
+def _find_kotlin_declaration_end(lines: List[str], start_idx: int) -> int:
+    """Return the line index where a Kotlin property initializer starting at start_idx ends."""
+    depth = 0
+    seen_equals = False
+    in_string = False
+    in_char = False
+    escape = False
+
+    for idx in range(start_idx, len(lines)):
+        line = lines[idx]
+        for ch in line:
+            if in_string:
+                if escape:
+                    escape = False
+                elif ch == "\\":
+                    escape = True
+                elif ch == '"':
+                    in_string = False
+                continue
+            if in_char:
+                if escape:
+                    escape = False
+                elif ch == "\\":
+                    escape = True
+                elif ch == "'":
+                    in_char = False
+                continue
+            if ch == '"':
+                in_string = True
+            elif ch == "'":
+                in_char = True
+            elif ch == "=" and depth == 0:
+                seen_equals = True
+            elif ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth = max(0, depth - 1)
+
+        stripped_line = line.strip()
+        if seen_equals and depth == 0 and stripped_line and not stripped_line.endswith("="):
+            return idx
+
+    return start_idx
+
+
+def check_rule_18_viewmodel_backing_stateflow(code: str, source_label: str, result: VerificationResult):
+    """
+    Rule 18: Enforce Kotlin backing-property conventions for ViewModel MutableStateFlow fields:
+    1. Every MutableStateFlow property in a ViewModel must be `private` and start with `_`.
+    2. When paired with a public `val <name>` (StateFlow), `private val _<name>` must be
+       placed immediately above `val <name>` (no intervening properties or methods).
+    """
+    stripped = strip_kotlin_comments(code)
+    if "class " not in stripped or "ViewModel" not in stripped or "MutableStateFlow" not in stripped:
+        return
+
+    lines = stripped.splitlines()
+    decl_re = re.compile(
+        r"^\s*(?:(private|internal|protected|public)\s+)?val\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*"
+        r"(?::\s*MutableStateFlow\b[^=]*)?(?:=\s*MutableStateFlow\b|=\s*$)"
+    )
+
+    for idx, line in enumerate(lines):
+        match = decl_re.match(line)
+        if not match:
+            continue
+
+        # If `val x =` ended the line, verify the next non-blank line begins with MutableStateFlow
+        if line.rstrip().endswith("="):
+            next_non_empty = next((l.strip() for l in lines[idx + 1:] if l.strip()), "")
+            if not re.match(r"^MutableStateFlow\b", next_non_empty):
+                continue
+
+        visibility = match.group(1)
+        prop_name = match.group(2)
+
+        if visibility != "private" or not prop_name.startswith("_"):
+            suggested = f"_{prop_name.lstrip('_')}"
+            result.add_fail(
+                f"Rule 18 ViewModel Backing StateFlow Violation in {source_label} (line +{idx + 1}): "
+                f"MutableStateFlow property '{prop_name}' must be 'private' and underscore-prefixed "
+                f"(e.g., 'private val {suggested}')."
+            )
+            continue
+
+        result.add_pass()
+
+        public_name = prop_name[1:]
+        if not public_name:
+            continue
+
+        pub_re = re.compile(rf"^\s*(?:public\s+)?val\s+{re.escape(public_name)}\b")
+        has_public_pair = any(
+            j != idx and pub_re.match(l) and not l.lstrip().startswith("private ")
+            for j, l in enumerate(lines)
+        )
+        if not has_public_pair:
+            continue
+
+        end_idx = _find_kotlin_declaration_end(lines, idx)
+        next_idx = end_idx + 1
+        while next_idx < len(lines):
+            candidate = lines[next_idx].strip()
+            if not candidate or candidate.startswith("@"):
+                next_idx += 1
+                continue
+            break
+
+        if next_idx < len(lines) and pub_re.match(lines[next_idx]):
+            result.add_pass()
+        else:
+            found_line = lines[next_idx].strip() if next_idx < len(lines) else "<EOF>"
+            result.add_fail(
+                f"Rule 18 ViewModel Backing StateFlow Placement Violation in {source_label} (line +{idx + 1}): "
+                f"'private val {prop_name}' must sit immediately above 'val {public_name}' "
+                f"(found '{found_line}' in between)."
+            )
+
+
 def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
     """
     Assert 5-Layer Test Pyramid & Clean Architecture invariants:
@@ -524,7 +772,7 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                 result.add_pass()
 
         # Rule 13: ViewModel UseCase Boundary Invariant (No Direct Repository Calls for Observe / Refresh)
-        if ("ViewModel" in md_file.name or skill_name == "ui-viewmodel") and not md_file.name.endswith("Test.md"):
+        if ("ViewModel" in md_file.name or skill_name == "ui-viewmodel") and "Test" not in md_file.name:
             for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
                 if "class " in code and "ViewModel" in code:
                     repo_call_match = re.search(r"\b[a-zA-Z0-9_]*Repository\s*\.\s*(observe|refresh)", code)
@@ -582,6 +830,26 @@ def verify_architectural_rules(root_dir: Path, skill_dir: Path, result: Verifica
                 )
             else:
                 result.add_pass()
+
+        # Rule 17: Atomic MutableStateFlow Read-Modify-Write Invariant (asset templates, excluding test templates)
+        if md_file.parent.name == "assets" and "Test" not in md_file.name:
+            for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+                if lang in ("kotlin", "kt", "") and "MutableStateFlow" in code:
+                    check_rule_17_atomic_stateflow_rmw(
+                        code,
+                        f"{md_file.relative_to(root_dir)} (L{start_line})",
+                        result,
+                    )
+
+        # Rule 18: ViewModel Backing MutableStateFlow Naming, Visibility & Placement Invariant
+        if md_file.parent.name == "assets" and "ViewModel" in md_file.name and "Test" not in md_file.name:
+            for block_idx, (lang, code, start_line) in enumerate(code_blocks, 1):
+                if lang in ("kotlin", "kt", "") and "class " in code and "ViewModel" in code:
+                    check_rule_18_viewmodel_backing_stateflow(
+                        code,
+                        f"{md_file.relative_to(root_dir)} (L{start_line})",
+                        result,
+                    )
 
 
 def verify_test_scenarios(root_dir: Path, skill_dir: Path, result: VerificationResult, verbose: bool = False):
@@ -1132,6 +1400,32 @@ def verify_domain_usecase_isolation(root_dir: Path, result: VerificationResult, 
             result.add_pass()
 
 
+def verify_viewmodel_stateflow_conventions(root_dir: Path, result: VerificationResult, verbose: bool = False):
+    """
+    Apply Rule 17 (atomic MutableStateFlow RMW) and Rule 18 (backing MutableStateFlow
+    visibility, underscore prefix, and adjacent placement) once to consuming project
+    *ViewModel.kt files (excluding build/, .gradle/, agents/skills/, and *Test.kt).
+    """
+    if verbose:
+        print("  [VIEWMODEL-STATEFLOW] Checking consuming project *ViewModel.kt StateFlow conventions (Rules 17 & 18)...")
+
+    proj_root = find_project_root(root_dir)
+    for vm_file in sorted(proj_root.rglob("*ViewModel.kt")):
+        vm_str = str(vm_file)
+        if (
+            "build/" in vm_str
+            or ".gradle/" in vm_str
+            or "agents/skills" in vm_str
+            or vm_file.name.endswith("Test.kt")
+        ):
+            continue
+
+        rel_path = str(vm_file.relative_to(proj_root))
+        content = vm_file.read_text(encoding="utf-8", errors="replace")
+        check_rule_17_atomic_stateflow_rmw(content, rel_path, result)
+        check_rule_18_viewmodel_backing_stateflow(content, rel_path, result)
+
+
 def verify_viewmodel_uistate_test_coverage(root_dir: Path, result: VerificationResult, verbose: bool = False):
     """
     Verify that all ViewModel test suites (*ViewModelTest.kt) test cases cover every UiState variant
@@ -1244,6 +1538,7 @@ def main():
         verify_repository_error_modeling(workspace_root, result, args.verbose)
         verify_domain_usecase_isolation(workspace_root, result, args.verbose)
         verify_template_package_naming_conventions(workspace_root, result, args.verbose)
+        verify_viewmodel_stateflow_conventions(workspace_root, result, args.verbose)
 
     if run_all or args.gradle:
         if args.verbose:

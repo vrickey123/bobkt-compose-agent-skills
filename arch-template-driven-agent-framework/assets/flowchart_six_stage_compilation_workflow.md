@@ -19,7 +19,7 @@ flowchart TD
         direction TB
         A_Models["Domain Models\n(FooItem, FooCounters, FooActions, Comment)"]
         A_Repo["Repository Interface\n(FooItemsRepository • pure Kotlin)"]
-        A_UC["Domain UseCases\n(GetFooItemsUseCase, PerformFooActionUseCase)"]
+        A_UC["Domain UseCases\n(ObserveFooItemsUseCase, RefreshFooItemsUseCase, PerformFooActionUseCase)"]
         A_Build["build.gradle.kts\n(kotlin-jvm, javax.inject, coroutines)"]
         A_Models --- A_Repo --- A_UC
     end

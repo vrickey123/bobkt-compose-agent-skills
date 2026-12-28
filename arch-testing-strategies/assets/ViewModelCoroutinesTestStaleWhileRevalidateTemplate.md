@@ -1,3 +1,4 @@
+```kotlin
 package com.example.fooapp.feature.foo_list.ui
 
 import com.example.fooapp.core.network.observer.NetworkObserver
@@ -6,6 +7,8 @@ import com.example.fooapp.core.ui.R
 import com.example.fooapp.core.utils.DataError
 import com.example.fooapp.core.utils.Result
 import com.example.fooapp.feature.foo_list.api.model.FooActionKind
+import com.example.fooapp.feature.foo_list.api.model.FooActions
+import com.example.fooapp.feature.foo_list.api.model.FooCounters
 import com.example.fooapp.feature.foo_list.api.model.FooItem
 import com.example.fooapp.feature.foo_list.api.repository.fake.FakeFooItemsRepository
 import com.example.fooapp.feature.foo_list.api.usecase.ObserveFooItemsUseCase
@@ -17,7 +20,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.Clock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,6 +37,7 @@ import org.junit.Test
  * - Empty when local cache emits Result.Error
  * - Live when local cache emits Result.Success while online
  * - Cached(refreshing = true) while refresh is in flight, returning to Live in finally
+ * - Deduplicating overlapping onRefresh() calls while a refresh is already in flight
  * - Pure isOffline StateFlow + Offline(items, snackbarMessage = null) when NetworkObserver emits offline
  * - Mapping any Result.Error via result.error.toStringRes() into short-duration UserMessage
  * - Clearing snackbarMessage via onSnackbarMessageShown(messageId) with ID race protection
@@ -46,7 +52,7 @@ class FooListPullToRefreshViewModelTest {
     private lateinit var refreshUseCase: RefreshFooItemsUseCase
     private lateinit var performUseCase: PerformFooActionUseCase
     private lateinit var fakeNetworkObserver: FakeNetworkObserver
-    private lateinit var viewModel: FooListViewModel
+    private lateinit var viewModel: FooListPullToRefreshViewModel
 
     @Before
     fun setUp() {
@@ -56,7 +62,7 @@ class FooListPullToRefreshViewModelTest {
         performUseCase = PerformFooActionUseCase(repository = fakeRepository)
         fakeNetworkObserver = FakeNetworkObserver(initiallyOnline = true)
 
-        viewModel = FooListViewModel(
+        viewModel = FooListPullToRefreshViewModel(
             observeFooItemsUseCase = observeUseCase,
             refreshFooItemsUseCase = refreshUseCase,
             performFooActionUseCase = performUseCase,
@@ -84,7 +90,7 @@ class FooListPullToRefreshViewModelTest {
             viewModel.uiState.collect { states.add(it) }
         }
 
-        val sampleItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
+        val sampleItems = listOf(sampleItem(id = "item-1", authorId = "author-1"))
         fakeRepository.emitItems(sampleItems)
         advanceUntilIdle()
 
@@ -98,13 +104,16 @@ class FooListPullToRefreshViewModelTest {
             viewModel.uiState.collect { states.add(it) }
         }
 
-        val sampleItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
+        val sampleItems = listOf(sampleItem(id = "item-1", authorId = "author-1"))
         fakeRepository.emitItems(sampleItems)
+        advanceUntilIdle()
 
+        val before = fakeRepository.refreshCallCount
         val refreshGate = CompletableDeferred<Unit>()
         fakeRepository.onRefreshHook = { refreshGate.await() }
 
         viewModel.onRefresh()
+        runCurrent()
         assertEquals(
             FooListUiState.Cached(items = sampleItems, refreshing = true),
             states.last()
@@ -114,7 +123,37 @@ class FooListPullToRefreshViewModelTest {
         advanceUntilIdle()
 
         assertEquals(FooListUiState.Live(items = sampleItems), states.last())
-        assertEquals(1, fakeRepository.refreshCallCount)
+        assertEquals(before + 1, fakeRepository.refreshCallCount)
+    }
+
+    @Test
+    fun onRefresh_whileRefreshInFlight_ignoresDuplicateCall() = runTest {
+        val states = mutableListOf<FooListUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect { states.add(it) }
+        }
+
+        val sampleItems = listOf(sampleItem(id = "item-1", authorId = "author-1"))
+        fakeRepository.emitItems(sampleItems)
+        advanceUntilIdle()
+
+        val before = fakeRepository.refreshCallCount
+        val refreshGate = CompletableDeferred<Unit>()
+        fakeRepository.onRefreshHook = { refreshGate.await() }
+
+        viewModel.onRefresh()
+        viewModel.onRefresh()
+        runCurrent()
+        assertEquals(
+            FooListUiState.Cached(items = sampleItems, refreshing = true),
+            states.last()
+        )
+
+        refreshGate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(FooListUiState.Live(items = sampleItems), states.last())
+        assertEquals(before + 1, fakeRepository.refreshCallCount)
     }
 
     @Test
@@ -128,7 +167,7 @@ class FooListPullToRefreshViewModelTest {
             viewModel.isOffline.collect { offlineFlags.add(it) }
         }
 
-        val sampleItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
+        val sampleItems = listOf(sampleItem(id = "item-1", authorId = "author-1"))
         fakeRepository.emitItems(sampleItems)
         fakeNetworkObserver.setOnline(false)
         advanceUntilIdle()
@@ -156,10 +195,11 @@ class FooListPullToRefreshViewModelTest {
             viewModel.uiState.collect { states.add(it) }
         }
 
-        val sampleItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
+        val sampleItems = listOf(sampleItem(id = "item-1", authorId = "author-1"))
         fakeRepository.emitItems(sampleItems)
-        fakeRepository.refreshResult = Result.Error(DataError.Network.SERVER_ERROR)
+        advanceUntilIdle()
 
+        fakeRepository.refreshResult = Result.Error(DataError.Network.SERVER_ERROR)
         viewModel.onRefresh()
         advanceUntilIdle()
 
@@ -187,10 +227,11 @@ class FooListPullToRefreshViewModelTest {
             viewModel.uiState.collect { states.add(it) }
         }
 
-        val sampleItems = listOf(FooItem(id = "item-1", authorId = "author-1"))
+        val sampleItems = listOf(sampleItem(id = "item-1", authorId = "author-1"))
         fakeRepository.emitItems(sampleItems)
-        fakeRepository.actionResult = Result.Error(DataError.Network.NO_INTERNET)
+        advanceUntilIdle()
 
+        fakeRepository.actionResult = Result.Error(DataError.Network.NO_INTERNET)
         viewModel.onLikeClicked(itemId = "item-1")
         advanceUntilIdle()
 
@@ -202,6 +243,15 @@ class FooListPullToRefreshViewModelTest {
         )
     }
 
+    private fun sampleItem(id: String, authorId: String): FooItem = FooItem(
+        id = id,
+        authorId = authorId,
+        createdAt = Clock.System.now(),
+        content = "Sample content for $id",
+        counters = FooCounters(likes = 0, comments = 0),
+        actions = FooActions(liked = false)
+    )
+
     private class FakeNetworkObserver(initiallyOnline: Boolean) : NetworkObserver {
         private val onlineFlow = MutableStateFlow(initiallyOnline)
 
@@ -212,3 +262,4 @@ class FooListPullToRefreshViewModelTest {
         }
     }
 }
+```
