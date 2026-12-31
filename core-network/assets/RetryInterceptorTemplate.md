@@ -6,55 +6,63 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import kotlin.math.pow
-import kotlin.random.Random
 
+/**
+ * Retries transient 5xx responses and [IOException]s with capped exponential backoff and jitter.
+ * Never retries 4xx client errors or non-idempotent requests without an `Idempotency-Key`.
+ */
 class RetryInterceptor(
     private val maxAttempts: Int = 3,
-    private val baseBackoffMs: Long = 1000L,
-    private val jitterMs: Long = 500L
+    private val baseBackoffMs: Long = 1_000L,
+    private val maxBackoffMs: Long = 10_000L
 ) : Interceptor {
 
+    /**
+     * Executes the request, retrying idempotent requests on 5xx responses or [IOException]
+     * such as a SocketTimeoutException that occurs when the device loses Wi-Fi mid-request
+     * or the server fails to respond before the timeout.
+     */
     override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        // Return early on non-idempotent requests; the request decides retry safety, not the response.
+        if (!request.isRetryable()) return chain.proceed(request)
+
         var attempt = 0
         while (true) {
-            val res = runCatching { chain.proceed(chain.request()) }
-            
-            // If the request is successful and shouldn't be retried (e.g., a 200 OK), return it immediately.
-            if (res.isSuccess && !res.getOrNull()!!.shouldRetry()) {
-                return res.getOrNull()!!
+            attempt++
+            try {
+                val response = chain.proceed(request)
+                when (response.code) {
+                    in 500..599 -> {
+                        if (attempt >= maxAttempts) return response
+                        response.close()
+                    }
+                    else -> return response // 2xx, 3xx, and 4xx (never retry 4xx)
+                }
+            } catch (e: IOException) {
+                if (attempt >= maxAttempts) throw e
             }
-            
-            // If we hit the max attempts or the request method is unsafe to retry, throw the exception.
-            if (++attempt >= maxAttempts || !chain.request().isRetryable()) {
-                return res.getOrThrow()
-            }
-            
-            // Calculate exponential backoff and add jitter to prevent the install base from synchronizing retries[cite: 5].
-            val backoff = (baseBackoffMs * 2.0.pow(attempt.toDouble())).toLong()
-            Thread.sleep(backoff + Random.nextLong(0, jitterMs))
+            Thread.sleep(backoffMs(attempt))
         }
     }
 
-    /**
-     * Extension to determine if the HTTP method is safe to automatically retry[cite: 5].
-     */
-    private fun Request.isRetryable(): Boolean {
-        // Idempotent methods are inherently safe to retry[cite: 5].
-        val idempotentMethods = setOf("GET", "HEAD", "PUT", "DELETE")
-        val isIdempotent = method in idempotentMethods
-        
-        // POSTs carrying an Idempotency-Key (like the outbox does) are safely deduplicated by the server[cite: 5].
-        val hasIdempotencyKey = header("Idempotency-Key") != null
-        
-        return isIdempotent || (method == "POST" && hasIdempotencyKey)
+    /** Computes capped exponential backoff with jitter: min(max, base * 2^(attempt - 1)) + rand(0..base). */
+    private fun backoffMs(attempt: Int): Long {
+        // Double base delay per attempt (1x, 2x, 4x...) and cap at maxBackoffMs.
+        val exp = minOf(maxBackoffMs, (baseBackoffMs * 2.0.pow(attempt - 1)).toLong())
+        // Add uniform jitter in [0, baseBackoffMs] to prevent synchronized retry storms.
+        return exp + (0L..baseBackoffMs).random()
     }
 
-    /**
-     * Extension to check for transient infrastructure failures.
-     * Note: 4xx errors are permanent domain failures (e.g., bad input, forbidden) and should never be retried[cite: 5].
-     */
-    private fun Response.shouldRetry(): Boolean {
-        return code in 500..599
+    /** Returns true for idempotent HTTP methods or POST requests carrying an `Idempotency-Key` header. */
+    private fun Request.isRetryable(): Boolean = when {
+        method in IDEMPOTENT_METHODS -> true
+        method == "POST" && header("Idempotency-Key") != null -> true
+        else -> false
+    }
+
+    companion object {
+        private val IDEMPOTENT_METHODS = setOf("GET", "HEAD", "PUT", "DELETE")
     }
 }
 ```
