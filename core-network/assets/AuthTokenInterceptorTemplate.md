@@ -16,18 +16,18 @@ class AuthTokenInterceptor(
     constructor(authTokenManager: AuthTokenManager) : this({ authTokenManager.getToken() })
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val originalRequest = chain.request()
+        val request = chain.request()
         val token = tokenProvider()
-        
-        val authenticatedRequest = if (!token.isNullOrBlank()) {
-            originalRequest.newBuilder()
-                .header("Authorization", "Bearer $token")
-                .build()
-        } else {
-            originalRequest
+
+        if (token.isNullOrBlank()) {
+            return chain.proceed(request)
         }
-            
+
+        val authenticatedRequest = request.newBuilder()
+            .header("Authorization", "Bearer $token")
+            .build()
+
         return chain.proceed(authenticatedRequest)
     }
 }
-```        
+```

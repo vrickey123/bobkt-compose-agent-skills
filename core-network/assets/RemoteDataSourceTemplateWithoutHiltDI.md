@@ -133,19 +133,19 @@ class RetrofitRemoteDataSource(
          * `buildConfigField("String", "API_KEY", ...)` in the module's `build.gradle.kts`.
          */
         fun buildOkHttpClient(
-            apiKey: String = BuildConfig.API_KEY,
+            apiKey: String? = BuildConfig.API_KEY,
         ): OkHttpClient {
             return OkHttpClient.Builder()
                 .addInterceptor { chain ->
-                    val originalRequest = chain.request()
+                    val request = chain.request()
 
-                    val authenticatedRequest = if (apiKey.isNotBlank()) {
-                        originalRequest.newBuilder()
-                            .header("Authorization", "Bearer $apiKey") // or .header("X-API-Key", apiKey)
-                            .build()
-                    } else {
-                        originalRequest
+                    if (apiKey.isNullOrBlank()) {
+                        return@addInterceptor chain.proceed(request)
                     }
+
+                    val authenticatedRequest = request.newBuilder()
+                        .header("Authorization", "Bearer $apiKey") // or .header("X-API-Key", apiKey)
+                        .build()
 
                     chain.proceed(authenticatedRequest)
                 }
