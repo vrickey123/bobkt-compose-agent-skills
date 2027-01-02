@@ -10,10 +10,11 @@ import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.fooapp.MainActivity
 import com.example.fooapp.core.network.client.RemoteDataSource
-import com.example.fooapp.core.network.di.NetworkDataSourceModule
+import com.example.fooapp.core.network.di.RemoteDataSourceHiltModule
+import com.example.fooapp.core.network.model.NetworkDetail
 import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
-import dagger.Binds
+import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -93,7 +94,7 @@ class FooListNavigationE2ETest {
     @Module
     @TestInstallIn(
         components = [SingletonComponent::class],
-        replaces = [NetworkDataSourceModule::class]
+        replaces = [RemoteDataSourceHiltModule::class]
     )
     object FakeNetworkTestModule {
 
@@ -116,11 +117,28 @@ class FooListNavigationE2ETest {
     }
 
     class FakeE2ERemoteDataSource(
-        val initialItems: List<NetworkItem>
+        val initialItems: List<NetworkItem>,
     ) : RemoteDataSource {
-        override suspend fun getItems(page: Int, pageSize: Int): NetworkItemsPage {
-            return NetworkItemsPage(items = initialItems, nextPage = null)
+        override suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem> =
+            initialItems.filter { it.id in keys }.associateBy { it.id }
+
+        override suspend fun getItems(cursor: String?, limit: Int): NetworkItemsPage =
+            NetworkItemsPage(items = initialItems, nextCursor = null)
+
+        override suspend fun getItem(itemId: String): NetworkItem =
+            initialItems.first { it.id == itemId }
+
+        override suspend fun getDetail(itemId: String): NetworkDetail {
+            throw UnsupportedOperationException()
         }
+
+        override suspend fun performAction(
+            itemId: String,
+            actionId: String,
+            actionKind: String,
+            payload: String?,
+        ): NetworkOutboxActionResponse =
+            NetworkOutboxActionResponse(item = initialItems.first { it.id == itemId })
     }
 }
 ```

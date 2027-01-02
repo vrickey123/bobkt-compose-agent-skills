@@ -19,7 +19,7 @@ The `OutboxDispatcher` orchestrates asynchronous synchronization of local mutati
 | Function / Component | Parameters | Return Type | Concurrency / Dispatcher | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `kick()` (`OutboxDispatcher`) | None | `Unit` | Non-blocking | Enqueues a unique `OneTimeWorkRequest` with `ExistingWorkPolicy.KEEP` to coalesce bursts and drain pending outbox rows. |
-| `doWork()` (`SyncWorker`) | None | `Result` | `Dispatchers.IO` (`CoroutineWorker`) | Reads pending FIFO rows from `OutboxActionDao`, POSTs to `/v1/items/{id}/actions`, and deletes acknowledged rows on 2xx. |
+| `doWork()` (`SyncWorker`) | None | `Result` | `Dispatchers.IO` (`CoroutineWorker`) | Reads pending FIFO rows from `OutboxActionDao`, calls `RemoteDataSource.performAction()` via `safeRemoteCall`, deletes 2xx-acked rows, retries transient errors, and marks permanent 4xx rows `FAILED`. |
 | `onMessageReceived()` (`PushSyncReceiver`) | `remoteMessage: RemoteMessage` | `Unit` | Background Thread | Receives silent data-only FCM push triggers and schedules `FooItemsRefreshWorker`. |
 
 ---
@@ -90,6 +90,7 @@ When state updates on the server, polling on an interval is an anti-pattern (it 
 ## Implementation Patterns & Templates
 - [OutboxDispatcherTemplate.md](../assets/OutboxDispatcherTemplate.md)
 - [SyncWorkerTemplate.md](../assets/SyncWorkerTemplate.md)
+- [SyncWorkerTemplateBatchRequest.md](../assets/SyncWorkerTemplateBatchRequest.md)
 - [PushSyncHandlerTemplate.md](../assets/PushSyncHandlerTemplate.md)
 
 ## References

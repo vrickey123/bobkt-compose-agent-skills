@@ -31,6 +31,7 @@ metadata:
 4. **Purge on ACK**: Remove or mark completed outbox rows immediately upon 2xx server response.
 
 ## Code Templates & Assets
+- [OutboxActionEntityTemplate.md](assets/OutboxActionEntityTemplate.md): Room `@Entity` table (`outbox_actions`) for durable pending outbox mutations.
 - [OutboxActionDaoTemplate.md](assets/OutboxActionDaoTemplate.md): Room DAO for outbox mutations and FIFO queries.
 
 ## References

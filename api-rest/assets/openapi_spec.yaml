@@ -93,12 +93,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [action_id, kind]
+              required: [action_id, action_kind]
               properties:
                 action_id:
                   type: string
                   format: uuid
-                kind:
+                action_kind:
                   type: string
                   enum: [LIKE, UNLIKE, COMMENT]
                 payload:

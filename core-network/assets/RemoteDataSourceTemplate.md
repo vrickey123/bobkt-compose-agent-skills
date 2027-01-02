@@ -31,7 +31,8 @@ interface RemoteDataSource {
     suspend fun performAction(
         itemId: String,
         actionId: String,
-        action: NetworkOutboxActionRequest
+        actionKind: String,
+        payload: String? = null,
     ): NetworkOutboxActionResponse
 }
 
@@ -96,8 +97,17 @@ class RetrofitRemoteDataSource @Inject constructor(
     override suspend fun performAction(
         itemId: String,
         actionId: String,
-        action: NetworkOutboxActionRequest
+        actionKind: String,
+        payload: String?,
     ): NetworkOutboxActionResponse =
-        networkApi.performAction(itemId, actionId, action)
+        networkApi.performAction(
+            itemId = itemId,
+            actionId = actionId,
+            action = NetworkOutboxActionRequest(
+                actionId = actionId,
+                actionKind = actionKind,
+                payload = payload,
+            ),
+        )
 }
 ```

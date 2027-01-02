@@ -22,7 +22,7 @@ The `RemoteDataSource` is built on OkHttp + Retrofit and serves as the network g
 | `getItems()` | `cursor: String? = null, limit: Int = 20` | `NetworkItemsPage` | `suspend` (`Dispatchers.IO`) | Fetches paginated items envelope from REST API. |
 | `getItem()` | `itemId: String` | `NetworkItem` | `suspend` (`Dispatchers.IO`) | Fetches single authoritative item wire model by ID (Pattern 1). |
 | `getDetail()` | `itemId: String` | `NetworkDetail` | `suspend` (`Dispatchers.IO`) | Fetches authoritative full-content detail payload with polymorphic insets (Pattern 2). |
-| `performAction()` | `itemId: String, actionId: String, action: NetworkOutboxActionRequest` | `NetworkOutboxActionResponse` | `suspend` (`Dispatchers.IO`) | Dispatches idempotent POST mutation with UUID dedup key. |
+| `performAction()` | `itemId: String, actionId: String, actionKind: String, payload: String? = null` | `NetworkOutboxActionResponse` | `suspend` (`Dispatchers.IO`) | Dispatches idempotent POST mutation with UUID dedup key. |
 
 ---
 
@@ -47,10 +47,10 @@ The `RemoteDataSource` is built on OkHttp + Retrofit and serves as the network g
 | `comments` | `Long` | No | Total aggregate comments counter (default `0L`). |
 
 ### `NetworkOutboxActionRequest` (Mutation Request)
-| Field | Type | Required | Description |
+| Field (JSON) | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `actionId` | `String` | Yes | Client-minted UUID idempotency key preventing duplicate server executions. |
-| `kind` | `String` | Yes | Mutation kind (`LIKE`, `UNLIKE`, `COMMENT`). |
+| `actionId` (`action_id`) | `String` | Yes | Client-minted UUID idempotency key preventing duplicate server executions. |
+| `actionKind` (`action_kind`) | `String` | Yes | Mutation kind (`LIKE`, `UNLIKE`, `COMMENT`). |
 | `payload` | `String?` | No | Optional serialized metadata or user comment text. |
 
 ### `NetworkOutboxActionResponse` (Mutation Response)
@@ -88,10 +88,12 @@ interface RemoteDataSource {
     suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
     suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
     suspend fun getItem(itemId: String): NetworkItem
+    suspend fun getDetail(itemId: String): NetworkDetail
     suspend fun performAction(
         itemId: String,
         actionId: String,
-        action: NetworkOutboxActionRequest
+        actionKind: String,
+        payload: String? = null,
     ): NetworkOutboxActionResponse
 }
 ```
@@ -130,27 +132,22 @@ All network traffic (API queries, outbox drains, and Coil image downloads) must 
 - [TokenAuthenticatorTemplate.md](../assets/TokenAuthenticatorTemplate.md)
 - [RemoteDataSourceTemplate.md](../assets/RemoteDataSourceTemplate.md)
 - [RemoteDataSourceTemplateWithoutHiltDI.md](../assets/RemoteDataSourceTemplateWithoutHiltDI.md)
+- [NetworkOutboxActionRequestTemplate.md](../assets/NetworkOutboxActionRequestTemplate.md) | [NetworkOutboxActionResponseTemplate.md](../assets/NetworkOutboxActionResponseTemplate.md)
 - [NetworkDetailTemplate.md](../assets/NetworkDetailTemplate.md)
 - [RetryInterceptorTemplate.md](../assets/RetryInterceptorTemplate.md)
 - [SafeNetworkCallTemplate.md](../assets/SafeNetworkCallTemplate.md)
 - [NetworkObserverTemplate.md](../assets/NetworkObserverTemplate.md)
 - [NetworkHiltModuleTemplate.md](../../arch-hilt-dependency-injection/assets/NetworkHiltModuleTemplate.md)
 
----
-
 ## References
 - [documentation.md](../../arch-error-handling/references/documentation.md)
 - [documentation.md](../../api-rest/references/documentation.md)
 - [documentation.md](../../data-repository/references/documentation.md)
 
----
-
 ## Documentation Web Links
 - https://returnzero.dev/study/mobile/design/android-app-template#dd4
 - https://square.github.io/okhttp/
 - https://square.github.io/retrofit/
-
----
 
 ## Dependencies
 - `com.squareup.okhttp3:okhttp`

@@ -26,4 +26,4 @@ curl -s -X POST "${BASE_URL}/v1/items/item-101/actions" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Idempotency-Key: ${ACTION_ID}" \
   -H "Content-Type: application/json" \
-  -d "{\"action_id\": \"${ACTION_ID}\", \"kind\": \"LIKE\"}"
+  -d "{\"action_id\": \"${ACTION_ID}\", \"action_kind\": \"LIKE\"}"

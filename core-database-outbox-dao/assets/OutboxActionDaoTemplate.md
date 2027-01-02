@@ -17,6 +17,9 @@ interface OutboxActionDao {
     @Query("DELETE FROM outbox_actions WHERE id IN (:opIds)")
     suspend fun deleteByOpIds(opIds: List<String>)
 
+    @Query("UPDATE outbox_actions SET state = 'FAILED' WHERE id = :opId")
+    suspend fun markFailed(opId: String)
+
     @Query("SELECT COUNT(*) FROM outbox_actions WHERE state = 'PENDING'")
     suspend fun count(): Int
 }

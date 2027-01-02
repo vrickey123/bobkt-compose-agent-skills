@@ -21,6 +21,7 @@ An `OutboxAction` is stored in the same Room SQLite database as the cached domai
 | `all()` | None | `List<OutboxActionEntity>` | `suspend` (`Dispatchers.IO`) | Retrieves all pending outbox actions ordered by FIFO `createdAt ASC`. |
 | `insert()` | `action: OutboxActionEntity` | `Unit` | `suspend` (`Dispatchers.IO`) | Enqueues durable outbox action with client UUID idempotency key. |
 | `deleteByOpIds()` | `opIds: List<String>` | `Unit` | `suspend` (`Dispatchers.IO`) | Atomically deletes outbox rows upon 2xx backend confirmation. |
+| `markFailed()` | `opId: String` | `Unit` | `suspend` (`Dispatchers.IO`) | Marks an outbox row `FAILED` on permanent 4xx errors so it does not block FIFO draining. |
 | `count()` | None | `Int` | `suspend` (`Dispatchers.IO`) | Returns count of pending unsynced outbox actions. |
 
 ---
@@ -34,7 +35,7 @@ An `OutboxAction` is stored in the same Room SQLite database as the cached domai
 | :--- | :--- | :--- | :--- |
 | `id` | `TEXT` (`String`) | Primary Key | Client-generated UUID serving as the network idempotency key. |
 | `itemId` | `TEXT` (`String`) | NOT NULL, Indexed | Foreign item ID undergoing mutation. |
-| `kind` | `TEXT` (`String`) | NOT NULL | Action discriminator (`LIKE`, `UNLIKE`, `COMMENT`). |
+| `actionKind` | `TEXT` (`String`) | NOT NULL | Action discriminator (`LIKE`, `UNLIKE`, `COMMENT`). |
 | `payload` | `TEXT` (`String?`) | NULLABLE | Serialized mutation payload body. |
 | `state` | `TEXT` (`String`) | NOT NULL | Action lifecycle status (`PENDING`, `SENT`, `FAILED`). |
 | `createdAt` | `INTEGER` (`Long`) | NOT NULL | Timestamp epoch millis for strict FIFO drain ordering. |
@@ -49,11 +50,14 @@ interface OutboxActionDao {
     @Query("SELECT * FROM outbox_actions WHERE state = 'PENDING' ORDER BY createdAt ASC")
     suspend fun all(): List<OutboxActionEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(action: OutboxActionEntity)
 
     @Query("DELETE FROM outbox_actions WHERE id IN (:opIds)")
     suspend fun deleteByOpIds(opIds: List<String>)
+
+    @Query("UPDATE outbox_actions SET state = 'FAILED' WHERE id = :opId")
+    suspend fun markFailed(opId: String)
 
     @Query("SELECT COUNT(*) FROM outbox_actions WHERE state = 'PENDING'")
     suspend fun count(): Int
@@ -91,6 +95,7 @@ Outbox rows are deleted **only** after receiving an authoritative 2xx ACK from t
 ---
 
 ## Implementation Patterns & Templates
+- [OutboxActionEntityTemplate.md](../assets/OutboxActionEntityTemplate.md)
 - [OutboxActionDaoTemplate.md](../assets/OutboxActionDaoTemplate.md)
 
 ---

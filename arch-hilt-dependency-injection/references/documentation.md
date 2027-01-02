@@ -92,6 +92,7 @@ Classes that cannot be constructor-annotated (Retrofit, Room databases, OkHttp) 
 - [FooDetailHiltModuleTemplate.md](../assets/FooDetailHiltModuleTemplate.md)
 - [HiltViewModelTemplate_FeatureViewModel.md](../assets/HiltViewModelTemplate_FeatureViewModel.md)
 - [NetworkHiltModuleTemplate.md](../assets/NetworkHiltModuleTemplate.md)
+- [RemoteDataSourceHiltModuleTemplate.md](../assets/RemoteDataSourceHiltModuleTemplate.md)
 
 ---
 

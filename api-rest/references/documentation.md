@@ -54,7 +54,7 @@ The REST API defines the authoritative remote wire contracts for feed retrieval,
 | Field (JSON) | JSON / Kotlin Type | Required / Nullable | Description |
 | :--- | :--- | :--- | :--- |
 | `actionId` (`action_id`) | `String` | Required | Client-generated UUID idempotency key matching the HTTP header. |
-| `kind` | `String` | Required | Action discriminator string (`LIKE`, `UNLIKE`, `COMMENT`). |
+| `actionKind` (`action_kind`) | `String` | Required | Action discriminator string (`LIKE`, `UNLIKE`, `COMMENT`). |
 | `payload` | `String?` | Nullable | Optional action body payload. |
 
 ---
