@@ -4,8 +4,6 @@ package com.example.fooapp.core.network.di
 import android.content.Context
 import com.example.fooapp.core.network.auth.AuthTokenManager
 import com.example.fooapp.core.network.auth.DefaultAuthTokenManager
-import com.example.fooapp.core.network.client.RemoteDataSource
-import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
 import com.example.fooapp.core.network.interceptor.AuthTokenInterceptor
 import com.example.fooapp.core.network.interceptor.RetryInterceptor
 import com.example.fooapp.core.network.interceptor.TokenAuthenticator
@@ -67,31 +65,27 @@ object NetworkHiltModule {
             .build()
     }
 
+    /**
+     * Provides the shared [Retrofit] instance for [RetrofitRemoteDataSource]'s `@Inject` constructor.
+     * Pair with `RemoteDataSourceHiltModule` (`@Binds`) to expose [RemoteDataSource].
+     */
     @Provides
     @Singleton
-    fun provideRetrofitRemoteDataSource(
+    fun provideRetrofit(
         client: OkHttpClient,
-    ): RetrofitRemoteDataSource {
+    ): Retrofit {
         val networkJson = Json {
             ignoreUnknownKeys = true
             coerceInputValues = true
         }
 
-        val retrofit = Retrofit.Builder()
+        return Retrofit.Builder()
             .baseUrl("https://api.example.com/v1/")
             .client(client)
             .addConverterFactory(
                 networkJson.asConverterFactory("application/json".toMediaType()),
             )
             .build()
-
-        return RetrofitRemoteDataSource(retrofit)
     }
-
-    @Provides
-    @Singleton
-    fun provideRemoteDataSource(
-        impl: RetrofitRemoteDataSource,
-    ): RemoteDataSource = impl
 }
 ```

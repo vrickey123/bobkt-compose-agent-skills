@@ -3,6 +3,7 @@ package com.example.fooapp.core.network.client
 
 import com.example.fooapp.core.network.BuildConfig // or com.example.fooapp.BuildConfig in a single-module :app
 import com.example.fooapp.core.network.interceptor.RetryInterceptor
+import com.example.fooapp.core.network.model.NetworkDetail
 import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
 import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
@@ -29,10 +30,13 @@ interface RemoteDataSource {
 
     suspend fun getItem(itemId: String): NetworkItem
 
+    suspend fun getDetail(itemId: String): NetworkDetail
+
     suspend fun performAction(
         itemId: String,
         actionId: String,
-        action: NetworkOutboxActionRequest,
+        actionKind: String,
+        payload: String? = null,
     ): NetworkOutboxActionResponse
 }
 
@@ -56,6 +60,11 @@ private interface RetrofitExampleApi {
     suspend fun getItem(
         @Path("itemId") itemId: String,
     ): NetworkItem
+
+    @GET("items/{itemId}/detail")
+    suspend fun getDetail(
+        @Path("itemId") itemId: String,
+    ): NetworkDetail
 
     @POST("items/{itemId}/actions")
     suspend fun performAction(
@@ -84,12 +93,24 @@ class RetrofitRemoteDataSource(
     override suspend fun getItem(itemId: String): NetworkItem =
         networkApi.getItem(itemId = itemId)
 
+    override suspend fun getDetail(itemId: String): NetworkDetail =
+        networkApi.getDetail(itemId = itemId)
+
     override suspend fun performAction(
         itemId: String,
         actionId: String,
-        action: NetworkOutboxActionRequest,
+        actionKind: String,
+        payload: String?,
     ): NetworkOutboxActionResponse =
-        networkApi.performAction(itemId, actionId, action)
+        networkApi.performAction(
+            itemId = itemId,
+            actionId = actionId,
+            action = NetworkOutboxActionRequest(
+                actionId = actionId,
+                actionKind = actionKind,
+                payload = payload,
+            ),
+        )
 
     companion object {
         // Must end with `/` so relative Retrofit paths preserve the `v1/` version segment.

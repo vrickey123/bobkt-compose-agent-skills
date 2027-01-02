@@ -35,7 +35,7 @@ The architectural boundary contracts and data flow directions across the six sys
 | **2. Domain** | `ObserveFooItemsUseCase`, `RefreshFooItemsUseCase`, `GetFooItemDetailUseCase`, `PerformFooActionUseCase` | Intents Down, Data Up | Pure Kotlin `operator fun invoke(...)`, domain models (`FooItem`, `FooDetail`) | Structured Concurrency (`Dispatchers.Default` or caller) |
 | **3. Data** | `FooItemsRepository`, `FooDetailRepository` | Data Up (L1/L2), Writes Down (Outbox) | Exposes `observeItems(): Flow<List<FooItem>>`, `refresh()`, `performAction()` | `CoroutineDispatcher` (`Dispatchers.IO`) |
 | **4. Local Storage** | Room `FooItemEntityDao`, `OutboxActionDao`, L1 `StateFlow`, Coil Disk/Memory Cache | Persistence | Room `@Dao` reactive queries (`Flow<List<ItemEntity>>`), atomic transactions | SQLite thread pool (`Dispatchers.IO`) |
-| **5. Network** | `RemoteDataSource`, `OutboxDispatcher` (`SyncWorker`), `PushSyncReceiver` | Egress / Ingress | Retrofit interfaces (`getItems()`, `postAction()`), WorkManager worker | OkHttp background thread pool, WorkManager background executor |
+| **5. Network** | `RemoteDataSource`, `OutboxDispatcher` (`SyncWorker`), `PushSyncReceiver` | Egress / Ingress | Retrofit interfaces (`getItems()`, `performAction()`), WorkManager worker | OkHttp background thread pool, WorkManager background executor |
 | **6. Backend** | REST API (`GET /v1/items`, `POST /v1/actions`), Cloud CDN (Images) | Wire Protocol | JSON wire payloads (`NetworkItemsPage`, `NetworkItem`), HTTP 2xx/4xx/5xx | Server-side execution |
 
 ## Data Models & Schema

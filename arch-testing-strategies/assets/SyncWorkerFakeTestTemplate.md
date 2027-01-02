@@ -23,8 +23,8 @@ class SyncWorkerFakeTest {
         val entity = OutboxActionEntity(
             id = "op-1",
             itemId = "item-1",
-            kind = "LIKE",
-            payload = null
+            actionKind = "LIKE",
+            payload = null,
         )
         fakeDao.insert(entity)
 
@@ -35,18 +35,44 @@ class SyncWorkerFakeTest {
         assertTrue(fakeDao.all().isEmpty())
     }
 
+    @Test
+    fun outboxActionDao_markFailed_excludesActionFromPendingQueue() = runTest {
+        val entity = OutboxActionEntity(
+            id = "op-bad",
+            itemId = "item-1",
+            actionKind = "COMMENT",
+            payload = "",
+        )
+        fakeDao.insert(entity)
+
+        fakeDao.markFailed("op-bad")
+
+        assertEquals(0, fakeDao.count())
+        assertTrue(fakeDao.all().isEmpty())
+        assertEquals("FAILED", fakeDao.entities.single().state)
+    }
+
     private class FakeOutboxActionDao : OutboxActionDao {
         val entities = mutableListOf<OutboxActionEntity>()
 
-        override suspend fun all(): List<OutboxActionEntity> = entities.toList()
+        override suspend fun all(): List<OutboxActionEntity> =
+            entities.filter { it.state == "PENDING" }.sortedBy { it.createdAt }
 
         override suspend fun deleteByOpIds(opIds: List<String>) {
             entities.removeAll { it.id in opIds }
         }
 
-        override suspend fun count(): Int = entities.size
+        override suspend fun markFailed(opId: String) {
+            val idx = entities.indexOfFirst { it.id == opId }
+            if (idx >= 0) {
+                entities[idx] = entities[idx].copy(state = "FAILED")
+            }
+        }
+
+        override suspend fun count(): Int = entities.count { it.state == "PENDING" }
 
         override suspend fun insert(action: OutboxActionEntity) {
+            entities.removeAll { it.id == action.id }
             entities.add(action)
         }
     }

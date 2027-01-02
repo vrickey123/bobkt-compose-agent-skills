@@ -34,7 +34,7 @@ import androidx.room.withTransaction
 import com.example.fooapp.core.database.dao.FooItemEntityDao
 import com.example.fooapp.core.database.dao.OutboxActionDao
 import com.example.fooapp.core.database.entity.OutboxActionEntity
-import com.example.fooapp.core.network.client.RetrofitRemoteDataSource
+import com.example.fooapp.core.network.client.RemoteDataSource
 import com.example.fooapp.core.network.util.safeRemoteCall
 import com.example.fooapp.core.outbox.OutboxDispatcher
 import com.example.fooapp.core.utils.DataError
@@ -63,7 +63,7 @@ class OfflineFirstFooItemsRepository @Inject constructor(
     private val db: RoomDatabase,
     private val fooItemEntityDao: FooItemEntityDao,
     private val outboxActionDao: OutboxActionDao,
-    private val remote: RetrofitRemoteDataSource,
+    private val remote: RemoteDataSource,
     private val outboxDispatcher: OutboxDispatcher,
     private val dispatcher: CoroutineDispatcher,
     scope: CoroutineScope
@@ -110,7 +110,7 @@ class OfflineFirstFooItemsRepository @Inject constructor(
                     OutboxActionEntity(
                         id = actionId,
                         itemId = itemId,
-                        kind = kind.name,
+                        actionKind = kind.name,
                         payload = payload
                     )
                 )

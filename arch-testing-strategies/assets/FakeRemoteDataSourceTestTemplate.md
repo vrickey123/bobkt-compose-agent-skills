@@ -1,9 +1,9 @@
 ```kotlin
 package com.example.fooapp.core.network.client
 
+import com.example.fooapp.core.network.model.NetworkDetail
 import com.example.fooapp.core.network.model.NetworkItem
 import com.example.fooapp.core.network.model.NetworkItemsPage
-import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
 import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -32,9 +32,27 @@ class FakeRemoteDataSourceTest {
         assertEquals("item-1", page.items[0].id)
     }
 
+    @Test
+    fun performAction_recordsCallAndReturnsUpdatedItem() = runTest {
+        fakeRemoteDataSource.itemsToReturn = listOf(
+            NetworkItem(id = "item-1", content = "Mock Body Content")
+        )
+
+        val response = fakeRemoteDataSource.performAction(
+            itemId = "item-1",
+            actionId = "action-1",
+            actionKind = "LIKE",
+            payload = null,
+        )
+
+        assertEquals("item-1", response.item.id)
+        assertEquals(listOf("action-1"), fakeRemoteDataSource.performedActionIds)
+    }
+
     private class FakeRemoteDataSource : RemoteDataSource {
         var itemsToReturn: List<NetworkItem> = emptyList()
         var shouldThrowError = false
+        val performedActionIds = mutableListOf<String>()
 
         override suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem> {
             if (shouldThrowError) throw IOException("Simulated network outage")
@@ -51,16 +69,19 @@ class FakeRemoteDataSourceTest {
             return itemsToReturn.first { it.id == itemId }
         }
 
-        override suspend fun getDetail(itemId: String): Nothing {
+        override suspend fun getDetail(itemId: String): NetworkDetail {
             throw UnsupportedOperationException()
         }
 
         override suspend fun performAction(
             itemId: String,
             actionId: String,
-            action: NetworkOutboxActionRequest
+            actionKind: String,
+            payload: String?,
         ): NetworkOutboxActionResponse {
-            throw UnsupportedOperationException()
+            if (shouldThrowError) throw IOException("Simulated network outage")
+            performedActionIds.add(actionId)
+            return NetworkOutboxActionResponse(item = itemsToReturn.first { it.id == itemId })
         }
     }
 }

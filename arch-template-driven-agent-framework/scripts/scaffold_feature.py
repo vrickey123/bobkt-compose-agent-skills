@@ -880,31 +880,13 @@ dependencies {{
     write_file(net_dir / "build.gradle.kts", net_gradle)
     print("  [OK] Generated core/network/build.gradle.kts")
 
-    remote_code = """package com.example.fooapp.core.network.client
-
-import com.example.fooapp.core.network.model.NetworkDetail
-import com.example.fooapp.core.network.model.NetworkItem
-import com.example.fooapp.core.network.model.NetworkItemsPage
-import com.example.fooapp.core.network.model.NetworkOutboxActionRequest
-import com.example.fooapp.core.network.model.NetworkOutboxActionResponse
-
-/**
- * Public interface for cross-feature network calls.
- */
-interface RemoteDataSource {
-    suspend fun getDynamicItemCollection(keys: List<String>): Map<String, NetworkItem>
-    suspend fun getItems(cursor: String? = null, limit: Int = 20): NetworkItemsPage
-    suspend fun getItem(itemId: String): NetworkItem
-    suspend fun getDetail(itemId: String): NetworkDetail
-    suspend fun performAction(
-        itemId: String,
-        actionId: String,
-        action: NetworkOutboxActionRequest
-    ): NetworkOutboxActionResponse
-}
-"""
-    write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/client/RemoteDataSource.kt", remote_code)
-    print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/client/RemoteDataSource.kt")
+    remote_tmpl = repo_root / "core-network/assets/RemoteDataSourceTemplate.md"
+    if remote_tmpl.exists():
+        remote_code = extract_code_block(remote_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.network.client" not in remote_code:
+            remote_code = f"package com.example.fooapp.core.network.client\n\n{remote_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/client/RemoteDataSource.kt", remote_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/client/RemoteDataSource.kt")
 
     net_models_code = """package com.example.fooapp.core.network.model
 
@@ -940,13 +922,13 @@ data class NetworkDetail(
 @Serializable
 data class NetworkOutboxActionRequest(
     @SerialName("action_id") val actionId: String,
-    val kind: String,
-    val payload: String? = null
+    @SerialName("action_kind") val actionKind: String,
+    val payload: String? = null,
 )
 
 @Serializable
 data class NetworkOutboxActionResponse(
-    val success: Boolean = true
+    val item: NetworkItem,
 )
 """
     write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/model/NetworkModels.kt", net_models_code)
@@ -1026,6 +1008,14 @@ import javax.inject.Singleton
         write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/di/NetworkHiltModule.kt", nhm_code)
         print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/di/NetworkHiltModule.kt")
 
+    remote_hilt_tmpl = repo_root / "arch-hilt-dependency-injection/assets/RemoteDataSourceHiltModuleTemplate.md"
+    if remote_hilt_tmpl.exists():
+        rhm_code = extract_code_block(remote_hilt_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.network.di" not in rhm_code:
+            rhm_code = f"package com.example.fooapp.core.network.di\n\n{rhm_code.strip()}\n"
+        write_file(net_dir / "src/main/kotlin/com/example/fooapp/core/network/di/RemoteDataSourceHiltModule.kt", rhm_code)
+        print("  [OK] Generated core/network/src/main/kotlin/com/example/fooapp/core/network/di/RemoteDataSourceHiltModule.kt")
+
     # 6. :core:database
     db_dir = core_base / "database"
     db_plugins = get_android_library_plugins(
@@ -1065,27 +1055,20 @@ dependencies {{
     write_file(db_dir / "build.gradle.kts", db_gradle)
     print("  [OK] Generated core/database/build.gradle.kts")
 
-    outbox_entity_code = """package com.example.fooapp.core.database.entity
+    entity_tmpl = repo_root / "core-database-outbox-dao/assets/OutboxActionEntityTemplate.md"
+    if entity_tmpl.exists():
+        outbox_entity_code = extract_code_block(entity_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.database.entity" not in outbox_entity_code:
+            outbox_entity_code = f"""package com.example.fooapp.core.database.entity
 
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(
-    tableName = "outbox_actions",
-    indices = [Index(value = ["itemId"])]
-)
-data class OutboxActionEntity(
-    @PrimaryKey val id: String,
-    val itemId: String,
-    val kind: String,
-    val payload: String? = null,
-    val state: String = "PENDING",
-    val createdAt: Long = System.currentTimeMillis()
-)
+{outbox_entity_code.strip()}
 """
-    write_file(db_dir / "src/main/kotlin/com/example/fooapp/core/database/entity/OutboxActionEntity.kt", outbox_entity_code)
-    print("  [OK] Generated core/database/src/main/kotlin/com/example/fooapp/core/database/entity/OutboxActionEntity.kt")
+        write_file(db_dir / "src/main/kotlin/com/example/fooapp/core/database/entity/OutboxActionEntity.kt", outbox_entity_code)
+        print("  [OK] Generated core/database/src/main/kotlin/com/example/fooapp/core/database/entity/OutboxActionEntity.kt")
 
     dao_tmpl = repo_root / "core-database-outbox-dao/assets/OutboxActionDaoTemplate.md"
     if dao_tmpl.exists():
@@ -1188,6 +1171,7 @@ android {{
 dependencies {{
     implementation(projects.core.database)
     implementation(projects.core.network)
+    implementation(projects.core.utils)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.work)
@@ -1207,43 +1191,13 @@ dependencies {{
         write_file(outbox_dir / "src/main/kotlin/com/example/fooapp/core/outbox/OutboxDispatcher.kt", disp_code)
         print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/fooapp/core/outbox/OutboxDispatcher.kt")
 
-    worker_code = """package com.example.fooapp.core.outbox
-
-import android.content.Context
-import androidx.hilt.work.HiltWorker
-import androidx.work.CoroutineWorker
-import androidx.work.WorkerParameters
-import com.example.fooapp.core.database.dao.OutboxActionDao
-import com.example.fooapp.core.network.client.RemoteDataSource
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
-import java.io.IOException
-
-@HiltWorker
-class SyncWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted params: WorkerParameters,
-    private val outboxActionDao: OutboxActionDao,
-    private val api: RemoteDataSource
-) : CoroutineWorker(context, params) {
-
-    override suspend fun doWork(): Result {
-        val ops = outboxActionDao.all()
-        if (ops.isEmpty()) return Result.success()
-
-        val acked = try {
-            ops.map { it.id }
-        } catch (e: IOException) {
-            return Result.retry()
-        }
-
-        outboxActionDao.deleteByOpIds(acked)
-        return if (outboxActionDao.count() == 0) Result.success() else Result.retry()
-    }
-}
-"""
-    write_file(outbox_dir / "src/main/kotlin/com/example/fooapp/core/outbox/SyncWorker.kt", worker_code)
-    print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/fooapp/core/outbox/SyncWorker.kt")
+    worker_tmpl = repo_root / "core-outbox-dispatcher/assets/SyncWorkerTemplate.md"
+    if worker_tmpl.exists():
+        worker_code = extract_code_block(worker_tmpl.read_text(encoding="utf-8"))
+        if "package com.example.fooapp.core.outbox" not in worker_code:
+            worker_code = f"package com.example.fooapp.core.outbox\n\n{worker_code.strip()}\n"
+        write_file(outbox_dir / "src/main/kotlin/com/example/fooapp/core/outbox/SyncWorker.kt", worker_code)
+        print("  [OK] Generated core/outbox-dispatcher/src/main/kotlin/com/example/fooapp/core/outbox/SyncWorker.kt")
 
 
 def get_version_catalog_content(

@@ -13,8 +13,9 @@ import com.example.fooapp.core.database.entity.ItemEntity
 import com.example.fooapp.core.database.entity.ItemRemoteKeyEntity
 import com.example.fooapp.core.network.client.RemoteDataSource
 import com.example.fooapp.core.network.model.NetworkItemsPage
+import com.example.fooapp.core.network.util.safeRemoteCall
+import com.example.fooapp.core.utils.Result
 import com.example.fooapp.feature.foo_list.data.mapper.toEntities
-import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 
@@ -26,13 +27,14 @@ import javax.inject.Inject
  * 1. Room is the single local source of truth; UI observes Room's PagingSource.
  * 2. Cursors are completely opaque server-minted strings; never parsed or computed client-side.
  * 3. Clearing/inserting remote keys and upserting cached items executes within a single [db.withTransaction].
+ * 4. Network calls run through [safeRemoteCall] so Retrofit's `HttpException` never leaks onto `:feature:*-data`.
  */
 @OptIn(ExperimentalPagingApi::class)
 class FooItemRemoteMediator @Inject constructor(
     private val db: RoomDatabase,
     private val fooItemEntityDao: FooItemEntityDao,
     private val remoteKeyDao: ItemRemoteKeyDao,
-    private val remoteDataSource: RemoteDataSource
+    private val remoteDataSource: RemoteDataSource,
 ) : RemoteMediator<Int, ItemEntity>() {
 
     override suspend fun initialize(): InitializeAction {
@@ -42,14 +44,13 @@ class FooItemRemoteMediator @Inject constructor(
 
     override suspend fun load(
         loadType: LoadType,
-        state: PagingState<Int, ItemEntity>
+        state: PagingState<Int, ItemEntity>,
     ): MediatorResult {
         return try {
             val cursor: String? = when (loadType) {
                 LoadType.REFRESH -> {
                     // Head refresh starts from the top with null cursor
-                    val remoteKey = getRemoteKeyClosestToCurrentPosition(state)
-                    remoteKey?.nextCursor ?: null
+                    null
                 }
                 LoadType.PREPEND -> {
                     // Chronological feed sorted DESC; prepends are loaded via push or explicit refresh
@@ -65,10 +66,17 @@ class FooItemRemoteMediator @Inject constructor(
                 }
             }
 
-            val page: NetworkItemsPage = remoteDataSource.getItems(
-                cursor = cursor,
-                limit = state.config.pageSize
-            )
+            val page: NetworkItemsPage = when (
+                val response = safeRemoteCall {
+                    remoteDataSource.getItems(
+                        cursor = cursor,
+                        limit = state.config.pageSize,
+                    )
+                }
+            ) {
+                is Result.Success -> response.data
+                is Result.Error -> return MediatorResult.Error(IOException(response.error.name))
+            }
 
             val endOfPaginationReached = page.nextCursor == null
 
@@ -81,7 +89,7 @@ class FooItemRemoteMediator @Inject constructor(
                     ItemRemoteKeyEntity(
                         itemId = item.id,
                         prevCursor = cursor,
-                        nextCursor = page.nextCursor
+                        nextCursor = page.nextCursor,
                     )
                 }
 
@@ -92,22 +100,12 @@ class FooItemRemoteMediator @Inject constructor(
             MediatorResult.Success(endOfPaginationReached = endOfPaginationReached)
         } catch (e: IOException) {
             MediatorResult.Error(e)
-        } catch (e: HttpException) {
-            MediatorResult.Error(e)
         }
     }
 
     private suspend fun getRemoteKeyForLastItem(state: PagingState<Int, ItemEntity>): ItemRemoteKeyEntity? {
         return state.pages.lastOrNull { it.data.isNotEmpty() }?.data?.lastOrNull()?.let { item ->
             remoteKeyDao.getRemoteKeyForItemId(item.id)
-        }
-    }
-
-    private suspend fun getRemoteKeyClosestToCurrentPosition(state: PagingState<Int, ItemEntity>): ItemRemoteKeyEntity? {
-        return state.anchorPosition?.let { position ->
-            state.closestItemToPosition(position)?.id?.let { itemId ->
-                remoteKeyDao.getRemoteKeyForItemId(itemId)
-            }
         }
     }
 }

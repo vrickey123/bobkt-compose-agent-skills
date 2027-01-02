@@ -124,5 +124,42 @@ class RetrofitRemoteDataSourceMockWebServerTest {
 
         assertEquals(Result.Error(DataError.Network.SERIALIZATION), result)
     }
+
+    @Test
+    fun performAction_sendsIdempotencyHeaderAndWireBody_andParsesResponse() = runTest {
+        val mockJsonResponse = """
+            {
+              "item": {
+                "id": "item-1",
+                "content": "Mock Body Content",
+                "comments": 1
+              }
+            }
+        """.trimIndent()
+
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(mockJsonResponse)
+        )
+
+        val result = remoteDataSource.performAction(
+            itemId = "item-1",
+            actionId = "action-uuid-1",
+            actionKind = "COMMENT",
+            payload = "Nice post",
+        )
+
+        val recordedRequest = mockWebServer.takeRequest()
+        assertEquals("POST", recordedRequest.method)
+        assertEquals("/v1/items/item-1/actions", recordedRequest.path)
+        assertEquals("action-uuid-1", recordedRequest.getHeader("Idempotency-Key"))
+        assertEquals(
+            """{"action_id":"action-uuid-1","action_kind":"COMMENT","payload":"Nice post"}""",
+            recordedRequest.body.readUtf8(),
+        )
+        assertEquals("item-1", result.item.id)
+        assertEquals(1L, result.item.comments)
+    }
 }
 ```

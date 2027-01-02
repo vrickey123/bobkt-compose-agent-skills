@@ -1,6 +1,6 @@
 # Repository (Data)
 
-The `FooItemsRepository` is the single source of truth that coordinates whether data is returned from local storage (L1 StateFlow in-memory cache, L2 Room database, durable outbox) and fetched from the network remote data source. Layers above it ``FooItemsRepository` only observe pure Kotlin `Flow` streams and never know whether an item was served from memory, SQLite, or network.
+The `FooItemsRepository` is the single source of truth that coordinates whether data is returned from local storage (L1 StateFlow in-memory cache, L2 Room database, durable outbox) and fetched from the network remote data source. Layers above `FooItemsRepository` only observe pure Kotlin `Flow` streams and never know whether an item was served from memory, SQLite, or network.
 
 ---
 
@@ -22,7 +22,7 @@ The `FooItemsRepository` is the single source of truth that coordinates whether 
 | `observeItem()` | `itemId: String` | `Flow<Result<FooItem, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits updates for a single entity by ID (`NOT_FOUND` if missing). |
 | `observeComments()` | `itemId: String` | `Flow<Result<List<Comment>, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits reactive comment stream for the specified item. |
 | `observeDetail()` | `itemId: String` | `Flow<Result<FooDetail, DataError.Local>>` | Cold `Flow` (`Dispatchers.IO`) | Emits real-time full-content detail domain model with insets from `details` table (Pattern 2). |
-| `refresh()` | None | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Fetches head page from network via `safeNetworkCall`, replaces head in Room, and rehydrates cache. |
+| `refresh()` | None | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Fetches head page from network via `safeRemoteCall`, replaces head in Room, and rehydrates cache. |
 | `refreshDetail()` | `itemId: String` | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Fetches authoritative full-content detail from network and upserts into `details` table (Pattern 2). |
 | `performAction()` | `itemId: String, kind: FooActionKind, payload: String? = null` | `Result<Unit, DataError.Network>` | `suspend` (`Dispatchers.IO`) | Atomically mutates L2 cache, inserts outbox row, and triggers `outboxDispatcher.kick()` in <16ms. |
 
@@ -35,7 +35,7 @@ The `FooItemsRepository` is the single source of truth that coordinates whether 
 | Model | Layer | Package | Persistence / Wire | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `NetworkItem` | Network | `com.example.fooapp.core.network.model` | JSON over HTTP | Server API wire contract as shipped today. |
-| `ItemEntity` | Local Storage | `com.example.fooapp.core.database.model` | SQLite Table (`items`) | Normalized schema surviving migrations with indexing on `createdAt`. |
+| `ItemEntity` | Local Storage | `com.example.fooapp.core.database.entity` | SQLite Table (`items`) | Normalized schema surviving migrations with indexing on `createdAt`. |
 | `FooItem` | Domain | `com.example.fooapp.feature.foo_list.api.model` | In-Memory Immutable | Clean domain model consumed by ViewModels and Compose UI. |
 
 ---
@@ -59,7 +59,7 @@ interface FooItemsRepository {
 ## Architectural Rules & Guardrails
 
 ### 1. L1 In-Memory StateFlow (`<100ms` Cold Start)
-The in-memory L1 cache is a zero-latency layer on top of the Room SQLite database. Callers access the in-memory cache directly, which compared to directly accessing a SQLite database has a positive impact on UI frame performance (a call to the database every time would lead to slow round trips).` Local database (L2) emissions automatically update the in-memory state as underlying records change so that L1 is up to date (capped at `Runtime.maxMemory() / 8`).
+The in-memory L1 cache is a zero-latency layer on top of the Room SQLite database. Callers access the in-memory cache directly, which compared to directly accessing a SQLite database has a positive impact on UI frame performance (a call to the database every time would lead to slow round trips). Local database (L2) emissions automatically update the in-memory state as underlying records change so that L1 is up to date (capped at `Runtime.maxMemory() / 8`).
 
 ### 2. Room Items L2 Flow (`200MB` Bounded SQLite Cache)
 L2 provides durability across process death. All network responses must be written to L2 Room database first; the UI never observes network responses directly. L2 is bounded to 200MB with LRU eviction and cleared on logout.

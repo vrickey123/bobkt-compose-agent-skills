@@ -32,6 +32,8 @@ metadata:
 5. **Pattern 1 Default**: Default to `FooItemsRepositoryHiltModuleTemplate.md`; use `FooDetailHiltModuleTemplate.md` only when requested.
 
 ## Code Templates & Assets
+- [NetworkHiltModuleTemplate.md](assets/NetworkHiltModuleTemplate.md): Singleton `OkHttpClient`, interceptors, and `Retrofit` provider module.
+- [RemoteDataSourceHiltModuleTemplate.md](assets/RemoteDataSourceHiltModuleTemplate.md): `@Binds` module binding `RetrofitRemoteDataSource` to `RemoteDataSource`.
 - [DatabaseHiltModuleTemplate.md](assets/DatabaseHiltModuleTemplate.md): Room database and DAO provider module.
 - [FooItemsRepositoryHiltModuleTemplate.md](assets/FooItemsRepositoryHiltModuleTemplate.md): Single source of truth repository @Binds module.
 - [FooDetailHiltModuleTemplate.md](assets/FooDetailHiltModuleTemplate.md): Pattern 2 dedicated detail repository @Binds module.
